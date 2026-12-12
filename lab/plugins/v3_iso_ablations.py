@@ -1,8 +1,9 @@
-"""Batch 2 Suite V3 iso-parameter variants and causal ablations:
-  - IDEA-104-ISO    : Kinetic Proofreading Attention with d_s = head_dim // 4 (exact BASELINE param match!)
-  - ABL-104-SINGLE  : Single-stage M=1 rational retrieval (exact param match to IDEA-104-ISO)
-  - ABL-104-GATE    : Standard Softmax + Query-Controlled Value Abstention Gate (arXiv:2609.22005 control)
-  - ABL-020-GQA     : Pure GQA without Einselection (exact param & KV match to IDEA-020)
+"""Batch 2 Suite V3 matched-projection variants and causal ablations:
+  - IDEA-104-ISO    : Kinetic Proofreading Attention with d_s = head_dim // 4 (matched W_Q/W_K/W_V/W_O projections + 2*H*M scalar rates)
+  - ABL-104-SINGLE  : Single-stage M=1 rational retrieval (matched projection params)
+  - ABL-104-GATE    : Standard Softmax + Query-Controlled Headwise SDPA Output Gate
+  - ABL-104-ELMGATE : Standard Softmax + Query-Controlled Elementwise G1 SDPA Output Gate (Qiu et al., NeurIPS 2025 / Qwen3-Next)
+  - ABL-020-GQA     : Pure GQA without Einselection (matched param & KV to IDEA-020)
   - ABL-020-LINEAR  : GQA + learnable cross-head linear mixing (Knocking/Talking-Heads control)
   - IDEA-130-ISO    : Stackelberg Bilevel Block with low-rank leader gain W_L (r=16, <0.3% param overhead)
   - ABL-130-ORTHO   : Sherman-Morrison FFN orthogonalization ONLY (no leader lookahead probe)
@@ -114,7 +115,7 @@ class IsoKineticProofreadingAttention(nn.Module):
         self.use_abstention = use_abstention
         self.use_flash_triton = True
         self.flash_dot_prec = "tf32"
-        # Exact iso-parameter with standard attention: (1 + n_stages) * d_s == head_dim
+        # Matched Q/K/V/O projection dimensions with standard attention: (1 + n_stages) * d_s == head_dim (+ 2*H*M scalar rates)
         assert self.head_dim % (1 + n_stages) == 0, f"head_dim={self.head_dim} not divisible by {1 + n_stages}"
         self.d_s = self.head_dim // (1 + n_stages)
         total_qk = self.n_heads * (1 + n_stages) * self.d_s  # == cfg.d_model!

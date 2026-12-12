@@ -115,22 +115,37 @@ def plot_fig1_lr_stability(g33):
             continue
         lrs = [p[0] * 1e3 for p in pts]
         wt_m = [p[1]["wt_ms"][0] for p in pts]
-        wt_s = [p[1]["wt_ms"][1] for p in pts]
         gsm_m = [p[1]["gsm_ms"][0] for p in pts]
-        gsm_s = [p[1]["gsm_ms"][1] for p in pts]
-        ax1.errorbar(lrs, wt_m, yerr=wt_s, label=label, color=col, marker=mk, linestyle=ls, linewidth=2.0, capsize=3.5)
-        ax2.errorbar(lrs, gsm_m, yerr=gsm_s, label=label, color=col, marker=mk, linestyle=ls, linewidth=2.0, capsize=3.5)
+        ax1.plot(lrs, wt_m, color=col, linestyle=ls, linewidth=2.0)
+        ax2.plot(lrs, gsm_m, color=col, linestyle=ls, linewidth=2.0)
+        # Filled markers for n>=3 with error bars; open markers for n=1 pilot points
+        p3 = [p for p in pts if p[1]["n"] >= 3]
+        p1 = [p for p in pts if p[1]["n"] == 1]
+        if p3:
+            ax1.errorbar([p[0] * 1e3 for p in p3], [p[1]["wt_ms"][0] for p in p3],
+                         yerr=[p[1]["wt_ms"][1] for p in p3], label=label, color=col,
+                         marker=mk, linestyle="none", markersize=6.0, capsize=3.5)
+            ax2.errorbar([p[0] * 1e3 for p in p3], [p[1]["gsm_ms"][0] for p in p3],
+                         yerr=[p[1]["gsm_ms"][1] for p in p3], label=label, color=col,
+                         marker=mk, linestyle="none", markersize=6.0, capsize=3.5)
+        if p1:
+            ax1.plot([p[0] * 1e3 for p in p1], [p[1]["wt_ms"][0] for p in p1],
+                     color=col, marker=mk, linestyle="none", markersize=6.2,
+                     markerfacecolor="white", markeredgewidth=1.8)
+            ax2.plot([p[0] * 1e3 for p in p1], [p[1]["gsm_ms"][0] for p in p1],
+                     color=col, marker=mk, linestyle="none", markersize=6.2,
+                     markerfacecolor="white", markeredgewidth=1.8)
 
-    ax1.set_title("WikiText-103 Test PPL vs Learning Rate (33.5M)")
+    ax1.set_title("WikiText-103 Test PPL vs LR (33.5M; filled: n=3, open: n=1)")
     ax1.set_xlabel("Peak Learning Rate (×10⁻³)")
     ax1.set_ylabel("WikiText-103 Test Perplexity (↓)")
-    ax1.set_ylim(65.5, 91.5)
+    ax1.set_ylim(65.5, 93.0)
     ax1.legend(loc="upper right", frameon=True, framealpha=0.95)
 
-    ax2.set_title("GSM8K Continual Transfer PPL vs Learning Rate (33.5M)")
+    ax2.set_title("GSM8K Transfer PPL vs LR (33.5M; filled: n=3, open: n=1)")
     ax2.set_xlabel("Peak Learning Rate (×10⁻³)")
     ax2.set_ylabel("GSM8K Test Perplexity (↓)")
-    ax2.set_ylim(10.0, 13.4)
+    ax2.set_ylim(10.0, 13.5)
     ax2.legend(loc="upper right", frameon=True, framealpha=0.95)
 
     fig.tight_layout()
@@ -166,7 +181,7 @@ def plot_fig2_causal_ablation(g33):
     ax1.set_xticks(x); ax1.set_xticklabels(labels, fontsize=7.8)
     ax1.set_ylim(63, 88.5)
     ax1.set_ylabel("WikiText-103 Test PPL (↓)")
-    ax1.set_title("33.5M Causal Ablation Decomposition (Exact Iso-Params, n=3)")
+    ax1.set_title("33.5M Causal Ablation Decomposition (Matched Projections, n=3)")
     for rect, val, err in zip(b1, wtm, wts):
         ax1.text(rect.get_x() + rect.get_width()/2, val + err + 0.55, f"{val:.1f}", ha="center", va="bottom", fontsize=8, fontweight="bold")
 
@@ -202,14 +217,14 @@ def plot_fig3_125m_curves_and_scaling(g33, g125):
         steps = [pt["step"] for pt in rs[0]["phase_a_wt103"]["curve"]]
         vals = np.array([[pt["val_ppl"] for pt in r["phase_a_wt103"]["curve"]] for r in rs])
         ax1.plot(steps, vals.mean(axis=0), label=f"{lab} (n={len(rs)})", color=col, marker=mk, linestyle=ls, linewidth=2.0)
-    ax1.set_title("125M GPT-2 Small Training Dynamics (WikiText-103 Full)")
+    ax1.set_title("125M Training Dynamics (WT-103 Val, First 256 Windows)")
     ax1.set_xlabel("Training Steps (40.96M tokens total)")
-    ax1.set_ylabel("Validation Perplexity (↓)")
+    ax1.set_ylabel("Validation Perplexity (256-win, ↓)")
     ax1.legend(loc="upper right", frameon=True, framealpha=0.95)
 
-    # Right: Scaling comparison 33M -> 125M (strictly n>=3 best-LR per model!)
+    # Right: Scaling comparison 33M -> 125M (selected by validation PPL among n>=3!)
     def best_of(g, iid):
-        cands = [(v["wt_ms"][0], lr, v) for (i, lr), v in g.items() if i == iid and v["n"] >= 3]
+        cands = [(v["val_ms"][0], v["wt_ms"][0], lr, v) for (i, lr), v in g.items() if i == iid and v["n"] >= 3]
         cands.sort()
         return cands[0] if cands else None
 
@@ -223,8 +238,8 @@ def plot_fig3_125m_curves_and_scaling(g33, g125):
         b125 = best_of(g125, iid)
         if b33 and b125:
             xs = [33.5, 123.6]
-            ys = [b33[0], b125[0]]
-            ye = [b33[2]["wt_ms"][1], b125[2]["wt_ms"][1]]
+            ys = [b33[1], b125[1]]
+            ye = [b33[3]["wt_ms"][1], b125[3]["wt_ms"][1]]
             ax2.errorbar(xs, ys, yerr=ye, label=lab, color=col, marker=mk, linestyle=ls, linewidth=2.2, capsize=4)
             ax2.annotate(f"{ys[0]:.2f}", (xs[0], ys[0]), textcoords="offset points", xytext=off0, fontsize=8.5, color=col, fontweight="bold")
             ax2.annotate(f"{ys[1]:.2f}", (xs[1], ys[1]), textcoords="offset points", xytext=off1, fontsize=8.5, color=col, fontweight="bold")
@@ -244,7 +259,12 @@ def plot_fig3_125m_curves_and_scaling(g33, g125):
 
 
 def build_summary_md(g33, g125):
-    lines = ["# Automated Statistical Summary (Verified JSONs Only)", ""]
+    lines = [
+        "# Automated Statistical Summary (Verified JSONs Only)",
+        "",
+        "*Note: Paired two-tailed t-tests below are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*",
+        "",
+    ]
     for scale_name, g, base_lr, gate_lr in [
         ("33M (WikiText-103 30M -> GSM8K)", g33, 1.8e-3, 1.2e-3),
         ("125M (WikiText-103 Full 118M -> GSM8K)", g125, 1.0e-3, 6.0e-4),
@@ -253,7 +273,7 @@ def build_summary_md(g33, g125):
         lines.append("")
         base = g.get(("BASELINE", base_lr))
         gate = g.get(("ABL-104-GATE", gate_lr))
-        lines.append("| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MB) |")
+        lines.append("| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MiB) |")
         lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         items = sorted(g.items(), key=lambda kv: kv[1]["wt_ms"][0])
         for (iid, lr), v in items:
@@ -371,11 +391,12 @@ def plot_fig5_flash_kpa_and_longctx():
     ax1.plot(ts, sdpa_ms,  "^:",  color="#5c6bc0", linewidth=2.0, label="cuDNN FlashAttention SDPA")
     ax1.set_xscale("log", base=2)
     ax1.set_yscale("log")
+    ax1.set_ylim(0.04, 2200)
     ax1.set_xticks(ts); ax1.set_xticklabels([str(t) for t in ts])
     ax1.set_xlabel("Sequence Length T (H=12, d_h=64, RTX 5090)")
     ax1.set_ylabel("Fwd + Bwd Latency per Layer (ms, log scale ↓)")
     ax1.set_title("Flash-KPA Triton Scaling: 18.1× Faster & 104.6× Less VRAM @ 4k")
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=8.0)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=8.0)
 
     # Right: Zero-shot Long-Context Extrapolation (T=512 -> 4096)
     lens = [512, 1024, 2048, 4096]

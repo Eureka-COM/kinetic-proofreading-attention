@@ -86,6 +86,7 @@ def verify_one(idea_id: str, device: str = "cpu", steps: int = 10) -> dict:
             logit_stds.append(round(logits.detach().float().std().item(), 3))
 
         res["grad_cov"] = f"{grad_hit}/{total_req}"
+        assert grad_hit == total_req, f"Incomplete grad coverage: {grad_hit}/{total_req}"
         res["loss_start_end"] = f"{losses[0]}->{losses[-1]}"
         res["logit_std_start_end"] = f"{logit_stds[0]}->{logit_stds[-1]}"
         assert logit_stds[-1] < 50.0, f"Logit blowup detected: {logit_stds[-1]}"

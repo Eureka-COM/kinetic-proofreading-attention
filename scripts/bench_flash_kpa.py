@@ -8,8 +8,12 @@ Saves structured JSON to results_v3/flash_kpa_bench.json.
 """
 import json
 import math
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import torch
 import torch.nn.functional as F
 

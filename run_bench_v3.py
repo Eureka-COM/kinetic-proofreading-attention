@@ -190,6 +190,11 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             torch.cuda.manual_seed_all(seed)
             torch.cuda.reset_peak_memory_stats(device)
         model, opt = build_model_and_optimizer(cfg, lr=lr, weight_decay=args.weight_decay)
+        if getattr(args, "kpa_backend", "auto") in ("eager", "flash"):
+            use_flash = args.kpa_backend == "flash"
+            for blk in model.blocks:
+                if hasattr(blk.attn, "use_flash_triton"):
+                    blk.attn.use_flash_triton = use_flash
         model.to(device)
         out["params_total"] = sum(p.numel() for p in model.parameters())
         out["params_non_emb"] = out["params_total"] - model.tok_emb.weight.numel()
@@ -342,6 +347,8 @@ def main():
     ap.add_argument("--skip-existing", action="store_true")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--amp", default="auto")
+    ap.add_argument("--kpa-backend", choices=["auto", "eager", "flash"], default="auto",
+                    help="KPA attention backend: auto (Triton if available), eager (matches Table 2), or flash")
     args = ap.parse_args()
 
     load_all_plugins()

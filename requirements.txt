@@ -2,8 +2,7 @@ torch>=2.2.0
 numpy>=1.24.0
 zstandard>=0.22.0
 matplotlib>=3.7.0
-# Optional for data preparation (scripts/prepare_data_v3.py):
-# tiktoken>=0.7.0
-# pyarrow>=15.0.0
-# Optional for fused Flash-KPA kernel (lab/flash_kpa.py):
+tiktoken>=0.7.0
+pyarrow>=15.0.0
+# Optional for fused Flash-KPA Triton kernel (CUDA GPU):
 # triton>=3.0.0

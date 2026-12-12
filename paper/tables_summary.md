@@ -1,8 +1,10 @@
 # Automated Statistical Summary (Verified JSONs Only)
 
+*Note: Paired two-tailed t-tests below are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*
+
 ## 33M (WikiText-103 30M -> GSM8K)
 
-| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MB) |
+| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MiB) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | IDEA-104-ISO | 3.6e-03 | 1 | 33.46M | 67.76 | - | - | 61.98 | 2.721 | 10.26 | 56018 | 8425 |
 | IDEA-104-ISO | 3.0e-03 | 3 | 33.46M | 68.25 ± 1.10 | t=-42.09, p=0.0006 | t=-3.84, p=0.0616 | 62.48 ± 2.46 | 2.600 ± 0.051 | 10.59 ± 0.21 | 56040 | 8422 |
@@ -30,7 +32,7 @@
 
 ## 125M (WikiText-103 Full 118M -> GSM8K)
 
-| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MB) |
+| Model | LR | n | Params | WT103 Test PPL (↓) | vs BASE (t, p) | vs GATE (t, p) | EffRank (↑) | Forget ΔL (↓) | GSM8K PPL (↓) | tok/s | VRAM (MiB) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | IDEA-104-ISO | 1.5e-03 | 3 | 123.55M | 39.02 ± 0.24 | t=-19.56, p=0.0026 | t=-8.03, p=0.0152 | 81.78 ± 4.38 | 1.866 ± 0.068 | 8.29 ± 0.01 | 10082 | 7523 |
 | IDEA-104-ISO | 1.0e-03 | 1 | 123.55M | 40.31 | - | - | 87.58 | 1.706 | 8.54 | 10050 | 7528 |
