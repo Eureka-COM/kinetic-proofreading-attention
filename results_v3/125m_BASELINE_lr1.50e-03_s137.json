@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "125m",
+  "idea_id": "BASELINE",
+  "title_ja": "Baseline Transformer (RoPE+RMSNorm+SwiGLU)",
+  "component": "BASELINE",
+  "seed": 137,
+  "lr": 0.0015,
+  "batch_size": 8,
+  "grad_accum": 4,
+  "eff_batch_tokens": 16384,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 123551232,
+  "params_non_emb": 84953856,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 40960000,
+    "sec": 439.71,
+    "tok_s": 93151.6,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.1307,
+        "val_loss": 5.0276,
+        "val_ppl": 152.568
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.6434,
+        "val_loss": 4.5614,
+        "val_ppl": 95.719
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.2549,
+        "val_loss": 4.2225,
+        "val_ppl": 68.207
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.1816,
+        "val_loss": 4.0018,
+        "val_ppl": 54.697
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.1087,
+        "val_loss": 3.9076,
+        "val_ppl": 49.78
+      }
+    ],
+    "val_loss": 3.9765,
+    "val_ppl": 53.329,
+    "test_loss": 3.9733,
+    "test_ppl": 53.159,
+    "gsm_zeroshot_loss": 8.0225,
+    "gsm_zeroshot_ppl": 3048.715,
+    "eff_rank": 69.44,
+    "mean_cos_sim": 0.2451,
+    "vram_mb": 6550.7
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 300,
+    "tokens": 4915200,
+    "sec": 52.55,
+    "tok_s": 93533.1,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 6.0062,
+    "wt_val_after_ppl": 405.955,
+    "wt_test_after_loss": 5.9856,
+    "wt_test_after_ppl": 397.674,
+    "forgetting_val_loss": 2.0297,
+    "forgetting_test_loss": 2.0123,
+    "forgetting_test_ppl": 344.515,
+    "gsm_after_loss": 2.2964,
+    "gsm_after_ppl": 9.938,
+    "gsm_gain_loss": 5.7261,
+    "joint_loss": 4.141
+  },
+  "total_sec": 497.94
+}

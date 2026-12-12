@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "ABL-020-LINEAR",
+  "title_ja": "対照：GQA＋ヘッド間線形混合（Talking/Knocking-Heads型）",
+  "component": "Ablation",
+  "seed": 137,
+  "lr": 0.0018,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 31888272,
+  "params_non_emb": 12589584,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 182.92,
+    "tok_s": 111960.5,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.4019,
+        "val_loss": 5.2892,
+        "val_ppl": 198.191
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.8581,
+        "val_loss": 4.836,
+        "val_ppl": 125.965
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.5303,
+        "val_loss": 4.5339,
+        "val_ppl": 93.123
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.2735,
+        "val_loss": 4.3474,
+        "val_ppl": 77.279
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.4011,
+        "val_loss": 4.2582,
+        "val_ppl": 70.681
+      }
+    ],
+    "val_loss": 4.3767,
+    "val_ppl": 79.571,
+    "test_loss": 4.3656,
+    "test_ppl": 78.7,
+    "gsm_zeroshot_loss": 8.3035,
+    "gsm_zeroshot_ppl": 4038.115,
+    "eff_rank": 63.74,
+    "mean_cos_sim": 0.2074,
+    "vram_mb": 3648.9
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 29.16,
+    "tok_s": 112359.2,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 6.9564,
+    "wt_val_after_ppl": 1049.828,
+    "wt_test_after_loss": 6.9579,
+    "wt_test_after_ppl": 1051.451,
+    "forgetting_val_loss": 2.5797,
+    "forgetting_test_loss": 2.5923,
+    "forgetting_test_ppl": 972.751,
+    "gsm_after_loss": 2.4534,
+    "gsm_after_ppl": 11.628,
+    "gsm_gain_loss": 5.8501,
+    "joint_loss": 4.7057
+  },
+  "total_sec": 215.79
+}

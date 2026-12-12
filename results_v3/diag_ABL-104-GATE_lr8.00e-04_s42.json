@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "ABL-104-GATE",
+  "title_ja": "対照：標準Softmax＋クエリ制御棄却ゲート（2609.22005型）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 6.84,
+      "tok_s": 239570.3,
+      "nan_steps": 0,
+      "loss": 1.9314,
+      "ppl": 6.899,
+      "acc": 0.2605
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 5.12,
+      "tok_s": 240056.2,
+      "nan_steps": 0,
+      "clean_acc": 1.0,
+      "noisy15_acc": 0.5042,
+      "noisy15_loss": 2.7948
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 5.52,
+      "tok_s": 222808.2,
+      "nan_steps": 0,
+      "loss": 1.3742,
+      "ppl": 3.952,
+      "acc": 0.3365
+    }
+  },
+  "params_total": 5252376,
+  "total_sec": 17.88
+}

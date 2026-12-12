@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "IDEA-130-ISO",
+  "title_ja": "シュタッケルベルク二段階最適反応ブロック（低ランク同パラメータ版）",
+  "component": "Residual_Topology",
+  "seed": 42,
+  "lr": 0.0018,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 33559312,
+  "params_non_emb": 14260624,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 199.16,
+    "tok_s": 102830.6,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.4345,
+        "val_loss": 5.2937,
+        "val_ppl": 199.07
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.7736,
+        "val_loss": 4.8271,
+        "val_ppl": 124.852
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.625,
+        "val_loss": 4.5178,
+        "val_ppl": 91.636
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.2762,
+        "val_loss": 4.3356,
+        "val_ppl": 76.37
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.361,
+        "val_loss": 4.2478,
+        "val_ppl": 69.948
+      }
+    ],
+    "val_loss": 4.3825,
+    "val_ppl": 80.038,
+    "test_loss": 4.3729,
+    "test_ppl": 79.27,
+    "gsm_zeroshot_loss": 8.4313,
+    "gsm_zeroshot_ppl": 4588.355,
+    "eff_rank": 65.11,
+    "mean_cos_sim": 0.1931,
+    "vram_mb": 5305.5
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 31.7,
+    "tok_s": 103356.6,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 7.0101,
+    "wt_val_after_ppl": 1107.807,
+    "wt_test_after_loss": 7.0148,
+    "wt_test_after_ppl": 1113.03,
+    "forgetting_val_loss": 2.6276,
+    "forgetting_test_loss": 2.6419,
+    "forgetting_test_ppl": 1033.76,
+    "gsm_after_loss": 2.4657,
+    "gsm_after_ppl": 11.772,
+    "gsm_gain_loss": 5.9656,
+    "joint_loss": 4.7402
+  },
+  "total_sec": 236.14
+}

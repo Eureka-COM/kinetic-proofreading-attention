@@ -1,0 +1,220 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "torch": "2.11.0+cu128",
+  "has_triton": true,
+  "correctness_ieee": {
+    "O_max_abs": 1.341104507446289e-07,
+    "dq0_max_abs": 5.960464477539063e-08,
+    "dq0_rel": 1.959008849496173e-07,
+    "dk0_max_abs": 8.940696716308594e-08,
+    "dk0_rel": 2.4458653891289403e-07,
+    "dqm_max_abs": 8.940696716308594e-08,
+    "dqm_rel": 1.8351786493975677e-07,
+    "dkm_max_abs": 1.4901161193847656e-07,
+    "dkm_rel": 3.2199400665823985e-07,
+    "dv_max_abs": 1.1920928955078125e-07,
+    "dv_rel": 3.262400233173549e-07,
+    "dg0raw_max_abs": 4.172325134277344e-07,
+    "dg0raw_rel": 3.70948064714394e-07,
+    "dg1raw_max_abs": 8.940696716308594e-07,
+    "dg1raw_rel": 9.697135089567958e-07
+  },
+  "correctness_tf32": {
+    "O_max_abs": 0.0008619427680969238,
+    "dq0_max_abs": 0.000903785228729248,
+    "dq0_rel": 0.002970445118491047,
+    "dk0_max_abs": 0.0008224546909332275,
+    "dk0_rel": 0.002249951571459712,
+    "dqm_max_abs": 0.0013419687747955322,
+    "dqm_rel": 0.002754541980124102,
+    "dkm_max_abs": 0.001033872365951538,
+    "dkm_rel": 0.0022340588169962,
+    "dv_max_abs": 0.0007197558879852295,
+    "dv_rel": 0.0019697557007843595,
+    "dg0raw_max_abs": 0.0017576217651367188,
+    "dg0raw_rel": 0.0015626452188997214,
+    "dg1raw_max_abs": 0.0018596649169921875,
+    "dg1raw_rel": 0.002017004098630135
+  },
+  "correctness_bf16": {
+    "O_max_abs": 0.001196783035993576,
+    "dq0_max_abs": 0.0017071664333343506,
+    "dq0_rel": 0.005610895196284464,
+    "dk0_max_abs": 0.0015865415334701538,
+    "dk0_rel": 0.004340228897432456,
+    "dqm_max_abs": 0.0016631782054901123,
+    "dqm_rel": 0.003413860496231002,
+    "dkm_max_abs": 0.0018340721726417542,
+    "dkm_rel": 0.003963182732451281,
+    "dv_max_abs": 0.0015776455402374268,
+    "dv_rel": 0.004317542028587704,
+    "dg0raw_max_abs": 0.004619121551513672,
+    "dg0raw_rel": 0.004106713031872382,
+    "dg1raw_max_abs": 0.00667119026184082,
+    "dg1raw_rel": 0.007235614318432027
+  },
+  "micro": {
+    "B8_T256": {
+      "sdpa_bf16": {
+        "ms": 0.063,
+        "vram_mb": 71.8,
+        "ok": true
+      },
+      "eager_ckpt": {
+        "ms": 4.333,
+        "vram_mb": 782.9,
+        "ok": true
+      },
+      "triton_ieee": {
+        "ms": 3.233,
+        "vram_mb": 88.6,
+        "ok": true
+      },
+      "triton_tf32": {
+        "ms": 0.792,
+        "vram_mb": 88.6,
+        "ok": true
+      },
+      "triton_bf16": {
+        "ms": 1.169,
+        "vram_mb": 88.6,
+        "ok": true
+      }
+    },
+    "B8_T512": {
+      "sdpa_bf16": {
+        "ms": 0.128,
+        "vram_mb": 126.2,
+        "ok": true
+      },
+      "eager_ckpt": {
+        "ms": 31.451,
+        "vram_mb": 3008.1,
+        "ok": true
+      },
+      "triton_ieee": {
+        "ms": 10.616,
+        "vram_mb": 157.7,
+        "ok": true
+      },
+      "triton_tf32": {
+        "ms": 2.304,
+        "vram_mb": 157.7,
+        "ok": true
+      },
+      "triton_bf16": {
+        "ms": 3.949,
+        "vram_mb": 157.7,
+        "ok": true
+      }
+    },
+    "B4_T1024": {
+      "sdpa_bf16": {
+        "ms": 0.214,
+        "vram_mb": 129.4,
+        "ok": true
+      },
+      "eager_ckpt": {
+        "ms": 63.329,
+        "vram_mb": 5930.5,
+        "ok": true
+      },
+      "triton_ieee": {
+        "ms": 19.708,
+        "vram_mb": 161.9,
+        "ok": true
+      },
+      "triton_tf32": {
+        "ms": 4.071,
+        "vram_mb": 161.9,
+        "ok": true
+      },
+      "triton_bf16": {
+        "ms": 7.145,
+        "vram_mb": 161.9,
+        "ok": true
+      }
+    },
+    "B2_T2048": {
+      "sdpa_bf16": {
+        "ms": 0.374,
+        "vram_mb": 142.0,
+        "ok": true
+      },
+      "eager_ckpt": {
+        "ms": 127.819,
+        "vram_mb": 11781.5,
+        "ok": true
+      },
+      "triton_ieee": {
+        "ms": 37.871,
+        "vram_mb": 174.5,
+        "ok": true
+      },
+      "triton_tf32": {
+        "ms": 7.496,
+        "vram_mb": 174.5,
+        "ok": true
+      },
+      "triton_bf16": {
+        "ms": 13.318,
+        "vram_mb": 174.5,
+        "ok": true
+      }
+    },
+    "B1_T4096": {
+      "sdpa_bf16": {
+        "ms": 0.688,
+        "vram_mb": 192.3,
+        "ok": true
+      },
+      "eager_ckpt": {
+        "ms": 258.19,
+        "vram_mb": 23508.8,
+        "ok": true
+      },
+      "triton_ieee": {
+        "ms": 74.91,
+        "vram_mb": 224.8,
+        "ok": true
+      },
+      "triton_tf32": {
+        "ms": 14.265,
+        "vram_mb": 224.8,
+        "ok": true
+      },
+      "triton_bf16": {
+        "ms": 25.726,
+        "vram_mb": 224.8,
+        "ok": true
+      }
+    }
+  },
+  "e2e_125m": {
+    "baseline_sdpa": {
+      "tok_s": 102431.5,
+      "ms_step": 160.0,
+      "vram_mb": 6879.4
+    },
+    "kpa_eager": {
+      "tok_s": 10282.0,
+      "ms_step": 1593.5,
+      "vram_mb": 7890.4
+    },
+    "kpa_triton_ieee": {
+      "tok_s": 24370.8,
+      "ms_step": 672.3,
+      "vram_mb": 7222.1
+    },
+    "kpa_triton_tf32": {
+      "tok_s": 59498.4,
+      "ms_step": 275.4,
+      "vram_mb": 7222.1
+    },
+    "kpa_triton_bf16": {
+      "tok_s": 46465.0,
+      "ms_step": 352.6,
+      "vram_mb": 7222.1
+    }
+  }
+}

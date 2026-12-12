@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "ABL-104-NODIST",
+  "title_ja": "対照：多段校正・距離解離なし（gamma1=0・定数解離のみ）",
+  "component": "Ablation",
+  "seed": 2026,
+  "lr": 0.0018,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 33461136,
+  "params_non_emb": 14162448,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 297.85,
+    "tok_s": 68759.7,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.3643,
+        "val_loss": 5.1324,
+        "val_ppl": 169.424
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.6706,
+        "val_loss": 4.7206,
+        "val_ppl": 112.24
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.48,
+        "val_loss": 4.463,
+        "val_ppl": 86.747
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.3334,
+        "val_loss": 4.2969,
+        "val_ppl": 73.475
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.4086,
+        "val_loss": 4.2214,
+        "val_ppl": 68.126
+      }
+    ],
+    "val_loss": 4.3353,
+    "val_ppl": 76.345,
+    "test_loss": 4.3368,
+    "test_ppl": 76.463,
+    "gsm_zeroshot_loss": 8.7628,
+    "gsm_zeroshot_ppl": 6391.881,
+    "eff_rank": 64.35,
+    "mean_cos_sim": 0.2095,
+    "vram_mb": 7176.4
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 47.47,
+    "tok_s": 69034.3,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 6.8571,
+    "wt_val_after_ppl": 950.618,
+    "wt_test_after_loss": 6.8459,
+    "wt_test_after_ppl": 940.041,
+    "forgetting_val_loss": 2.5218,
+    "forgetting_test_loss": 2.5091,
+    "forgetting_test_ppl": 863.578,
+    "gsm_after_loss": 2.5347,
+    "gsm_after_ppl": 12.613,
+    "gsm_gain_loss": 6.2281,
+    "joint_loss": 4.6903
+  },
+  "total_sec": 351.56
+}

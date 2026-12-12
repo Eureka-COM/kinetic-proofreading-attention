@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "ABL-104-SINGLE",
+  "title_ja": "対照：単段有理校正注意（M=1・同パラメータ）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 11.34,
+      "tok_s": 144536.8,
+      "nan_steps": 0,
+      "loss": 1.9064,
+      "ppl": 6.729,
+      "acc": 0.2664
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 8.55,
+      "tok_s": 143768.1,
+      "nan_steps": 0,
+      "clean_acc": 0.2161,
+      "noisy15_acc": 0.1781,
+      "noisy15_loss": 2.3698
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 9.06,
+      "tok_s": 135658.8,
+      "nan_steps": 0,
+      "loss": 1.3754,
+      "ppl": 3.956,
+      "acc": 0.313
+    }
+  },
+  "params_total": 5246256,
+  "total_sec": 29.46
+}

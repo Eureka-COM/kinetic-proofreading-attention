@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "ABL-130-ORTHO",
+  "title_ja": "対照：FFNランク1直交化のみ（先読みプローブなし）",
+  "component": "Ablation",
+  "seed": 137,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 7.07,
+      "tok_s": 231646.8,
+      "nan_steps": 0,
+      "loss": 1.9226,
+      "ppl": 6.839,
+      "acc": 0.2637
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 5.29,
+      "tok_s": 232212.2,
+      "nan_steps": 0,
+      "clean_acc": 1.0,
+      "noisy15_acc": 0.5219,
+      "noisy15_loss": 2.6696
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 5.69,
+      "tok_s": 215963.1,
+      "nan_steps": 0,
+      "loss": 1.2763,
+      "ppl": 3.583,
+      "acc": 0.3615
+    }
+  },
+  "params_total": 5246214,
+  "total_sec": 18.45
+}

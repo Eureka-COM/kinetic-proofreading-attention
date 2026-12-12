@@ -1,0 +1,272 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "runs": {
+    "kpa_flash_2500": {
+      "idea_id": "IDEA-104-ISO",
+      "lr": 0.0015,
+      "seed": 42,
+      "steps_lm": 2500,
+      "tokens_lm": 40960000,
+      "train_sec": 714.58,
+      "tok_s": 57320.1,
+      "vram_mb": 7227.5,
+      "wt_test_ppl": 39.041,
+      "wt_test_loss": 3.6646,
+      "eff_rank": 81.87,
+      "curve": [
+        {
+          "step": 500,
+          "train_loss": 4.8413,
+          "val_loss": 4.7199,
+          "val_ppl": 112.16
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.2052,
+          "val_loss": 4.1481,
+          "val_ppl": 63.314
+        },
+        {
+          "step": 1500,
+          "train_loss": 3.8774,
+          "val_loss": 3.8409,
+          "val_ppl": 46.567
+        },
+        {
+          "step": 2000,
+          "train_loss": 3.7913,
+          "val_loss": 3.6753,
+          "val_ppl": 39.461
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.6974,
+          "val_loss": 3.592,
+          "val_ppl": 36.306
+        }
+      ],
+      "long_ctx": {
+        "512": {
+          "loss": 3.6646,
+          "ppl": 39.041,
+          "tokens": 283136,
+          "vram_mb": 4752.1
+        },
+        "1024": {
+          "loss": 3.8331,
+          "ppl": 46.207,
+          "tokens": 282624,
+          "vram_mb": 4752.1
+        },
+        "2048": {
+          "loss": 4.6528,
+          "ppl": 104.879,
+          "tokens": 282624,
+          "vram_mb": 4752.1
+        },
+        "4096": {
+          "loss": 5.2055,
+          "ppl": 182.265,
+          "tokens": 282624,
+          "vram_mb": 4752.0
+        }
+      },
+      "forgetting_test_loss": 1.8625,
+      "gsm_after_ppl": 8.335
+    },
+    "baseline_wallclock": {
+      "idea_id": "BASELINE",
+      "lr": 0.001,
+      "seed": 42,
+      "steps_lm": 4400,
+      "tokens_lm": 72089600,
+      "train_sec": 714.84,
+      "tok_s": 100847.0,
+      "vram_mb": 6872.3,
+      "wt_test_ppl": 34.94,
+      "wt_test_loss": 3.5536,
+      "eff_rank": 79.79,
+      "curve": [
+        {
+          "step": 500,
+          "train_loss": 5.1028,
+          "val_loss": 4.9778,
+          "val_ppl": 145.148
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.3843,
+          "val_loss": 4.3379,
+          "val_ppl": 76.547
+        },
+        {
+          "step": 1500,
+          "train_loss": 4.0709,
+          "val_loss": 4.0566,
+          "val_ppl": 57.776
+        },
+        {
+          "step": 2000,
+          "train_loss": 4.0079,
+          "val_loss": 3.8787,
+          "val_ppl": 48.36
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.8624,
+          "val_loss": 3.7381,
+          "val_ppl": 42.018
+        },
+        {
+          "step": 3000,
+          "train_loss": 3.6484,
+          "val_loss": 3.6321,
+          "val_ppl": 37.794
+        },
+        {
+          "step": 3500,
+          "train_loss": 3.5325,
+          "val_loss": 3.5536,
+          "val_ppl": 34.94
+        },
+        {
+          "step": 4000,
+          "train_loss": 3.4339,
+          "val_loss": 3.5055,
+          "val_ppl": 33.297
+        },
+        {
+          "step": 4400,
+          "train_loss": 3.5333,
+          "val_loss": 3.486,
+          "val_ppl": 32.654
+        }
+      ],
+      "long_ctx": {
+        "512": {
+          "loss": 3.5536,
+          "ppl": 34.94,
+          "tokens": 283136,
+          "vram_mb": 3926.0
+        },
+        "1024": {
+          "loss": 3.7241,
+          "ppl": 41.433,
+          "tokens": 282624,
+          "vram_mb": 3926.0
+        },
+        "2048": {
+          "loss": 4.2944,
+          "ppl": 73.286,
+          "tokens": 282624,
+          "vram_mb": 3926.0
+        },
+        "4096": {
+          "loss": 4.8555,
+          "ppl": 128.45,
+          "tokens": 282624,
+          "vram_mb": 3925.9
+        }
+      },
+      "forgetting_test_loss": 1.5223,
+      "gsm_after_ppl": 8.39
+    },
+    "gate_wallclock": {
+      "idea_id": "ABL-104-GATE",
+      "lr": 0.0006,
+      "seed": 42,
+      "steps_lm": 4200,
+      "tokens_lm": 68812800,
+      "train_sec": 701.16,
+      "tok_s": 98141.1,
+      "vram_mb": 6953.3,
+      "wt_test_ppl": 33.244,
+      "wt_test_loss": 3.5039,
+      "eff_rank": 89.76,
+      "curve": [
+        {
+          "step": 500,
+          "train_loss": 4.9899,
+          "val_loss": 4.8488,
+          "val_ppl": 127.587
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.3117,
+          "val_loss": 4.2636,
+          "val_ppl": 71.062
+        },
+        {
+          "step": 1500,
+          "train_loss": 3.9581,
+          "val_loss": 3.9386,
+          "val_ppl": 51.346
+        },
+        {
+          "step": 2000,
+          "train_loss": 3.8849,
+          "val_loss": 3.7663,
+          "val_ppl": 43.221
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.7522,
+          "val_loss": 3.6312,
+          "val_ppl": 37.759
+        },
+        {
+          "step": 3000,
+          "train_loss": 3.5552,
+          "val_loss": 3.5402,
+          "val_ppl": 34.473
+        },
+        {
+          "step": 3500,
+          "train_loss": 3.4613,
+          "val_loss": 3.4752,
+          "val_ppl": 32.304
+        },
+        {
+          "step": 4000,
+          "train_loss": 3.3532,
+          "val_loss": 3.437,
+          "val_ppl": 31.094
+        },
+        {
+          "step": 4200,
+          "train_loss": 3.6566,
+          "val_loss": 3.4294,
+          "val_ppl": 30.858
+        }
+      ],
+      "long_ctx": {
+        "512": {
+          "loss": 3.5039,
+          "ppl": 33.244,
+          "tokens": 283136,
+          "vram_mb": 3931.1
+        },
+        "1024": {
+          "loss": 3.8162,
+          "ppl": 45.432,
+          "tokens": 282624,
+          "vram_mb": 3931.1
+        },
+        "2048": {
+          "loss": 4.3275,
+          "ppl": 75.756,
+          "tokens": 282624,
+          "vram_mb": 3931.1
+        },
+        "4096": {
+          "loss": 4.8039,
+          "ppl": 121.991,
+          "tokens": 282624,
+          "vram_mb": 3931.1
+        }
+      },
+      "forgetting_test_loss": 1.3685,
+      "gsm_after_ppl": 8.126
+    }
+  }
+}

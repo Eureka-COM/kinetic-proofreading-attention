@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "IDEA-130-ISO",
+  "title_ja": "シュタッケルベルク二段階最適反応ブロック（低ランク同パラメータ版）",
+  "component": "Residual_Topology",
+  "seed": 42,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 14.51,
+      "tok_s": 112920.4,
+      "nan_steps": 0,
+      "loss": 1.9185,
+      "ppl": 6.811,
+      "acc": 0.2625
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 10.86,
+      "tok_s": 113157.9,
+      "nan_steps": 0,
+      "clean_acc": 0.9995,
+      "noisy15_acc": 0.5656,
+      "noisy15_loss": 2.1914
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 10.96,
+      "tok_s": 112151.4,
+      "nan_steps": 0,
+      "loss": 1.2604,
+      "ppl": 3.527,
+      "acc": 0.3672
+    }
+  },
+  "params_total": 5295372,
+  "total_sec": 36.93
+}

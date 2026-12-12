@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "ABL-130-ORTHO",
+  "title_ja": "対照：FFNランク1直交化のみ（先読みプローブなし）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.0018,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 33461000,
+  "params_non_emb": 14162312,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 263.47,
+    "tok_s": 77730.4,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.4372,
+        "val_loss": 5.3089,
+        "val_ppl": 202.123
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.7483,
+        "val_loss": 4.8368,
+        "val_ppl": 126.064
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.6258,
+        "val_loss": 4.5113,
+        "val_ppl": 91.044
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.2723,
+        "val_loss": 4.3273,
+        "val_ppl": 75.739
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.3658,
+        "val_loss": 4.2345,
+        "val_ppl": 69.03
+      }
+    ],
+    "val_loss": 4.3723,
+    "val_ppl": 79.227,
+    "test_loss": 4.3638,
+    "test_ppl": 78.558,
+    "gsm_zeroshot_loss": 8.1958,
+    "gsm_zeroshot_ppl": 3625.833,
+    "eff_rank": 63.18,
+    "mean_cos_sim": 0.2005,
+    "vram_mb": 3849.5
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 39.69,
+    "tok_s": 82570.2,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 6.7984,
+    "wt_val_after_ppl": 896.418,
+    "wt_test_after_loss": 6.8215,
+    "wt_test_after_ppl": 917.403,
+    "forgetting_val_loss": 2.4261,
+    "forgetting_test_loss": 2.4577,
+    "forgetting_test_ppl": 838.845,
+    "gsm_after_loss": 2.4378,
+    "gsm_after_ppl": 11.448,
+    "gsm_gain_loss": 5.758,
+    "joint_loss": 4.6296
+  },
+  "total_sec": 309.96
+}

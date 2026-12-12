@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "IDEA-104-ISO",
+  "title_ja": "速度論的校正・多段解離注意（同パラメータ版 M=3）",
+  "component": "Inference_Dynamics",
+  "seed": 42,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 16.86,
+      "tok_s": 97168.6,
+      "nan_steps": 0,
+      "loss": 1.8429,
+      "ppl": 6.315,
+      "acc": 0.3039
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 12.65,
+      "tok_s": 97153.2,
+      "nan_steps": 0,
+      "clean_acc": 0.6786,
+      "noisy15_acc": 0.4734,
+      "noisy15_loss": 2.3248
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 12.63,
+      "tok_s": 97262.6,
+      "nan_steps": 0,
+      "loss": 1.3301,
+      "ppl": 3.781,
+      "acc": 0.3568
+    }
+  },
+  "params_total": 5246352,
+  "total_sec": 42.85
+}

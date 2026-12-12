@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "BASELINE",
+  "title_ja": "Baseline Transformer",
+  "component": "BASELINE",
+  "seed": 137,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 6.08,
+      "tok_s": 269406.9,
+      "nan_steps": 0,
+      "loss": 1.9242,
+      "ppl": 6.85,
+      "acc": 0.268
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 4.57,
+      "tok_s": 268836.9,
+      "nan_steps": 0,
+      "clean_acc": 1.0,
+      "noisy15_acc": 0.5292,
+      "noisy15_loss": 2.4187
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 4.91,
+      "tok_s": 250349.5,
+      "nan_steps": 0,
+      "loss": 1.2544,
+      "ppl": 3.506,
+      "acc": 0.3656
+    }
+  },
+  "params_total": 5246208,
+  "total_sec": 15.95
+}

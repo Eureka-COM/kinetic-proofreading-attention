@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "ABL-104-NODIST",
+  "title_ja": "対照：多段校正・距離解離なし（gamma1=0・定数解離のみ）",
+  "component": "Ablation",
+  "seed": 2026,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 13.23,
+      "tok_s": 123817.7,
+      "nan_steps": 0,
+      "loss": 1.9065,
+      "ppl": 6.73,
+      "acc": 0.2867
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 9.89,
+      "tok_s": 124198.5,
+      "nan_steps": 0,
+      "clean_acc": 0.1818,
+      "noisy15_acc": 0.1698,
+      "noisy15_loss": 2.3823
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 9.89,
+      "tok_s": 124307.1,
+      "nan_steps": 0,
+      "loss": 1.3271,
+      "ppl": 3.77,
+      "acc": 0.3458
+    }
+  },
+  "params_total": 5246280,
+  "total_sec": 33.61
+}

@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "IDEA-104-ISO",
+  "title_ja": "速度論的校正・多段解離注意（同パラメータ版 M=3）",
+  "component": "Inference_Dynamics",
+  "seed": 137,
+  "lr": 0.0024,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 33461280,
+  "params_non_emb": 14162592,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 365.02,
+    "tok_s": 56106.4,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.1575,
+        "val_loss": 5.078,
+        "val_ppl": 160.449
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.6494,
+        "val_loss": 4.6572,
+        "val_ppl": 105.34
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.3391,
+        "val_loss": 4.4033,
+        "val_ppl": 81.723
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.1397,
+        "val_loss": 4.2208,
+        "val_ppl": 68.086
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.2549,
+        "val_loss": 4.1396,
+        "val_ppl": 62.776
+      }
+    ],
+    "val_loss": 4.261,
+    "val_ppl": 70.881,
+    "test_loss": 4.2441,
+    "test_ppl": 69.695,
+    "gsm_zeroshot_loss": 8.1133,
+    "gsm_zeroshot_ppl": 3338.728,
+    "eff_rank": 65.43,
+    "mean_cos_sim": 0.2223,
+    "vram_mb": 8424.4
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 58.13,
+    "tok_s": 56367.7,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 7.0811,
+    "wt_val_after_ppl": 1189.285,
+    "wt_test_after_loss": 7.0545,
+    "wt_test_after_ppl": 1158.109,
+    "forgetting_val_loss": 2.8201,
+    "forgetting_test_loss": 2.8104,
+    "forgetting_test_ppl": 1088.414,
+    "gsm_after_loss": 2.3712,
+    "gsm_after_ppl": 10.71,
+    "gsm_gain_loss": 5.7421,
+    "joint_loss": 4.7128
+  },
+  "total_sec": 431.1
+}

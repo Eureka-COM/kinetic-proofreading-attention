@@ -1,0 +1,41 @@
+{
+  "suite": "v3_diag",
+  "scale": "diag",
+  "idea_id": "ABL-104-NOABST",
+  "title_ja": "対照：多段校正・棄却なし（行正規化版・E_free除去）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.0008,
+  "status": "OK",
+  "arenas": {
+    "state_track": {
+      "steps_done": 800,
+      "sec": 14.65,
+      "tok_s": 111828.7,
+      "nan_steps": 0,
+      "loss": 1.9129,
+      "ppl": 6.773,
+      "acc": 0.266
+    },
+    "robust_neg": {
+      "steps_done": 600,
+      "sec": 10.97,
+      "tok_s": 112062.0,
+      "nan_steps": 0,
+      "clean_acc": 0.9974,
+      "noisy15_acc": 0.5724,
+      "noisy15_loss": 2.1012
+    },
+    "order_anagram": {
+      "steps_done": 600,
+      "sec": 11.04,
+      "tok_s": 111323.5,
+      "nan_steps": 0,
+      "loss": 1.2619,
+      "ppl": 3.532,
+      "acc": 0.3633
+    }
+  },
+  "params_total": 5246352,
+  "total_sec": 37.33
+}

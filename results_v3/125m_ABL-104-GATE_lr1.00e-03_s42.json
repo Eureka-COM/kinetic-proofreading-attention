@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "125m",
+  "idea_id": "ABL-104-GATE",
+  "title_ja": "対照：標準Softmax＋クエリ制御棄却ゲート（2609.22005型）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.001,
+  "batch_size": 8,
+  "grad_accum": 4,
+  "eff_batch_tokens": 16384,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 123661968,
+  "params_non_emb": 85064592,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 40960000,
+    "sec": 416.97,
+    "tok_s": 98232.8,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 4.9701,
+        "val_loss": 4.8429,
+        "val_ppl": 126.838
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.3148,
+        "val_loss": 4.2741,
+        "val_ppl": 71.818
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.1573,
+        "val_loss": 3.9331,
+        "val_ppl": 51.066
+      },
+      {
+        "step": 2000,
+        "train_loss": 3.7023,
+        "val_loss": 3.7646,
+        "val_ppl": 43.145
+      },
+      {
+        "step": 2500,
+        "train_loss": 3.8005,
+        "val_loss": 3.6799,
+        "val_ppl": 39.644
+      }
+    ],
+    "val_loss": 3.754,
+    "val_ppl": 42.693,
+    "test_loss": 3.7532,
+    "test_ppl": 42.659,
+    "gsm_zeroshot_loss": 7.6408,
+    "gsm_zeroshot_ppl": 2081.475,
+    "eff_rank": 84.04,
+    "mean_cos_sim": 0.2007,
+    "vram_mb": 6637.5
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 300,
+    "tokens": 4915200,
+    "sec": 49.77,
+    "tok_s": 98750.0,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 5.6433,
+    "wt_val_after_ppl": 282.385,
+    "wt_test_after_loss": 5.631,
+    "wt_test_after_ppl": 278.94,
+    "forgetting_val_loss": 1.8893,
+    "forgetting_test_loss": 1.8778,
+    "forgetting_test_ppl": 236.281,
+    "gsm_after_loss": 2.1734,
+    "gsm_after_ppl": 8.788,
+    "gsm_gain_loss": 5.4674,
+    "joint_loss": 3.9022
+  },
+  "total_sec": 472.04
+}

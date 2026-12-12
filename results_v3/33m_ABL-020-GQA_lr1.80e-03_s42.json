@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "33m",
+  "idea_id": "ABL-020-GQA",
+  "title_ja": "対照：純粋GQA（環境選択なし・同パラメータ・同KV圧縮）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.0018,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "eff_batch_tokens": 8192,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 31888128,
+  "params_non_emb": 12589440,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 20480000,
+    "sec": 112.11,
+    "tok_s": 182684.9,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 5.4392,
+        "val_loss": 5.3159,
+        "val_ppl": 203.556
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.7744,
+        "val_loss": 4.8487,
+        "val_ppl": 127.569
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.6801,
+        "val_loss": 4.5656,
+        "val_ppl": 96.119
+      },
+      {
+        "step": 2000,
+        "train_loss": 4.3247,
+        "val_loss": 4.3948,
+        "val_ppl": 81.031
+      },
+      {
+        "step": 2500,
+        "train_loss": 4.4113,
+        "val_loss": 4.3021,
+        "val_ppl": 73.857
+      }
+    ],
+    "val_loss": 4.4317,
+    "val_ppl": 84.078,
+    "test_loss": 4.4307,
+    "test_ppl": 83.99,
+    "gsm_zeroshot_loss": 8.546,
+    "gsm_zeroshot_ppl": 5146.346,
+    "eff_rank": 61.15,
+    "mean_cos_sim": 0.21,
+    "vram_mb": 3624.1
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 400,
+    "tokens": 3276800,
+    "sec": 17.83,
+    "tok_s": 183732.9,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 6.9257,
+    "wt_val_after_ppl": 1018.098,
+    "wt_test_after_loss": 6.9535,
+    "wt_test_after_ppl": 1046.838,
+    "forgetting_val_loss": 2.494,
+    "forgetting_test_loss": 2.5228,
+    "forgetting_test_ppl": 962.848,
+    "gsm_after_loss": 2.5078,
+    "gsm_after_ppl": 12.278,
+    "gsm_gain_loss": 6.0382,
+    "joint_loss": 4.7306
+  },
+  "total_sec": 133.34
+}

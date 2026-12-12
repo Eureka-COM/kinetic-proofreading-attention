@@ -1,0 +1,85 @@
+{
+  "suite": "v3_lm_cl",
+  "scale": "125m",
+  "idea_id": "ABL-104-ELMGATE",
+  "title_ja": "対照：標準Softmax＋次元ごとシグモイドゲート（QiuらNeurIPS 2025 / Qwen3-Next G1型）",
+  "component": "Ablation",
+  "seed": 42,
+  "lr": 0.001,
+  "batch_size": 8,
+  "grad_accum": 4,
+  "eff_batch_tokens": 16384,
+  "status": "OK",
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "params_total": 130629120,
+  "params_non_emb": 92031744,
+  "phase_a_wt103": {
+    "steps": 2500,
+    "tokens": 40960000,
+    "sec": 469.1,
+    "tok_s": 87315.5,
+    "nan_steps": 0,
+    "curve": [
+      {
+        "step": 500,
+        "train_loss": 4.9834,
+        "val_loss": 4.8499,
+        "val_ppl": 127.729
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.3299,
+        "val_loss": 4.2726,
+        "val_ppl": 71.711
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.1447,
+        "val_loss": 3.92,
+        "val_ppl": 50.399
+      },
+      {
+        "step": 2000,
+        "train_loss": 3.6805,
+        "val_loss": 3.7549,
+        "val_ppl": 42.729
+      },
+      {
+        "step": 2500,
+        "train_loss": 3.7867,
+        "val_loss": 3.6679,
+        "val_ppl": 39.171
+      }
+    ],
+    "val_loss": 3.7402,
+    "val_ppl": 42.105,
+    "test_loss": 3.7399,
+    "test_ppl": 42.096,
+    "gsm_zeroshot_loss": 7.5723,
+    "gsm_zeroshot_ppl": 1943.535,
+    "eff_rank": 82.78,
+    "mean_cos_sim": 0.1922,
+    "vram_mb": 6829.0
+  },
+  "phase_b_cl_gsm8k": {
+    "steps": 300,
+    "tokens": 4915200,
+    "sec": 56.02,
+    "tok_s": 87738.2,
+    "nan_steps": 0,
+    "curve": [],
+    "wt_val_after_loss": 5.4417,
+    "wt_val_after_ppl": 230.839,
+    "wt_test_after_loss": 5.4419,
+    "wt_test_after_ppl": 230.871,
+    "forgetting_val_loss": 1.7015,
+    "forgetting_test_loss": 1.702,
+    "forgetting_test_ppl": 188.775,
+    "gsm_after_loss": 2.1476,
+    "gsm_after_ppl": 8.564,
+    "gsm_gain_loss": 5.4247,
+    "joint_loss": 3.7948
+  },
+  "total_sec": 531.18
+}

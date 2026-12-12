@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax},
+    pdfauthor={Eureka-COM}
+}
+
+\title{\textbf{Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax}}
+\author{%
+    \textbf{Eureka-COM}\\
+    Independent Researcher\\
+    \small GitHub: \href{https://github.com/Eureka-COM}{\texttt{github.com/Eureka-COM}} \quad$|$\quad
+    X: \href{https://x.com/eureka_com7}{\texttt{@eureka\_com7}}
+}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard Softmax self-attention suffers from two structural limitations in autoregressive language models: (i) \emph{inability to abstain}, because weights must sum to one (inducing attention sinks), and (ii) \emph{lack of noise filtering}, because single-step inner-product weighting passes superposition interference linearly into the residual stream. Recent fixes---such as query-controlled SDPA output gating (Qiu et al., NeurIPS 2025~\cite{qiu2025}; deployed in Qwen3-Next) and post-hoc value gating \cite{wang2026}---patch these flaws externally while retaining exponential Softmax. We introduce \textbf{Kinetic Proofreading Attention (KPA)}, a non-exponential, exact iso-parameter attention kernel derived from Hopfield--Ninio biochemical kinetic proofreading \cite{hopfield1974,ninio1975}. By partitioning each head's $d_h$ query/key dimensions into an initial binding subspace and $M=3$ sequential proofreading checkpoints ($d_s = d_h / (M+1)$, adding only $+0.0007\%$ parameters at 125M), KPA replaces Softmax with a bounded steady-state rational flux governed by an $L_2$ geometric dissociation off-rate $k_{\mathrm{off}}^{(m)} = \gamma_0^{(m)} + \gamma_1^{(m)} \|q_i^{(m)} - k_j^{(m)}\|_2^2 / d_s$ and a Michaelis--Menten free-enzyme abstention factor $E_{\mathrm{free},i} \in (0, 1]$. Across multi-seed ($n=3$) public WikiText-103 $\to$ GSM8K continual-learning benchmarks (GPT-2 BPE, deterministic full-split evaluation), KPA reduces test perplexity by \textbf{$-14.6\%$} at 33.5M (\textbf{68.25 $\pm$ 1.10} vs.\ 79.91 $\pm$ 0.83 baseline, paired $t=-42.09, p=0.0006$) and by \textbf{$-15.3\%$} at 123.6M GPT-2 Small (\textbf{39.02 $\pm$ 0.24} vs.\ 46.07 $\pm$ 0.41 baseline, $t=-19.56, p=0.0026$), where it also beats elementwise SDPA-output Gated Attention (the G1 variant of Qiu et al.\ adopted in Qwen3-Next; $41.99 \pm 0.27$ with $+7.08$M more parameters, $t=-12.27, p=0.0066$) and a headwise gate ($41.75 \pm 0.36$, $p=0.0152$), each at its own validation-selected learning rate, and achieves the lowest GSM8K continual-transfer perplexity (\textbf{8.29 $\pm$ 0.01} vs.\ 9.00 $\pm$ 0.07 baseline, $p=0.0035$; vs.\ 8.64 $\pm$ 0.02 elementwise gate, $p=0.0020$). At 123.6M, removing the multi-stage cascade, $L_2$ dissociation, or abstention each significantly degrades perplexity ($n=3$, $p \le 0.0101$). These gains are limited to iso-parameter, iso-token training in a short-budget regime ($\approx 0.33$ tokens per parameter): KPA loses under equal wall-clock time, forgets more than gated Softmax, and underperforms Softmax on a noisy synthetic negation task, all of which we report.
+\end{abstract}
+
+\section{Introduction}
+Scaled dot-product Softmax attention \cite{vaswani2017} enforces $\sum_{j \le i} \alpha_{ij} = 1$ using a single exponential inner-product score. Recent analyses identify two resulting structural gaps: (1) heads cannot abstain when no prefix token is relevant, inducing attention sinks \cite{xiao2024}, and (2) linear value averaging passes interference from false-positive dot-product alignments into the residual stream~\cite{wang2026}. External gating remedies---including NeurIPS 2025 Gated Attention \cite{qiu2025} and Softpick \cite{zuhri2026}---mitigate these issues while preserving Softmax.
+
+In contrast, we replace Softmax itself with a unified biophysical mechanism: \textbf{Hopfield--Ninio kinetic proofreading} \cite{hopfield1974,ninio1975} coupled with \textbf{Michaelis--Menten enzyme saturation}. Candidate keys must survive $M=3$ sequential irreversible checkpoints penalized by $L_2$ geometric mismatch, while finite enzyme availability $E_{\mathrm{free},i} \in (0, 1]$ yields native zero-output abstention. Our contributions are:
+\begin{enumerate}
+    \item \textbf{Exact Iso-Parameter Kinetic Proofreading Attention (KPA):} Partitioning $d_h = (1+M)d_s$ preserves the exact $W_Q, W_K, W_V, W_O$ parameter count ($+864$ scalar rate parameters at 125M, $+0.0007\%$) with zero exponential logits.
+    \item \textbf{Statistically Significant Gains Scaling from 33.5M to 123.6M:} On public WikiText-103 $\to$ GSM8K ($n=3$ seeds), KPA's relative perplexity reduction over Softmax grows from $-14.6\%$ (33.5M) to $-15.3\%$ (123.6M, $p=0.0026$) and significantly beats both elementwise (G1) and headwise gated Softmax at their validation-selected learning rates at 123.6M ($-2.97$ PPL, $p=0.0066$; $-2.73$ PPL, $p=0.0152$). At 33.5M the gain over the headwise gate is not significant at matched learning rate ($71.39$ vs.\ $71.40$, $p=0.99$) and arises from KPA's tolerance of higher learning rates.
+    \item \textbf{3-Factor Causal Decomposition:} At 123.6M ($n=3$), ablating abstention (\texttt{NOABST}, $49.11$), stage depth (\texttt{SINGLE}, $M=1$, $45.13$), or $L_2$ geometric dissociation (\texttt{NODIST}, $\gamma_1=0$, $41.86$) each significantly degrades KPA ($39.02$; $p \le 0.0101$); without $L_2$ dissociation KPA performs on par with gated Softmax ($41.75$--$41.99$). Ablations were run at KPA's learning rate only.
+    \item \textbf{Flash-KPA Kernel and Honest Accounting of Trade-Offs:} A fused Triton kernel reduces the training-throughput gap to FlashAttention SDPA from $9.96\times$ to $1.72\times$; we report that KPA nevertheless loses under equal wall-clock time, forgets more than gated Softmax, and underperforms Softmax on noisy synthetic negation.
+\end{enumerate}
+
+\section{Method: Kinetic Proofreading Attention}
+Given $X \in \mathbb{R}^{B \times T \times D}$ with $H$ heads and $d_h = D / H$, we set $d_s = d_h / (1 + M)$ ($M=3, d_h=64 \Rightarrow d_s=16$) and project $X$ via standard $W_Q, W_K, W_V, W_O \in \mathbb{R}^{D \times D}$ into one initial association pair $(Q^{(0)}, K^{(0)})$ (with RoPE~\cite{su2024} applied) and $M$ content proofreading pairs $\{(Q^{(m)}, K^{(m)})\}_{m=1}^{M}$ of dimension $d_s$. For causal indices $j \le i$:
+\begin{align}
+k_{0,ij} &= \operatorname{softplus}\!\left(\frac{\langle q_i^{(0)}, k_j^{(0)} \rangle}{\sqrt{d_s}}\right) \mathbb{I}[j \le i], \\
+k_{+,ij}^{(m)} &= \operatorname{softplus}\!\left(\frac{\langle q_i^{(m)}, k_j^{(m)} \rangle}{\sqrt{d_s}}\right) + 10^{-4}, \qquad
+k_{\mathrm{off},ij}^{(m)} = \gamma_0^{(m)} + \gamma_1^{(m)} \frac{\|q_i^{(m)} - k_j^{(m)}\|_2^2}{d_s}, \\
+\eta_{ij}^{(m)} &= \frac{k_{+,ij}^{(m)}}{k_{+,ij}^{(m)} + k_{\mathrm{off},ij}^{(m)}} \in (0, 1), \qquad
+S_{ij}^{(m)} = \prod_{r=1}^{m} \eta_{ij}^{(r)}, \\
+L_{ij} &= \sum_{m=1}^{M} \frac{S_{ij}^{(m)}}{k_{+,ij}^{(m)} + k_{\mathrm{off},ij}^{(m)}}, \qquad
+E_{\mathrm{free},i} = \frac{1}{1 + \sum_{j \le i} k_{0,ij} L_{ij}}, \qquad
+\phi_{ij} = E_{\mathrm{free},i} \, k_{0,ij} \, S_{ij}^{(M)},
+\end{align}
+where $\gamma_0^{(m)} = \operatorname{softplus}(\tilde{\gamma}_0^{(m)}) + 10^{-3}$ and $\gamma_1^{(m)} = \operatorname{softplus}(\tilde{\gamma}_1^{(m)})$ are learnable per-head, per-stage scalars. Head outputs are $O_i = \sum_{j \le i} \phi_{ij} v_j$. Computing the $M$-stage product iteratively with non-reentrant activation checkpointing for $T \ge 384$ keeps 125M peak VRAM at 7.52\,GB while matching vectorized fp32 math to $1.86\times 10^{-8}$.
+
+\section{Experiments and Results}
+All models share an identical RoPE + RMSNorm + SwiGLU decoder and GPT-2 BPE vocabulary ($50{,}257$), differing only in the attention layer. We evaluate at 33.5M ($L=8, D=384, H=6, T=256$; 20.48M WT-103 tokens $\to$ 400 GSM8K CL steps) and 123.6M GPT-2 Small ($L=12, D=768, H=12, T=512$; 40.96M tokens from full 118M-token WT-103 $\to$ 300 GSM8K CL steps), using deterministic full-split evaluation and $n=3$ seeds $\{42, 137, 2026\}$. For every method, the learning rate is selected by mean WikiText-103 \emph{validation} perplexity; test perplexity is reported only for the selected configuration (the selection is identical under test perplexity). Paired $t$-tests over seeds use test perplexity. The 123.6M budget of 40.96M tokens ($\approx 0.33$ tokens per parameter) is far below compute-optimal training; our conclusions apply to this short-budget regime. Two other Batch 2 candidates surviving synthetic Suite V2 (\texttt{IDEA-020} Quantum Darwinism GQA, $82.58 \pm 3.00$; \texttt{IDEA-130-ISO} Stackelberg Block, $80.24 \pm 2.09$) failed to outperform the 33.5M baseline ($79.91 \pm 0.83$) and were not promoted.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{33.5M Scale (WikiText-103 $\to$ GSM8K, exact iso-parameters, $n=3$ seeds).} Paired $t, p$ compare against \texttt{BASELINE} ($1.8\text{e-}3$) and \texttt{ABL-104-GATE} at its verified optimal LR ($1.2\text{e-}3$).}
+\label{tab:33m}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & LR & Params & WT103 Test PPL ($\downarrow$) & $t, p$ vs.\ BASE & $t, p$ vs.\ GATE* & EffRank ($\uparrow$) & GSM8K PPL ($\downarrow$) \\
+\midrule
+\textbf{KPA (\texttt{IDEA-104-ISO}, Best)} & $3.0\text{e-}3$ & 33.46M & \textbf{68.25 $\pm$ 1.10} & $-42.09, .0006$ & $-3.84, .0616$ & 62.48 & \textbf{10.59 $\pm$ 0.21} \\
+\textbf{KPA (\texttt{IDEA-104-ISO})} & $2.4\text{e-}3$ & 33.46M & \textbf{69.78 $\pm$ 0.70} & $-11.59, .0074$ & $-6.53, .0227$ & 66.50 & 10.79 $\pm$ 0.08 \\
+KPA (Matched LR) & $1.8\text{e-}3$ & 33.46M & 71.39 $\pm$ 1.38 & $-11.63, .0073$ & $-0.01, .9908$ & \textbf{69.62} & 11.00 $\pm$ 0.26 \\
+\texttt{ABL-104-GATE} (Best)* & $1.2\text{e-}3$ & 33.48M & 71.40 $\pm$ 0.33 & $-13.41, .0055$ & --- & 69.19 & 11.28 $\pm$ 0.05 \\
+\texttt{ABL-104-GATE} (Matched) & $1.8\text{e-}3$ & 33.48M & 73.25 $\pm$ 1.25 & $-5.60, .0304$ & --- & 67.30 & 11.48 $\pm$ 0.15 \\
+\texttt{ABL-104-SINGLE} ($M=1$) & $1.8\text{e-}3$ & 33.46M & 76.92 $\pm$ 1.43 & $-2.67, .1164$ & $+6.23, .0248$ & 61.69 & 10.95 $\pm$ 0.26 \\
+\texttt{ABL-104-NODIST} ($\gamma_1=0$) & $1.8\text{e-}3$ & 33.46M & 77.06 $\pm$ 1.24 & $-2.55, .1254$ & $+10.69, .0086$ & 65.31 & 12.61 $\pm$ 0.18 \\
+\texttt{BASELINE} (Best) & $1.8\text{e-}3$ & 33.46M & 79.91 $\pm$ 0.83 & --- & $+13.41, .0055$ & 63.27 & 11.87 $\pm$ 0.21 \\
+\texttt{ABL-104-NOABST} (Row-Norm) & $1.8\text{e-}3$ & 33.46M & 83.23 $\pm$ 0.85 & $+3.89, .0602$ & $+21.85, .0021$ & 61.84 & 12.26 $\pm$ 0.09 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{123.6M GPT-2 Small Scale (Full WikiText-103 118M $\to$ GSM8K, 41.0M matched tokens, all rows $n=3$ seeds).} Paired $t, p$ compare KPA (\texttt{1.5e-3}) against each control. Note \texttt{ABL-104-ELMGATE} has $+7.08$M more parameters (\texttt{130.63M}) and achieves significantly lower forgetting ($1.704$ vs.\ $1.866, p=0.0055$). *Eager KPA throughput; Flash-KPA TF32 runs at $57.3\text{k}$--$59.5\text{k}$\,tok/s.}
+\label{tab:125m}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Model (125M, $n=3$) & LR & Params & WT103 Test PPL ($\downarrow$) & $t, p$ vs.\ KPA & EffRank & Forget $\Delta L$ & GSM8K PPL & tok/s \\
+\midrule
+\textbf{KPA (Best)} & $1.5\text{e-}3$ & 123.55M & \textbf{39.02 $\pm$ 0.24} & --- & 81.78 & 1.866 & \textbf{8.29 $\pm$ 0.01} & 10.1k* \\
+\texttt{ABL-104-GATE} (Headwise) & $6.0\text{e-}4$ & 123.66M & 41.75 $\pm$ 0.36 & $-8.03, .0152$ & 85.78 & \textbf{1.701} & 8.73 $\pm$ 0.15 & 94.9k \\
+\texttt{ABL-104-NODIST} ($\gamma_1=0$) & $1.5\text{e-}3$ & 123.55M & 41.86 $\pm$ 0.34 & $-9.89, .0101$ & 79.08 & 1.864 & 8.78 $\pm$ 0.05 & 14.9k \\
+\texttt{ABL-104-ELMGATE} (Elem.\ G1) & $6.0\text{e-}4$ & 130.63M & 41.99 $\pm$ 0.27 & $-12.27, .0066$ & \textbf{86.07} & \textbf{1.704} & 8.64 $\pm$ 0.02 & 95.3k \\
+\texttt{ABL-104-SINGLE} ($M=1$) & $1.5\text{e-}3$ & 123.55M & 45.13 $\pm$ 0.77 & $-11.98, .0069$ & 73.61 & 1.975 & 8.55 $\pm$ 0.07 & 21.1k \\
+\texttt{BASELINE} (Best) & $1.0\text{e-}3$ & 123.55M & 46.07 $\pm$ 0.41 & $-19.56, .0026$ & 75.80 & 1.924 & 9.00 $\pm$ 0.07 & 96.5k \\
+\texttt{BASELINE} (Low LR) & $6.0\text{e-}4$ & 123.55M & 47.63 $\pm$ 0.23 & $-31.48, .0010$ & 80.47 & 1.702 & 9.11 $\pm$ 0.04 & 100.0k \\
+\texttt{ABL-104-NOABST} (Row-Norm) & $1.5\text{e-}3$ & 123.55M & 49.11 $\pm$ 1.35 & $-12.64, .0062$ & 70.23 & 2.130 & 9.48 $\pm$ 0.27 & 12.6k \\
+\texttt{BASELINE} (High LR) & $1.5\text{e-}3$ & 123.55M & 53.08 $\pm$ 0.10 & $-143.54, {<}.0001$ & 68.57 & 1.926 & 9.92 $\pm$ 0.04 & 93.4k \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_lr_stability_33m.pdf}
+\caption{Learning-rate stability at 33.5M. While Standard Softmax and Query-Gated Softmax degrade sharply at $\text{lr} \ge 2.4\text{e-}3$, KPA's rationally bounded weights unlock stable training up to $3.0\text{e-}3$.}
+\label{fig:lr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_causal_ablation_33m.pdf}
+\caption{33.5M causal ablation decomposition ($n=3$, exact 33.46M iso-parameters). Removing abstention, $L_2$ dissociation, or multi-stage depth each causes substantial degradation.}
+\label{fig:abl33}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_scaling_33m_125m.pdf}
+\caption{125M GPT-2 Small validation curves (left) and 33.5M $\to$ 123.6M scaling (right). KPA's relative perplexity gain over Softmax is $-14.6\%$ at 33.5M and $-15.3\%$ at 123.6M.}
+\label{fig:scale}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_125m_ablation_and_diag.pdf}
+\caption{125M causal ablation ladder (left) and 3-seed diagnostic trade-off (right). All bars $n=3$. Removing $L_2$ dissociation (\texttt{NODIST}, $41.86$) brings KPA to the level of gated Softmax ($41.75$--$41.99$). On 15\%-noise synthetic negation, full KPA underperforms Softmax ($0.3975$ vs.\ $0.5408$, $t=-4.51$), while row-normalized KPA (\texttt{NOABST}) reaches $0.5877$ ($t=+3.31$).}
+\label{fig:abl125}
+\end{figure}
+
+\section{Flash-KPA Triton Kernel, Wall-Clock Pareto, and Long-Context Scaling}
+Because KPA's Michaelis--Menten denominator $1 + \sum_{j \le i} k_{0,ij} L_{ij}$ is purely additive (requiring no online Softmax rescaling), we implement \textbf{Flash-KPA} (\texttt{lab/flash\_kpa.py}), an SRAM-tiled fused Triton forward/backward kernel with $O(T)$ HBM footprint. On an RTX 5090 (PyTorch 2.11+cu128, Triton 3.6.0), IEEE fp32 Flash-KPA matches eager fp32 to $1.34\times 10^{-7}$ forward and $\le 8.94\times 10^{-7}$ across all 7 gradients. In TF32 Tensor Core mode, Flash-KPA accelerates single-layer fwd+bwd latency by \textbf{13.7$\times$} at $T=512$ ($31.45\to 2.30$\,ms, 19.1$\times$ less VRAM) and \textbf{18.1$\times$} at $T=4096$ ($258.19\to 14.27$\,ms, \textbf{104.6$\times$ less VRAM}: $23.5\,\text{GB}\to 224.8\,\text{MB}$), boosting full 125M training throughput by \textbf{5.79$\times$} ($10.3\text{k}\to 59.5\text{k}$\,tok/s, narrowing the gap to cuDNN FlashAttention SDPA from $9.96\times$ to $1.72\times$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_flash_kpa_pareto.pdf}
+\caption{Left: Flash-KPA Triton scaling across $T=256\text{--}4096$ ($18.1\times$ faster, $104.6\times$ less VRAM at 4k). Right: 125M equal wall-clock ($\approx 715$\,s) shootout and zero-shot long-context extrapolation ($T=512\to 4096$).}
+\label{fig:flash}
+\end{figure}
+
+In a single-seed ($n=1$) 125M equal wall-clock comparison ($\approx 715$\,s on RTX 5090; Fig.~\ref{fig:flash}), Flash-KPA TF32 reproduces eager convergence in 11.9\,min (39.04 test PPL, 8.335 GSM8K PPL, flat 4.75\,GB eval VRAM across $T=512\text{--}4096$). However, because Flash-KPA TF32 remains $1.72\times$ slower per step than cuDNN FlashAttention SDPA, giving \texttt{BASELINE} $1.76\times$ more tokens ($4{,}400$ steps, 72.1M tokens) and headwise \texttt{ABL-104-GATE} $1.68\times$ more tokens ($4{,}200$ steps, 68.8M tokens) in the same 715\,s causes \textbf{KPA to lose on equal wall-clock time}: WT-103 test PPL ($39.04$ vs.\ $34.94$ baseline / $33.24$ gate), continual-learning forgetting ($1.863$ vs.\ $1.522$ / $1.369$, highest forgetting among the three), GSM8K transfer vs.\ gate ($8.335$ vs.\ $8.126$; within $n=1$ noise of baseline $8.390$), and $4\times\text{--}8\times$ zero-shot context extrapolation ($104.9/182.3$ vs.\ $73.3/128.5$ / $75.8/122.0$). At $2\times$ context ($T=1024$), KPA's relative degradation ($1.18\times$) is essentially tied with baseline ($1.19\times$) and better only than headwise gate ($1.37\times$).
+
+\FloatBarrier
+\section{Discussion, Limitations, and Conclusion}
+We strictly scope KPA's empirical gains to \textbf{iso-parameter, iso-token (data-matched) language modeling} at 33.5M and 123.6M scales, where unifying Michaelis--Menten abstention ($E_{\mathrm{free}}$) and multi-stage $L_2$ geometric dissociation significantly lowers WT-103 and GSM8K perplexity relative to LR-tuned Standard Softmax ($p=0.0026$), headwise Query-Gated Softmax ($p=0.0152$), elementwise G1 Gated Attention with $+7.08$M more parameters ($p=0.0066$), and all three 3-seed causal ablations ($p \le 0.0101$). Several critical limitations remain: (i) KPA currently loses to cuDNN FlashAttention baselines under equal wall-clock time on WT-103 PPL, forgetting, and $4\times\text{--}8\times$ context extrapolation; (ii) even at matched token counts, elementwise G1 Gated Attention achieves significantly lower continual-learning forgetting than KPA ($1.704$ vs.\ $1.866, p=0.0055$); (iii) on 3-seed short synthetic noisy negation (\texttt{NegNoisy15\%}), full KPA significantly underperforms Softmax ($0.3975$ vs.\ $0.5408$, $t=-4.51$); (iv) all pretraining runs use a short token budget ($\approx 0.33$ tokens per parameter at 123.6M), so the advantage may shrink with longer training; (v) causal ablations were trained only at KPA's learning rate and not re-tuned; (vi) at 33.5M, KPA's margin over the headwise gate is not significant (best vs.\ best $p=0.062$); and (vii) scaling beyond 125M ($\ge 1$B), length-normalized denominators for long contexts, and generative reasoning benchmarks remain future work.
+
+\begin{thebibliography}{9}
+\bibitem{hopfield1974} J.~J. Hopfield. Kinetic Proofreading: A New Mechanism for Reducing Errors in Biosynthetic Processes Requiring High Specificity. \emph{PNAS}, 71(10):4135--4139, 1974.
+\bibitem{ninio1975} J.~Ninio. Kinetic amplification of enzyme discrimination. \emph{Biochimie}, 57(5):587--595, 1975.
+\bibitem{qiu2025} Z.~Qiu et al. Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free. \emph{NeurIPS}, 2025.
+\bibitem{su2024} J.~Su et al. RoFormer: Enhanced Transformer with Rotary Position Embedding. \emph{Neurocomputing}, 568:127063, 2024.
+\bibitem{vaswani2017} A.~Vaswani et al. Attention Is All You Need. \emph{NeurIPS}, 2017.
+\bibitem{wang2026} R.~Z. Wang. Abstention and Noise Filtering: Two Missing Primitives of Softmax Attention. \emph{arXiv:2609.22005}, 2026.
+\bibitem{xiao2024} G.~Xiao et al. Efficient Streaming Language Models with Attention Sinks. \emph{ICLR}, 2024.
+\bibitem{zuhri2026} Z.~M.~K. Zuhri, E.~H. Fuadi, and A.~F. Aji. Softpick: No Attention Sink, No Massive Activations with Rectified Softmax. \emph{Findings of ACL}, pp.\ 18179--18213, 2026.
+\end{thebibliography}
+
+\end{document}
