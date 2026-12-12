@@ -1,8 +1,11 @@
 # Kinetic Proofreading Attention (KPA)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25110004.svg)](https://doi.org/10.5281/zenodo.25110004)
+
 **Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax**
 
 - **Author:** Eureka-COM (Independent Researcher) — [GitHub](https://github.com/Eureka-COM) | [X (`@eureka_com7`)](https://x.com/eureka_com7)
+- **Zenodo Preprint (DOI):** [`10.5281/zenodo.25110004`](https://doi.org/10.5281/zenodo.25110004) ([Zenodo Record](https://zenodo.org/records/25110004))
 - **Paper (PDF):** [`paper/paper_kpa_arxiv.pdf`](./paper/paper_kpa_arxiv.pdf)
 - **Paper (LaTeX / Markdown / Japanese Summary):** [`paper/paper_kpa_arxiv.tex`](./paper/paper_kpa_arxiv.tex) | [`paper/paper_kpa_arxiv.md`](./paper/paper_kpa_arxiv.md) | [`paper/paper_kpa_ja.md`](./paper/paper_kpa_ja.md)
 
@@ -107,7 +110,9 @@ Training and benchmark commands default to `results_repro/`. Figure generation r
   title        = {Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax},
   author       = {Eureka-COM},
   year         = {2026},
-  howpublished = {\url{https://github.com/Eureka-COM/kinetic-proofreading-attention}}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25110004},
+  url          = {https://doi.org/10.5281/zenodo.25110004}
 }
 ```
 
