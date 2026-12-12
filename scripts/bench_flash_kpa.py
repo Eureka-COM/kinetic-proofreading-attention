@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """GPU verification & micro/end-to-end benchmark for Flash-KPA (SRAM-tiled Triton kernel).
 Runs on a single rented GPU (e.g., RTX 5090):
-  1. Verifies exact numerical equivalence (forward + all 7 gradients) vs eager fp32 KPA
+  1. Measures numerical error (forward + all 7 gradients) vs eager fp32 KPA
   2. Benchmarks attention layer fwd+bwd latency & peak VRAM across T=256, 512, 1024, 2048, 4096
   3. Benchmarks full 125M (123.55M) model training throughput (tok/s) & VRAM vs Eager KPA & SDPA
-Saves structured JSON to results_v3/flash_kpa_bench.json.
+Default output is results_repro/flash_kpa_bench.json.
 """
+import argparse
 import json
 import math
 import sys
@@ -160,6 +161,12 @@ def bench_125m_e2e(device, mode: str, steps: int = 30, warmup: int = 5):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=Path("results_repro"))
+    args = parser.parse_args()
+    if not HAS_TRITON or not torch.cuda.is_available():
+        parser.error("Flash-KPA benchmarks require CUDA and Triton")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
     device = torch.device("cuda")
     out = {
         "gpu": torch.cuda.get_device_name(0),
@@ -190,8 +197,7 @@ def main():
         out["e2e_125m"][m] = r
         print(f"  {m:18s}: {r}", flush=True)
 
-    p = Path("results_v3/flash_kpa_bench.json")
-    p.parent.mkdir(parents=True, exist_ok=True)
+    p = args.out_dir / "flash_kpa_bench.json"
     p.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"[DONE_FLASH_BENCH] saved {p}", flush=True)
 

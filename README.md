@@ -10,7 +10,9 @@
 
 ## Overview
 
-**Kinetic Proofreading Attention (KPA)** replaces exponential Softmax attention weighting with a matched-projection, non-negative rational flux kernel derived from Hopfield–Ninio biochemical kinetic proofreading and Michaelis–Menten enzyme saturation. Partitioning each head's $d_h$ query/key dimensions into an initial binding subspace and $M=3$ sequential proofreading checkpoints ($d_s = d_h / (M+1)$) keeps $W_Q, W_K, W_V, W_O$ identical in size to standard multi-head attention (`+288` scalar rates at 33.5M; `+864` / `+0.0007%` at 125M). Each checkpoint has bounded survival probability $\eta_{ij}^{(m)} \in (0,1)$ and Michaelis–Menten enzyme availability $E_{\text{free}, i} \in (0, 1]$, unifying native zero-output abstention and multi-stage $L_2$ geometric mismatch suppression in one closed-form operator (note: the resulting flux $\phi_{ij} \ge 0$ is bounded by $k_{+,ij}^{(M)} + k_{\text{off},ij}^{(M)}$, not globally by $1$).
+**Kinetic Proofreading Attention (KPA)** replaces exponential Softmax attention weighting with a matched-projection, non-negative rational flux kernel derived from Hopfield–Ninio biochemical kinetic proofreading and Michaelis–Menten enzyme saturation. Partitioning each head's $d_h$ query/key dimensions into an initial binding subspace and $M=3$ sequential proofreading checkpoints ($d_s = d_h / (M+1)$) keeps $W_Q, W_K, W_V, W_O$ identical in size to standard multi-head attention (`+288` scalar rates at 33.5M; `+864` / `+0.0007%` at 125M). Each checkpoint has bounded survival probability $\eta_{ij}^{(m)} \in (0,1)$ and Michaelis–Menten enzyme availability $E_{\text{free}, i} \in (0, 1]$, unifying abstention in the zero-output limit and multi-stage $L_2$ geometric mismatch suppression in one closed-form operator (note: the resulting flux $\phi_{ij} \ge 0$ is bounded by $k_{+,ij}^{(M)} + k_{\text{off},ij}^{(M)}$, not globally by $1$).
+
+For a fixed finite prefix with bounded values, the output approaches zero if $k_{0,ij} S_{ij}^{(M)} \to 0$ for every key. Vanishing survival alone is insufficient when binding rates can grow. The `ISO` suffix in the archived results is an experiment ID. Total parameter counts differ across models.
 
 ## Key Results (123.6M GPT-2 Small, Full WikiText-103 → GSM8K, 41.0M Matched Tokens, All Rows $n=3$ Seeds)
 
@@ -27,15 +29,15 @@
 *Note: Paper paired two-tailed $t$-tests ($\mathrm{df}=2$, uncorrected for multiple comparisons) are computed on **test perplexity** (`paper/analyze_and_plot.py`), whereas `results_v3/leaderboard_v3_*.md` computes paired $t$-values on **test cross-entropy loss**.*
 
 - **Flash-KPA Triton Kernel ([`lab/flash_kpa.py`](./lab/flash_kpa.py)):** SRAM-tiled fused forward/backward kernel ($O(T)$ HBM). On RTX 5090:
-  - **Numerical parity by mode:** IEEE FP32 matches eager FP32 to `1.34e-7` forward (`<= 8.94e-7` across all 7 gradients); TF32 Tensor Core forward max abs error is `8.62e-4`; BF16 is `1.20e-3`.
-  - **TF32 speed & memory:** Accelerates single-layer fwd+bwd latency by **13.7×** at $T=512$ and **18.1×** at $T=4096$ (**104.6× less VRAM**: `23.51 GB → 224.8 MB` decimal), boosting full 125M training throughput from `10.3k` to `59.5k tok/s` (`5.79×` speedup; `1.72×` slower than cuDNN FlashAttention SDPA) and cutting 2,500-step pretraining wall-clock time by `5.63×` (`4,021.2s → 714.6s`).
+  - **Numerical parity by mode:** IEEE FP32 matches eager FP32 to `1.34e-7` forward (maximum absolute error ≈ `8.94e-7` over 7 gradients); TF32 Tensor Core forward max abs error is `8.62e-4`; BF16 is `1.20e-3`.
+  - **TF32 speed & memory:** Accelerates single-layer fwd+bwd latency by **13.7×** at $T=512$ and **18.1×** at $T=4096$ (**104.6× less VRAM**: `23.51 GB → 224.8 MB` decimal), boosting full 125M training throughput from `10.3k` to `59.5k tok/s` (`5.79×` speedup; `1.72×` slower than PyTorch SDPA) and cutting 2,500-step pretraining wall-clock time by `5.63×` (`4,021.2s → 714.6s`).
 
 ## Honest Scope & Negative Results
 
 KPA's verified empirical advantage is strictly scoped to **matched-projection, iso-token (data-matched) training in a short-budget regime ($\approx 0.33$ tokens/param at 123.6M)**:
-1. **Approximately equal pretraining wall-clock time ($n=1$, 701–715s on RTX 5090):** KPA loses to cuDNN FlashAttention Softmax and headwise gated Softmax on WT-103 PPL (`39.04` vs. `34.94` / `33.24`), forgetting (`1.863` vs. `1.522` / `1.369`), and 4×–8× zero-shot context extrapolation (`104.9/182.3` vs. `73.3/128.5` / `75.8/122.0`).
+1. **Approximately equal pretraining wall-clock time ($n=1$, 701–715s on RTX 5090):** KPA loses to PyTorch SDPA Softmax and headwise gated Softmax on WT-103 PPL (`39.04` vs. `34.94` / `33.24`), forgetting (`1.863` vs. `1.522` / `1.369`), and 4×–8× zero-shot context extrapolation (`104.9/182.3` vs. `73.3/128.5` / `75.8/122.0`).
 2. **Continual-learning forgetting (token-matched):** Elementwise G1 Gated Attention forgets significantly less than KPA (`1.704` vs. `1.866`, $p = 0.0055$).
-3. **Noisy synthetic negation (`NegNoisy15%`, $n=3$):** Full KPA significantly underperforms Softmax (`0.3975` vs. `0.5408`, $t = -4.51, p = 0.0459$), whereas row-normalized KPA (`NOABST`) reaches `0.5877` ($t = +3.31, p = 0.0802$ vs. Softmax, n.s.; $t = +9.85, p = 0.0102$ vs. Headwise Gate).
+3. **Noisy synthetic negation (`NegNoisy15%`, $n=3$):** Full KPA significantly underperforms Softmax (`0.3975` vs. `0.5408`, $t = -4.51, p = 0.0459$), whereas row-normalized KPA (`NOABST`) reaches `0.5877` ($t = +3.31, p = 0.0802$ vs. Softmax, n.s.; $t = +9.85, p = 0.0101$ vs. Headwise Gate).
 4. **33.5M gate margin & ablation LRs:** At 33.5M, KPA vs. headwise gate is not statistically significant at matched LR `1.8e-3` (`71.39` vs. `73.25`, $p = 0.2501$) or best-vs-best (`68.25` vs. `71.40`, $p = 0.0616$); causal ablations were run at KPA's learning rate only.
 
 ## Repository Structure
@@ -79,19 +81,24 @@ python paper/analyze_and_plot.py
 # 3. Prepare public WikiText-103 & GSM8K splits (GPT-2 BPE uint16 + zstd)
 python scripts/prepare_data_v3.py
 
-# 4. Reproduce an exact 123.6M Table 2 eager run (outputs to results_repro/ so results_v3/ is not overwritten)
+# 4. Run the 123.6M Table 2 eager configuration for seed 42 (outputs to results_repro/ so results_v3/ is not overwritten)
 python run_bench_v3.py --mode lm_cl --scale 125m --ideas IDEA-104-ISO --lrs 1.5e-3 --seeds 42 \
   --wt-train-file wt103_train.bin.zst --batch-size 8 --grad-accum 4 --steps-lm 2500 --steps-cl 300 \
   --kpa-backend eager --out-dir results_repro
 # (Use --kpa-backend flash when Triton + CUDA GPU are installed.)
 
 # 5. Reproduce 3-seed synthetic diagnostic arenas (StateTrack, NegNoisy15%, OrderAnagram)
-python run_bench_v3.py --mode diag --scale diag --ideas IDEA-104-ISO --lrs 8e-4 --seeds 42 --out-dir results_repro
+python run_bench_v3.py --mode diag --scale diag \
+  --ideas IDEA-104-ISO,BASELINE,ABL-104-GATE,ABL-104-NOABST,ABL-104-NODIST,ABL-104-SINGLE \
+  --lrs 8e-4 --seeds 42,137,2026 --batch-size 16 --out-dir results_repro
+# Check steps_done for each arena (800 / 600 / 600). Each has a 240-second training cap.
 
-# 6. Benchmark Flash-KPA Triton kernel & equal wall-clock / 4k extrapolation (CUDA GPU + Triton)
-python scripts/bench_flash_kpa.py
-python scripts/run_flash_kpa_wallclock_and_longctx.py
+# 6. Benchmark Flash-KPA Triton kernel & approximate wall-clock parity / 4k extrapolation (CUDA GPU + Triton)
+python scripts/bench_flash_kpa.py --out-dir results_repro
+python scripts/run_flash_kpa_wallclock_and_longctx.py --out-dir results_repro
 ```
+
+Training and benchmark commands default to `results_repro/`. Figure generation reads the archived `results_v3/` data. The wall-clock script estimates step counts using RTX 5090 throughput, so compare the recorded times on your hardware. The archived SDPA runs do not identify the selected CUDA kernel.
 
 ## Citation
 

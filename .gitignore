@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 data_v3/
+results_repro/
 *.bin.zst
 *.log
 *.aux

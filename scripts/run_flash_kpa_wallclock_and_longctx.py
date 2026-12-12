@@ -3,13 +3,14 @@
 Runs on a single RTX 5090 (~36 min total):
   1. Train 125M IDEA-104-ISO (Flash-KPA triton_tf32, lr=1.5e-3, s=42, 2500 steps) -> record exact wall-clock sec T_kpa
      + evaluate WT103 test PPL at T=512, 1024, 2048, 4096 + GSM8K CL (300 steps)
-  2. Train 125M BASELINE (SDPA, lr=1.0e-3, s=42) for BOTH 2500-step checkpoint AND wall-clock-matched step count
-     (steps = round(2500 * T_kpa / T_base_est), dynamically matched to exact T_kpa!)
+  2. Train 125M BASELINE (SDPA, lr=1.0e-3, s=42) for an estimated matching duration
+     using the recorded RTX 5090 baseline throughput and measured KPA throughput.
      + evaluate WT103 test PPL at T=512, 1024, 2048, 4096 + GSM8K CL
-  3. Train 125M ABL-104-GATE (Qwen3-Next, lr=6.0e-4, s=42) for wall-clock-matched step count (= T_kpa!)
+  3. Train 125M ABL-104-GATE (Qwen3-Next, lr=6.0e-4, s=42) for approximately 96% of baseline steps.
      + evaluate WT103 test PPL at T=512, 1024, 2048, 4096 + GSM8K CL
-Saves structured JSON to results_v3/flash_kpa_wallclock_longctx.json.
+Default output is results_repro/flash_kpa_wallclock_longctx.json.
 """
+import argparse
 import json
 import math
 import sys
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import torch
 import torch.nn.functional as F
 
+from lab.flash_kpa import HAS_TRITON
 from lab.model import ModelConfig, build_model_and_optimizer, precompute_rope
 from lab.registry import load_all_plugins
 from lab.tasks_v3 import PublicTokenDataset
@@ -113,6 +115,13 @@ def run_one(idea_id: str, lr: float, steps_lm: int, wt_train_path: str, wt_val_o
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=Path("results_repro"))
+    args = parser.parse_args()
+    if not HAS_TRITON or not torch.cuda.is_available():
+        parser.error("Flash-KPA benchmarks require CUDA and Triton")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    output = args.out_dir / "flash_kpa_wallclock_longctx.json"
     load_all_plugins()
     device = torch.device("cuda")
     dd = Path("data_v3")
@@ -128,23 +137,22 @@ def main():
     # 1. Flash-KPA (triton_tf32) 2500 steps
     r_kpa = run_one("IDEA-104-ISO", 1.5e-3, 2500, wt_train, wt_val_obj, wt_test_obj, wt_test, gsm_train, gsm_test_obj, device, seed=42)
     out["runs"]["kpa_flash_2500"] = r_kpa
-    Path("results_v3").mkdir(parents=True, exist_ok=True)
-    Path("results_v3/flash_kpa_wallclock_longctx.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    output.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
-    # 2. Equal Wall-Clock BASELINE (compute steps to match exact Flash-KPA train_sec!)
+    # 2. Estimate baseline steps for the KPA time budget.
     # From bench: baseline_sdpa ~ 102k tok/s, flash_kpa ~ 59.5k tok/s -> ~1.72x steps = 4300 steps
     base_steps = int(round(2500 * (102431.5 / max(1.0, r_kpa["tok_s"]))))
     base_steps = max(2500, min(5500, (base_steps // 100) * 100))
     r_base = run_one("BASELINE", 1.0e-3, base_steps, wt_train, wt_val_obj, wt_test_obj, wt_test, gsm_train, gsm_test_obj, device, seed=42)
     out["runs"]["baseline_wallclock"] = r_base
-    Path("results_v3/flash_kpa_wallclock_longctx.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    output.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
-    # 3. Equal Wall-Clock ABL-104-GATE (Qwen3-Next optimal lr=6e-4, matched to exact Flash-KPA wall-clock!)
+    # 3. Estimate gate steps using the recorded throughput ratio.
     gate_steps = int(round(base_steps * 0.96))
     gate_steps = max(2500, min(5500, (gate_steps // 100) * 100))
     r_gate = run_one("ABL-104-GATE", 6.0e-4, gate_steps, wt_train, wt_val_obj, wt_test_obj, wt_test, gsm_train, gsm_test_obj, device, seed=42)
     out["runs"]["gate_wallclock"] = r_gate
-    Path("results_v3/flash_kpa_wallclock_longctx.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    output.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print("[ALL_WALLCLOCK_LONGCTX_DONE]", flush=True)
 
 

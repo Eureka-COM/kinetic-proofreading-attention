@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade tables (Markdown + LaTeX) and high-DPI figures
+"""Generate publication-grade Markdown tables and high-DPI figures
 directly from verified Suite V3 JSON artifacts (zero manual transcription).
 """
 import json
@@ -262,7 +262,7 @@ def build_summary_md(g33, g125):
     lines = [
         "# Automated Statistical Summary (Verified JSONs Only)",
         "",
-        "*Note: Paired two-tailed t-tests below are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*",
+        "*Note: Paired two-tailed t-tests in the two language modeling tables are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*",
         "",
     ]
     for scale_name, g, base_lr, gate_lr in [
@@ -294,6 +294,25 @@ def build_summary_md(g33, g125):
                 f"| {iid} | {lr:.1e} | {v['n']} | {v['params']/1e6:.2f}M | {wt_str} | {tb_s} | {tg_s} | {er_str} | {fg_str} | {gs_str} | {v['tok_s']:.0f} | {v['vram_mb']:.0f} |"
             )
         lines.append("")
+    noisy = defaultdict(dict)
+    for r in load_runs("diag"):
+        if r["lr"] == 8e-4:
+            noisy[r["idea_id"]][r["seed"]] = r["arenas"]["robust_neg"]["noisy15_acc"]
+    lines.extend([
+        "## NegNoisy15% accuracy at LR 8e-4",
+        "",
+        "Paired two-sided tests across seeds 42, 137 and 2026 (df = 2, unadjusted).",
+        "",
+        "| Model | Reference | t | p |",
+        "|---|---|---:|---:|",
+    ])
+    for model, ref in [("IDEA-104-ISO", "BASELINE"), ("ABL-104-NOABST", "BASELINE"),
+                       ("ABL-104-NOABST", "ABL-104-GATE")]:
+        if set(noisy[model]) != {42, 137, 2026} or noisy[model].keys() != noisy[ref].keys():
+            raise ValueError(f"Expected three matched diagnostic seeds for {model} vs {ref}")
+        t, p, _ = paired_t_p(noisy[model], noisy[ref])
+        lines.append(f"| {model} | {ref} | {t:+.2f} | {p:.4f} |")
+    lines.append("")
     out = "\n".join(lines)
     (PAPER_DIR / "tables_summary.md").write_text(out, encoding="utf-8")
     return out
@@ -332,7 +351,8 @@ def plot_fig4_125m_ablation_and_diag(g125):
     diag_runs = load_runs("diag")
     dg = defaultdict(list)
     for r in diag_runs:
-        dg[r["idea_id"]].append(r)
+        if r["lr"] == 8e-4:
+            dg[r["idea_id"]].append(r)
     d_models = [
         ("BASELINE", "Softmax", "#5c6bc0"),
         ("ABL-104-GATE", "Headwise Gate", "#ef6c00"),
@@ -388,7 +408,7 @@ def plot_fig5_flash_kpa_and_longctx():
     ax1.plot(ts, eager_ms, "o--", color="#90a4ae", linewidth=2.0, label="Eager KPA (ckpt, 23.5 GB @ 4k)")
     ax1.plot(ts, ieee_ms,  "s-.", color="#26a69a", linewidth=2.0, label="Flash-KPA Triton FP32 (0.22 GB @ 4k)")
     ax1.plot(ts, tf32_ms,  "D-",  color="#00695c", linewidth=2.4, label="Flash-KPA Triton TF32 (18.1× faster @ 4k)")
-    ax1.plot(ts, sdpa_ms,  "^:",  color="#5c6bc0", linewidth=2.0, label="cuDNN FlashAttention SDPA")
+    ax1.plot(ts, sdpa_ms,  "^:",  color="#5c6bc0", linewidth=2.0, label="PyTorch SDPA")
     ax1.set_xscale("log", base=2)
     ax1.set_yscale("log")
     ax1.set_ylim(0.04, 2200)
@@ -411,7 +431,7 @@ def plot_fig5_flash_kpa_and_longctx():
     ax2.set_xticks(lens); ax2.set_xticklabels([str(L) for L in lens])
     ax2.set_xlabel("Zero-Shot Evaluation Context Length T (Trained at T=512)")
     ax2.set_ylabel("WikiText-103 Test Perplexity (↓)")
-    ax2.set_title("125M Equal Wall-Clock (~715s) & Long-Context Extrapolation")
+    ax2.set_title("125M Pretraining (701–715s) & Long-Context Extrapolation")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=8.0)
 
     fig.tight_layout()

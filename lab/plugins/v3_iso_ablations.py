@@ -97,7 +97,7 @@ def _get_compiled_proofread_core():
 
 
 # ---------------------------------------------------------------------------
-# IDEA-104-ISO & ABL-104-SINGLE: Iso-parameter Kinetic Proofreading (M=3 vs M=1)
+# IDEA-104-ISO & ABL-104-SINGLE: Matched-projection Kinetic Proofreading (M=3 vs M=1)
 # ---------------------------------------------------------------------------
 class IsoKineticProofreadingAttention(nn.Module):
     def __init__(
@@ -203,7 +203,7 @@ class IsoKineticProofreadingAttention(nn.Module):
 
 @register_idea(
     "IDEA-104-ISO",
-    "速度論的校正・多段解離注意（同パラメータ版 M=3）",
+    "速度論的校正・多段解離注意（射影行列サイズ一致 M=3）",
     component="Inference_Dynamics",
     slot="Attention",
 )
@@ -213,7 +213,7 @@ def build_idea_104_iso(cfg: ModelConfig, layer_idx: int = 0):
 
 @register_idea(
     "ABL-104-SINGLE",
-    "対照：単段有理校正注意（M=1・同パラメータ）",
+    "対照：単段有理校正注意（M=1・射影行列サイズ一致）",
     component="Ablation",
     slot="Attention",
 )
@@ -371,7 +371,7 @@ class PureGQAAttention(nn.Module):
 
 @register_idea(
     "ABL-020-GQA",
-    "対照：純粋GQA（環境選択なし・同パラメータ・同KV圧縮）",
+    "対照：純粋GQA（環境選択なし・IDEA-020と同じKV圧縮率）",
     component="Ablation",
     slot="Attention",
 )
@@ -442,7 +442,7 @@ class IsoStackelbergBilevelBlock(nn.Module):
 
 @register_idea(
     "IDEA-130-ISO",
-    "シュタッケルベルク二段階最適反応ブロック（低ランク同パラメータ版）",
+    "シュタッケルベルク二段階最適反応ブロック（低ランク版）",
     component="Residual_Topology",
     slot="Block",
 )

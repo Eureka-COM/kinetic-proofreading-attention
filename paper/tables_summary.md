@@ -1,6 +1,6 @@
 # Automated Statistical Summary (Verified JSONs Only)
 
-*Note: Paired two-tailed t-tests below are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*
+*Note: Paired two-tailed t-tests in the two language modeling tables are computed on **test perplexity** (uncorrected for multiple comparisons; df=2 for n=3 seeds). Note that `results_v3/leaderboard_v3_*.md` computes paired t-values on **test cross-entropy loss**. VRAM is reported in **MiB** (`max_memory_allocated / 1024^2`).*
 
 ## 33M (WikiText-103 30M -> GSM8K)
 
@@ -50,3 +50,13 @@
 | ABL-104-GATE | 1.5e-03 | 1 | 123.66M | 49.99 | - | - | 73.99 | 1.845 | 9.78 | 98221 | 6634 |
 | ABL-104-ELMGATE | 1.5e-03 | 1 | 130.63M | 50.61 | - | - | 70.77 | 1.997 | 10.06 | 96851 | 6817 |
 | BASELINE | 1.5e-03 | 3 | 123.55M | 53.08 ± 0.10 | - | t=42.96, p=0.0005 | 68.57 ± 0.88 | 1.926 ± 0.096 | 9.92 ± 0.04 | 93438 | 6550 |
+
+## NegNoisy15% accuracy at LR 8e-4
+
+Paired two-sided tests across seeds 42, 137 and 2026 (df = 2, unadjusted).
+
+| Model | Reference | t | p |
+|---|---|---:|---:|
+| IDEA-104-ISO | BASELINE | -4.51 | 0.0459 |
+| ABL-104-NOABST | BASELINE | +3.31 | 0.0802 |
+| ABL-104-NOABST | ABL-104-GATE | +9.85 | 0.0101 |
