@@ -18,17 +18,23 @@ def main():
     p.add_argument("--data", type=Path, default=Path("data_v3"))
     p.add_argument("--out", type=Path, default=Path("out"))
     p.add_argument("--grid", type=Path, default=Path("research/kpa_tuned"))
-    p.add_argument("--common", action="store_true", help="sensitivity run at fixed peak LR 0.001")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--base-low", action="store_true", help="repeat SDPA at peak LR 0.0006")
+    mode.add_argument("--common", action="store_true", help="sensitivity run at fixed peak LR 0.001")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     seed = args.seed
     stem = f"common{seed}" if args.common else f"equal{seed}"
-    path = args.out/f"{stem}.json"
     rates = select(grid(args.grid))["rates"]
     methods = MODELS
-    if args.common:
+    if args.base_low:
+        stem = f"soft{seed}"
+        methods = (BASE,)
+        rates = {BASE: .0006}
+    elif args.common:
         methods = (KPA, GATE)
         rates = dict.fromkeys(methods, .001)
+    path = args.out/f"{stem}.json"
     train, val, hold, env = data(args.data)
     valid_env(env)
     digest = hashlib.sha256(hold.tokens.tobytes()).hexdigest()
