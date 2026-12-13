@@ -4,8 +4,8 @@ The existing ``variant='reuse'`` backward recomputes every causal score tile
 twice: once in the dQ kernel (Q-major loop) and once in the dKV kernel
 (K-major loop). This module keeps the dKV loop (outer K tile, inner Q tiles)
 and scatters the dQ contribution of each (Q, K) tile with FP32 ``atomic_add``.
-The math is the exact closed form of ``lab.flash_kpa``; only the summation
-order of dQ changes (atomic order is not deterministic run to run).
+The math is the exact closed form of ``lab.flash_kpa``; dQ atomic order is not
+deterministic. The head API also allows per-key rate reductions and BF16 dots.
 
 Forward is the unchanged ``reuse`` forward kernel. Tile and launch pairs are
 (forward, joint backward); a 6-tuple ignores the middle (dQ) pair, so
@@ -21,7 +21,7 @@ from lab.flash_kpa import (HAS_TRITON, _FlashKPAFunction, _check_options)
 if HAS_TRITON:
     import triton
     import triton.language as tl
-    from lab.flash_kpa import _tl_dot, _tl_sigmoid, _tl_softplus
+    from lab.flash_kpa import _gamma_sum, _tl_dot, _tl_sigmoid, _tl_softplus
 
     @triton.jit
     def _flash_kpa_bwd_joint_kernel(
@@ -41,6 +41,7 @@ if HAS_TRITON:
         BLOCK_K: tl.constexpr,
         DOT_PREC: tl.constexpr,
         USE_BF16: tl.constexpr,
+        PER_KEY: tl.constexpr,
     ):
         pid_k = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -77,12 +78,12 @@ if HAS_TRITON:
         dk2_acc = tl.zeros((BLOCK_K, DS), dtype=tl.float32)
         dk3_acc = tl.zeros((BLOCK_K, DS), dtype=tl.float32)
         dv_acc = tl.zeros((BLOCK_K, DH), dtype=tl.float32)
-        dg0_1_acc = 0.0
-        dg0_2_acc = 0.0
-        dg0_3_acc = 0.0
-        dg1_1_acc = 0.0
-        dg1_2_acc = 0.0
-        dg1_3_acc = 0.0
+        dg0_1_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
+        dg0_2_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
+        dg0_3_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
+        dg1_1_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
+        dg1_2_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
+        dg1_3_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
 
         q_start0 = (pid_k * BLOCK_K // BLOCK_Q) * BLOCK_Q
         for q_start in range(q_start0, T, BLOCK_Q):
@@ -156,8 +157,8 @@ if HAS_TRITON:
             g_eta3 = g_S3 * S2
             g_kp3 = (g_eta3 * koff3 - g_L * S3) * inv_d3_2
             g_koff3 = -(g_eta3 * kp3 + g_L * S3) * inv_d3_2
-            dg0_3_acc += tl.sum(g_koff3)
-            dg1_3_acc += tl.sum(g_koff3 * dsq3)
+            dg0_3_acc += _gamma_sum(g_koff3, False, PER_KEY)
+            dg1_3_acc += _gamma_sum(g_koff3 * dsq3, False, PER_KEY)
             g_dist3 = g_koff3 * g1_3 * act3 * INV_DS
             g_dot3 = g_kp3 * _tl_sigmoid(dot3 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist3
             dk3_acc += _tl_dot(tl.trans(g_dot3), q3, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist3, axis=0)[:, None] * k3
@@ -171,8 +172,8 @@ if HAS_TRITON:
             g_eta2 = g_S2 * S1
             g_kp2 = (g_eta2 * koff2 - g_L * S2) * inv_d2_2
             g_koff2 = -(g_eta2 * kp2 + g_L * S2) * inv_d2_2
-            dg0_2_acc += tl.sum(g_koff2)
-            dg1_2_acc += tl.sum(g_koff2 * dsq2)
+            dg0_2_acc += _gamma_sum(g_koff2, False, PER_KEY)
+            dg1_2_acc += _gamma_sum(g_koff2 * dsq2, False, PER_KEY)
             g_dist2 = g_koff2 * g1_2 * act2 * INV_DS
             g_dot2 = g_kp2 * _tl_sigmoid(dot2 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist2
             dk2_acc += _tl_dot(tl.trans(g_dot2), q2, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist2, axis=0)[:, None] * k2
@@ -185,8 +186,8 @@ if HAS_TRITON:
             inv_d1_2 = inv1 * inv1
             g_kp1 = (g_S1 * koff1 - g_L * S1) * inv_d1_2
             g_koff1 = -(g_S1 * kp1 + g_L * S1) * inv_d1_2
-            dg0_1_acc += tl.sum(g_koff1)
-            dg1_1_acc += tl.sum(g_koff1 * dsq1)
+            dg0_1_acc += _gamma_sum(g_koff1, False, PER_KEY)
+            dg1_1_acc += _gamma_sum(g_koff1 * dsq1, False, PER_KEY)
             g_dist1 = g_koff1 * g1_1 * act1 * INV_DS
             g_dot1 = g_kp1 * _tl_sigmoid(dot1 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist1
             dk1_acc += _tl_dot(tl.trans(g_dot1), q1, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist1, axis=0)[:, None] * k1
@@ -199,6 +200,13 @@ if HAS_TRITON:
         tl.store(DK3 + k_off, dk3_acc, mask=k_mask[:, None])
         tl.store(DV + v_bh_off + offs_k[:, None] * stride_vt + offs_dh[None, :] * stride_vd,
                  dv_acc, mask=k_mask[:, None])
+        if PER_KEY:
+            dg0_1_acc = tl.sum(dg0_1_acc, axis=0)
+            dg1_1_acc = tl.sum(dg1_1_acc, axis=0)
+            dg0_2_acc = tl.sum(dg0_2_acc, axis=0)
+            dg1_2_acc = tl.sum(dg1_2_acc, axis=0)
+            dg0_3_acc = tl.sum(dg0_3_acc, axis=0)
+            dg1_3_acc = tl.sum(dg1_3_acc, axis=0)
         part_off = (pid_bh * NUM_K_BLKS + pid_k) * 3
         tl.store(DG0_PART + part_off + 0, dg0_1_acc)
         tl.store(DG0_PART + part_off + 1, dg0_2_acc)
@@ -253,7 +261,8 @@ class _FlashKPAJointFunction(_FlashKPAFunction):
             INV_DS=1.0 / float(Ds),
             DS=Ds, DH=Dh,
             BLOCK_Q=block_q, BLOCK_K=block_k,
-            DOT_PREC=dot_prec, USE_BF16=False,
+            DOT_PREC="tf32" if dot_prec == "bf16" else dot_prec,
+            USE_BF16=dot_prec == "bf16", PER_KEY=variant == "reduce",
             num_warps=launch[-2], num_stages=launch[-1],
         )
 

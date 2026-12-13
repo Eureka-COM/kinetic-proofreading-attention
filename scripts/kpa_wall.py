@@ -41,6 +41,7 @@ def reads(model, hold, kinetic):
 def configure(model, kinetic, kernel):
     if kinetic:
         for b in model.blocks:
+            b.attn.flash_dot_prec = kernel.get("dot_prec", "tf32")
             b.attn.flash_direct = kernel.get("direct", False)
             b.attn.flash_layout = kernel.get("layout")
             b.attn.flash_joint = kernel.get("joint", False)

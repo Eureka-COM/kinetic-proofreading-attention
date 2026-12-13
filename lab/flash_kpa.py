@@ -864,8 +864,8 @@ def flash_kpa_heads(q, k, v, gamma0, gamma1, dot_prec="tf32", *, variant="reuse"
         raise ValueError("Expected colocated FP32 or BF16 heads and FP32 rates")
     function = _FlashKPAFunction
     if joint:
-        if variant != "reuse" or dot_prec == "bf16":
-            raise ValueError("Joint gradients require reuse and TF32 or IEEE dots")
+        if variant not in ("reuse", "reduce"):
+            raise ValueError("Joint gradients require reuse or reduce")
         from lab.flash_kpa_joint import _FlashKPAJointFunction
         function = _FlashKPAJointFunction
     return function.apply(q, k, v, gamma0, gamma1, dot_prec, variant,
