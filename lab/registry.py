@@ -34,6 +34,7 @@ def load_all_plugins():
         attn_block_inf_ideas,
         memory_kv_ideas,
         v3_iso_ablations,
+        kpa_followup,
     )
     return REGISTRY
 

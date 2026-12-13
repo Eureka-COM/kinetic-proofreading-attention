@@ -1,0 +1,33 @@
+{
+  "torch": "2.15.0+cpu",
+  "cpu": "aarch64",
+  "steps": 500,
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "lrs": [
+    0.002,
+    0.006
+  ],
+  "modes": [
+    "proof",
+    "proof_fixed",
+    "full",
+    "dot",
+    "gate"
+  ],
+  "batch": 4,
+  "length": 64,
+  "data_sha256_int64": [
+    "97d46803f98371928517ea4fa765b1fb51df6db82653222bb9b41e1540f74569",
+    "3f41da390d74b500294deb6e237a6a6c44acf3f91f99153c1335ee8e8cd20843",
+    "9fbed96c2496bdf64d1c53ea4f399a248eee0aa42c7318c6cb66fe2c24d2607c"
+  ],
+  "start_sha256": {
+    "42": "a36d18382092485b7bdf6cb82bc1db2d8faadcc8d5535f2b79c8451ef888a37f",
+    "137": "77983b5fd7e53fa8ee11551ed419095d880be6f18ea8e74682555f7d0fe167ca",
+    "2026": "a29389833e64ee61735b22fea091787bca4a42bc9ee2cd1a954dc26be1f62351"
+  }
+}

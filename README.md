@@ -43,6 +43,12 @@ KPA's verified empirical advantage is strictly scoped to **matched-projection, i
 3. **Noisy synthetic negation (`NegNoisy15%`, $n=3$):** Full KPA significantly underperforms Softmax (`0.3975` vs. `0.5408`, $t = -4.51, p = 0.0459$), whereas row-normalized KPA (`NOABST`) reaches `0.5877` ($t = +3.31, p = 0.0802$ vs. Softmax, n.s.; $t = +9.85, p = 0.0101$ vs. Headwise Gate).
 4. **33.5M gate margin & ablation LRs:** At 33.5M, KPA vs. headwise gate is not statistically significant at matched LR `1.8e-3` (`71.39` vs. `73.25`, $p = 0.2501$) or best-vs-best (`68.25` vs. `71.40`, $p = 0.0616$); causal ablations were run at KPA's learning rate only.
 
+## Exploratory follow-up
+
+[Mechanism, context and decoding study (Japanese)](research/kpa_followup/README.md) · [Protocol](research/kpa_followup/PROTOCOL.md) · [Results](research/kpa_followup/summary.json)
+
+In a separate 111k-parameter byte-level CPU study, original KPA trailed standard attention. Multi-stage routing with a fixed position-dependent gain had the lowest mean loss at the training length, but lost that lead at 4× context. These experiments are separate from the published BPE results above.
+
 ## Repository Structure
 
 ```text
