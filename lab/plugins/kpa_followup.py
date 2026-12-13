@@ -86,3 +86,19 @@ def local_norm(cfg, layer_idx=0):
 def local_mean(cfg, layer_idx=0):
     from lab.kpa_local import LocalGainAttention
     return LocalGainAttention(cfg, "mean")
+
+
+@register_idea("KPA-NORM-FULL", "全次元RoPEのクエリノルム倍率", "Ablation", slot="Attention")
+def norm_full(cfg, layer_idx=0):
+    from lab.kpa_local import LocalGainAttention
+    from lab.model import precompute_rope
+    layer = LocalGainAttention(cfg, "norm")
+    layer.full_rope = True
+    layer.cos, layer.sin = precompute_rope(cfg.d_model // cfg.n_heads, cfg.max_seq_len)
+    return layer
+
+
+@register_idea("KPA-TANGENT", "初期感度を合わせたクエリノルムのシグモイドゲート", "Ablation", slot="Attention")
+def tangent(cfg, layer_idx=0):
+    from lab.kpa_local import TangentAttention
+    return TangentAttention(cfg)

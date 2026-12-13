@@ -77,6 +77,14 @@ KPA-NORM uses full causal SDPA with partial RoPE and a kinetic output gain compu
 
 In a separate 125M WikiText-103 comparison at 210 seconds per run, fixed peak LR 0.001 and three seeds, NORM achieved mean test PPL 67.21 versus 74.78 for dynamic KPA and 80.95 for standard SDPA. An additional headwise gated SDPA control reached 69.73. NORM lost to dynamic KPA at matched tokens in the 33.5M screen. Results do not establish a long-budget gain or support replacing the gain in a trained KPA checkpoint.
 
+## Longer training and context controls
+
+[Paired study (Japanese)](research/kpa_depth/README.md) · [Derivation and protocol](research/kpa_depth/PROTOCOL.md) · [Validated results](research/kpa_depth/summary.json)
+
+With 46.14M tokens per 125M model and three new seeds, the initial validation lead of KPA-NORM over standard SDPA disappeared. Mean test PPL was 43.85 for NORM, 42.95 for SDPA, 41.88 for a sigmoid control matching NORM's initial value and slope at a reference query energy, and 39.95 for headwise gated SDPA. Using full RoPE with NORM reduced mean PPL on positions 513–2048 from 180.20 to 72.69, still above 43.77 on the same targets with resets every 512 tokens.
+
+The new optional V3 LM kernels are available with `--ideas KPA-NORM-FULL --kpa-backend flash` or `--ideas KPA-TANGENT --kpa-backend flash`. TANGENT used the eager implementation in the quality study. The subsequent fused implementation improved synthetic end-to-end training throughput by about 3.3% at both lengths on one RTX 5090.
+
 ## Repository Structure
 
 ```text

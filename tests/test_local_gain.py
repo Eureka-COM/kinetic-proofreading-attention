@@ -5,13 +5,21 @@ import torch
 
 from lab.flash_kpa import HAS_TRITON
 from lab.kpa_controls import pair_terms
-from lab.kpa_local import LocalGainAttention, local_gain
+from lab.kpa_local import LocalGainAttention, TangentAttention, local_gain
 from lab.model import ModelConfig
 
 
 def parity(mode, device, dtype, t=73):
     torch.manual_seed(911)
-    m = LocalGainAttention(ModelConfig(d_model=128, n_heads=2, max_seq_len=t), mode).to(device)
+    cfg = ModelConfig(d_model=128, n_heads=2, max_seq_len=t)
+    if mode == "tangent":
+        m = TangentAttention(cfg)
+        with torch.no_grad():
+            m.g0.uniform_(-.5, .5)
+            m.g1.uniform_(-.5, .5)
+    else:
+        m = LocalGainAttention(cfg, mode)
+    m.to(device)
     x = torch.randn(2, t, 128, device=device, requires_grad=True)
     args = (x, *m.parameters())
     grad = torch.randn_like(x)
@@ -54,6 +62,6 @@ class GainTests(unittest.TestCase):
                          or torch.cuda.is_available()), "requires Triton and CUDA or interpreter")
     def test_fused(self):
         dev = torch.device("cpu" if os.getenv("TRITON_INTERPRET") == "1" else "cuda")
-        for mode in ("self", "norm"):
+        for mode in ("self", "norm", "tangent"):
             for t in (1, 31, 73):
                 parity(mode, dev, torch.float32, t)

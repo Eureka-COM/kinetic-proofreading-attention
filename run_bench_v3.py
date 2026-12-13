@@ -195,7 +195,7 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             for blk in model.blocks:
                 if hasattr(blk.attn, "use_flash_triton"):
                     blk.attn.use_flash_triton = backend == "flash"
-        if backend == "flash" and idea_id in ("KPA-SELF", "KPA-NORM"):
+        if backend == "flash" and idea_id in ("KPA-SELF", "KPA-NORM", "KPA-NORM-FULL", "KPA-TANGENT"):
             from lab.flash_kpa import HAS_TRITON
             if device.type != "cuda" or not HAS_TRITON:
                 raise RuntimeError("Fused local gains require CUDA and Triton")
