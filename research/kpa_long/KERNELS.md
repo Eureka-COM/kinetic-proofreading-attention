@@ -102,3 +102,7 @@ python -m scripts.summarize_kpa_prefill | diff - research/kpa_long/prefill_summa
 python -m scripts.kpa_graph --out results_repro/kernels
 python -m scripts.summarize_kpa_graph | diff - research/kpa_long/graph_summary.json
 ~~~
+
+## 数値差の解釈に関する監査補足
+
+combinedの初期勾配の相対L2差は、512では1.563%だった。BF16保存のみのnativeでも1.562%、統合逆伝播のみのjointで0.786%だった。近い数値だけから寄与率は定まらない。CUDA Graphとの比較は設定と入力が異なるため、誤差の許容値には転用できない。[同じ方式の反復とマイクロバッチの変更](../kpa_joint_precision/README.md)でも差を測った。短期の検証NLL差は6条件のうち4つが正で、平均+0.00238。長期の非劣性を示す結果とは扱わない。

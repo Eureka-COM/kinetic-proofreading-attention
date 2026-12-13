@@ -101,3 +101,13 @@ class ArchiveTests(unittest.TestCase):
         result = targets(ROOT)
         self.assertEqual(result, get("targets"))
         self.assertIsNone(result[report.GATE]["mean"])
+
+    def test_interpolation_sensitivity(self):
+        from scripts.kpa_timed_targets import sensitivity
+        def at(n, loss):
+            return dict(tokens=n, hold=dict(loss=loss))
+        a, b = at(100, 5.), at(300, 3.)
+        d = sensitivity(a, b, dict(packed=at(125, 4.75), combined=at(150, 4.)), 4.5)
+        self.assertEqual(d["via_combined"]["speedup"]["linear"], 1.25)
+        self.assertEqual(d["residuals"]["combined"]["linear"], -.5)
+        self.assertEqual(d["residuals"]["packed"]["linear"], 0.)

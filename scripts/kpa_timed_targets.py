@@ -18,9 +18,36 @@ def between(a, b, goal):
     return dict(linear=t0+frac*(t1-t0), log=t0*(t1/t0)**frac)
 
 
+def sensitivity(a, b, extra, goal):
+    # Check residuals of the stock curve at both measured faster kernels.
+    # The alternative curve links different kernels and is only a diagnostic.
+    result = {}
+    for tag in ("packed", "combined"):
+        x = extra[tag]
+        check(a["tokens"] < x["tokens"] < b["tokens"], "outside calibration interval")
+        residuals = {}
+        for key, transform in (("linear", float), ("log", math.log)):
+            left, mid, right = (transform(r["tokens"]) for r in (a, x, b))
+            frac = (mid-left)/(right-left)
+            estimate = a["hold"]["loss"]*(1-frac)+b["hold"]["loss"]*frac
+            residuals[key] = x["hold"]["loss"]-estimate
+        result[tag] = residuals
+    mid = extra["combined"]
+    bracket = (a, mid) if goal >= mid["hold"]["loss"] else (mid, b)
+    t = between(*bracket, goal)
+    return dict(residuals=result, via_combined=None if t is None else
+                dict(tok_s={k: v/1500 for k,v in t.items()}, speedup={k: v/a["tokens"] for k,v in t.items()}))
+
+
 def targets(root):
     clocks, fixed = wall(root), equal(root)
     summarize(grid(root), clocks, json.loads((root/"kernel.json").read_text()), fixed)
+    from scripts.summarize_kpa_transfer import supplements, transfer
+    def get(key):
+        return json.loads((root/f"{key}.json").read_text())
+    pilots = grid(root)
+    supplements(pilots, clocks, get("kernel"), get("extra_kernel"),
+                transfer(pilots, get("transfer"))["exploratory_kernel"])
     result = {}
     for m in (BASE, GATE):
         runs = []
@@ -32,13 +59,19 @@ def targets(root):
             if t is None:
                 runs.append(dict(seed=seed, tokens=None))
                 continue
-            runs.append(dict(seed=seed, tokens=t, tok_s={k: v/1500 for k,v in t.items()},
+            runs.append(dict(seed=seed, tokens=t,
+                             diagnostics=sensitivity(a, b, d["additional"], g[m]["hold"]["loss"]),
+                             tok_s={k: v/1500 for k,v in t.items()},
                              speedup={k: v/a["tokens"] for k,v in t.items()}))
         aggregate = None
         if all(x["tokens"] is not None for x in runs):
             aggregate = {name: {k: mean(r[name][k] for r in runs) for k in ("linear", "log")}
                          for name in ("tokens", "tok_s", "speedup")}
-        result[m] = dict(runs=runs, mean=aggregate)
+        via = None
+        if aggregate and all(x["diagnostics"]["via_combined"] for x in runs):
+            via = {name: {k: mean(r["diagnostics"]["via_combined"][name][k] for r in runs)
+                          for k in ("linear", "log")} for name in ("tok_s", "speedup")}
+        result[m] = dict(runs=runs, mean=aggregate, via_combined_mean=via)
     return result
 
 
