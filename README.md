@@ -61,6 +61,14 @@ In a separate 125M synthetic training benchmark, the dynamic KPA optimization re
 
 The pilot uses 33.5M parameters and 500 updates. The fixed positional gain is an architecture control. See the separate matched-token and approximate matched-time results before interpreting the speed change.
 
+## Paired wall-clock follow-up
+
+[Mechanism and wall-clock report (Japanese)](research/kpa_budget/README.md) · [Protocol](research/kpa_budget/PROTOCOL.md) · [Three-seed results](research/kpa_budget/summary.json)
+
+In a 33.5M factorial study, scaling the output by a constant accounted for a large part of the early improvement. With the same dynamic gain, multi-stage routing reduced test PPL from 197.79 to 193.93. We also measured training at sequence lengths 256, 512 and 2048. The selected kernels improved throughput by 14.7%, 26.2% and 51.2% over legacy on synthetic inputs, with gains of 0.5% to 1.1% over the previous tuned configuration.
+
+On full WikiText-103 with 510 seconds per run and a short per-seed validation search, 125M dynamic KPA had mean test PPL 45.03 versus 43.42 for standard SDPA. The difference changed sign across seeds. This follow-up uses shared initialization and fused QKV projections. The published runs above are unchanged.
+
 ## Repository Structure
 
 ```text

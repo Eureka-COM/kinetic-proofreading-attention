@@ -40,3 +40,31 @@ def recent(cfg, layer_idx=0):
 @register_idea("KPA-MATCHED", "多段照合と動的倍率・共通QKV初期値", "Ablation", slot="Attention")
 def matched(cfg, layer_idx=0):
     return _CheckpointedControl(cfg, "kpa")
+
+
+def _constant(cfg, mode):
+    # Use the same arithmetic mean over the entire configured window,
+    # independent of the runtime prefix length.
+    layer = _CheckpointedControl(cfg, mode) if mode == "proof_fixed" else ControlledAttention(cfg, mode)
+    layer.fixed = layer.fixed.mean(dim=2, keepdim=True).expand_as(layer.fixed)
+    return layer
+
+
+@register_idea("KPA-DOT-CONST", "部分RoPEのSDPAと一定倍率", "Ablation", slot="Attention")
+def dot_const(cfg, layer_idx=0):
+    return _constant(cfg, "dot_fixed")
+
+
+@register_idea("KPA-PROOF-CONST", "多段照合と一定倍率", "Ablation", slot="Attention")
+def proof_const(cfg, layer_idx=0):
+    return _constant(cfg, "proof_fixed")
+
+
+@register_idea("KPA-PROOF", "多段照合のみ", "Ablation", slot="Attention")
+def proof(cfg, layer_idx=0):
+    return _CheckpointedControl(cfg, "proof")
+
+
+@register_idea("KPA-DOT-MASS", "部分RoPEのSDPAと動的KPA倍率", "Ablation", slot="Attention")
+def dot_mass(cfg, layer_idx=0):
+    return _CheckpointedControl(cfg, "dot_mass")

@@ -125,15 +125,19 @@ class ControlledAttention(nn.Module):
             g0, g1 = F.softplus(self.g0) + 1e-3, F.softplus(self.g1)
             if self.flash_variant is not None:
                 from lab.flash_kpa import flash_kpa_triton
-                if (mode not in ("proof_fixed", "kpa") or mask is not None
-                        or (mode == "proof_fixed") != (self.flash_variant == "fixed")):
+                if (mode not in ("proof_fixed", "proof", "kpa", "dot_mass") or mask is not None
+                        or (mode in ("proof", "proof_fixed")) != (self.flash_variant == "fixed")):
                     raise ValueError("Incompatible Flash-KPA variant or window")
                 qs, ks = q.transpose(2, 3).float(), k.transpose(2, 3).float()
-                y = flash_kpa_triton(
-                    qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], v.float(),
+                # With all-one values the dynamic kernel returns exactly the
+                # row mass. Its gradient flows through the rates, Q and K.
+                values = torch.ones_like(v, dtype=torch.float32) if mode == "dot_mass" else v.float()
+                read = flash_kpa_triton(
+                    qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], values,
                     g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
                     self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
                     launch=self.flash_launch)
+                y = y * read[..., :1] if mode == "dot_mass" else read
             elif mode == "dot_recent16":
                 y = y * recent_gain(q, k, self.count[:, :, :t], g0, g1)
             elif mode == "dot_mean":

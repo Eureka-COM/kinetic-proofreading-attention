@@ -69,7 +69,8 @@ class FlashVariantTests(unittest.TestCase):
         from lab.model import ModelConfig
         device = "cpu" if os.getenv("TRITON_INTERPRET") == "1" else "cuda"
         torch.manual_seed(171)
-        for mode, variant in (("kpa", "reuse"), ("proof_fixed", "fixed")):
+        for mode, variant in (("kpa", "reuse"), ("proof_fixed", "fixed"),
+                              ("dot_mass", "reuse"), ("proof", "fixed")):
             layer = ControlledAttention(ModelConfig(d_model=128, n_heads=2), mode).to(device)
             x = torch.randn(1, 39, 128, device=device, requires_grad=True)
             dy = torch.randn_like(x)

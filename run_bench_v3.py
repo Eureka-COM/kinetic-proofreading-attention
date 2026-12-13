@@ -195,11 +195,12 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             for blk in model.blocks:
                 if hasattr(blk.attn, "use_flash_triton"):
                     blk.attn.use_flash_triton = backend == "flash"
-        if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-PROOF-FIXED"):
+        fixed_routes = ("KPA-PROOF", "KPA-PROOF-CONST", "KPA-PROOF-FIXED")
+        if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", *fixed_routes):
             from lab.flash_kpa import DEFAULT_LAUNCH, DEFAULT_TILES, HAS_TRITON
             if device.type != "cuda" or not HAS_TRITON:
                 raise RuntimeError("Explicit Flash-KPA requires CUDA and Triton")
-            variant = ("fixed" if idea_id == "KPA-PROOF-FIXED"
+            variant = ("fixed" if idea_id in fixed_routes
                        else getattr(args, "flash_variant", "legacy"))
             tiles = tuple(getattr(args, "flash_tiles", None) or DEFAULT_TILES)
             launch = tuple(getattr(args, "flash_launch", None) or DEFAULT_LAUNCH)
@@ -363,7 +364,7 @@ def main():
     ap.add_argument("--kpa-backend", choices=["auto", "eager", "flash"], default="auto",
                     help="KPA attention backend: auto (Triton if available), eager (matches Table 2), or flash")
     ap.add_argument("--flash-variant", choices=["legacy", "packed", "reuse"], default="legacy",
-                    help="Dynamic KPA implementation. KPA-PROOF-FIXED always uses fixed normalization.")
+                    help="Dynamic KPA implementation. KPA-PROOF variants use fixed normalization.")
     ap.add_argument("--flash-tiles", type=int, nargs=4, choices=[16, 32, 64, 128],
                     metavar=("FQ", "FK", "BQ", "BK"), help="Forward and backward query/key tile sizes")
     ap.add_argument("--flash-launch", type=int, nargs=4, metavar=("FW", "FS", "BW", "BS"),
