@@ -97,19 +97,19 @@ def evaluate(model, source):
     return dict(loss=total/count, tokens=count, ppl=math.exp(total/count))
 
 
-def pilot(model, opt, train, lr):
+def pilot(model, opt, train, lr, steps=STEPS):
     from run_bench_v3 import set_lr
     from scripts.kpa_budget import DEVICE, schedule, update
     model.train()
     torch.cuda.synchronize()
     start = perf_counter()
-    for step in range(1, STEPS+1):
-        set_lr(opt, lr*schedule(step/STEPS))
+    for step in range(1, steps+1):
+        set_lr(opt, lr*schedule(step/steps))
         loss = update(model, opt, lambda: train.sample_batch(8, DEVICE), 4)
         if step % 250 == 0:
             print("step", step, round(loss.item(), 4), round(perf_counter()-start, 2), flush=True)
     torch.cuda.synchronize()
-    return dict(steps=STEPS, tokens=STEPS*TOKENS, sec=perf_counter()-start)
+    return dict(steps=steps, tokens=steps*TOKENS, sec=perf_counter()-start)
 
 
 def main():
