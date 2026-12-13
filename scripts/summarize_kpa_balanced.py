@@ -26,3 +26,84 @@ def validate_data(env):
           "changed split")
     starts = [(2*i+1)*117121417//32-16384 for i in range(16)]
     check(env["spans"] == [[a, a+32769] for a in starts], "different held-out ranges")
+
+
+def validate(d, seed, kernel):
+    env = d["env"]
+    validate_data(env)
+    check(env["seconds"] == SECONDS and env["seed"] == seed and env["kernel"] == kernel,
+          "changed experiment")
+    rows = d["runs"]
+    check([r["tag"] for r in rows] == order(seed), "incomplete or reordered trial")
+    check(len({r["shared_sha256"] for r in rows}) == 1 and len(rows[0]["shared_sha256"]) == 64,
+          "different initialization")
+    by = {}
+    for r in rows:
+        t = r["tag"]
+        m = KPA if t in (LOW, HIGH) else t
+        check(r["idea"] == m and r["params"] == PARAMS[m] and r["lr"] == RATES[t] and
+              r["seed"] == seed and r["kernel"] == (kernel if m == KPA else None),
+              "wrong model")
+        if m == GATE:
+            check(r["bias_range"] == [0.,0.] and len(r["gate_sha256"]) == 64, "incorrect gate")
+        check("test" not in r and len(r["holds"]) == SPANS, "unexpected split")
+        score(r["val"], 246784)
+        for v in r["holds"]:
+            score(v, N)
+        check(r["budget"] == SECONDS and SECONDS <= r["sec"] < SECONDS+2
+              and r["tokens"] == 16384*r["steps"] and r["steps"] > 0
+              and math.isclose(r["tokens"], r["tok_s"]*r["sec"]), "incorrect stopping time")
+        h = r["history"]
+        check([a[0] for a in h] == list(range(200, r["steps"], 200))+[r["steps"]]
+              and abs(h[-1][1]-r["sec"]) < .000051 and all(0 < a[2] < 100 for a in h)
+              and all(0 < a[1] < b[1] for a,b in zip(h, h[1:])), "invalid history")
+        by[t] = r
+    return by
+
+
+def summarize(records, precision):
+    kernel = screen(precision)["kernel"]
+    check(len(records) == len(SEEDS) and len({tuple(d["env"][k] for k in ("torch","cuda","triton"))
+                                             for d in records}) == 1, "different software or incomplete seeds")
+    groups = [validate(d, s, kernel) for d,s in zip(records, SEEDS)]
+    check(len({g[LOW]["shared_sha256"] for g in groups}) == len(SEEDS), "duplicate seed")
+    summary, matrices = {}, {}
+    for tag in RATES:
+        rows = [g[tag] for g in groups]
+        matrix = [[h["loss"] for h in r["holds"]] for r in rows]
+        matrices[tag] = matrix
+        summary[tag] = dict(lr=RATES[tag], hold=describe([math.exp(mean(x)) for x in matrix]),
+                            nll=describe([mean(x) for x in matrix]),
+                            val=describe([r["val"]["ppl"] for r in rows]),
+                            tok_s=describe([r["tok_s"] for r in rows]),
+                            tokens=describe([r["tokens"] for r in rows]))
+    pairs = {}
+    for a, b in ((LOW, BASE), (LOW, HIGH), (LOW, GATE), (HIGH, BASE), (HIGH, GATE)):
+        hold = contrast(summary[a]["nll"]["values"], summary[b]["nll"]["values"])
+        spans = [mean(x)-mean(y) for x,y in zip(zip(*matrices[a]), zip(*matrices[b]))]
+        check(math.isclose(mean(spans), hold["mean"], abs_tol=1e-10), "span weighting")
+        pairs[f"{a} - {b}"] = dict(hold=hold, span_delta=spans,
+                                    span_wins=sum(x<0 for x in spans),
+                                    val=contrast([g[a]["val"]["loss"] for g in groups],
+                                                 [g[b]["val"]["loss"] for g in groups]),
+                                    speed_ratio=describe([g[a]["tok_s"]/g[b]["tok_s"] for g in groups]))
+    primary = pairs[f"{LOW} - {BASE}"]["hold"]
+    outcome = "inconclusive"
+    if max(primary["delta"]) < 0 and primary["mean"] <= -.01:
+        outcome = "advantage"
+    if min(primary["delta"]) > 0 and primary["mean"] >= .01:
+        outcome = "trails"
+    return dict(seeds=list(SEEDS), kernel=kernel, methods=summary, contrasts=pairs, outcome=outcome)
+
+
+def load(root):
+    return [json.loads((root/f"balanced{s}.json").read_text()) for s in SEEDS]
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", type=Path, default=Path("research/kpa_balanced"))
+    ap.add_argument("--screen", type=Path, default=Path("research/kpa_joint_precision/precision.json"))
+    args = ap.parse_args()
+    result = summarize(load(args.root), json.loads(args.screen.read_text()))
+    print(json.dumps(result, indent=2, allow_nan=False))
