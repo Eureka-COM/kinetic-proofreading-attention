@@ -90,3 +90,14 @@ class ArchiveTests(unittest.TestCase):
         shared[1]["runs"][0]["rng_end"] = "b"*64
         with self.assertRaises(ValueError):
             check()
+
+    def test_interpolation_limits(self):
+        from scripts.kpa_timed_targets import between, targets
+        a = dict(tokens=100, hold=dict(loss=3.))
+        b = dict(tokens=400, hold=dict(loss=2.))
+        self.assertEqual(between(a, b, 2.5), {"linear": 250., "log": 200.})
+        for goal in (1.99, 3.01):
+            self.assertIsNone(between(a, b, goal))
+        result = targets(ROOT)
+        self.assertEqual(result, get("targets"))
+        self.assertIsNone(result[report.GATE]["mean"])

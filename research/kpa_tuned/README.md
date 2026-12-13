@@ -82,6 +82,17 @@ KPAの処理量は標準Softmaxの74.8%。同じ量を処理するには約33.7%
 
 [勾配照合](../kpa_long/KERNELS.md)ではpackedの差は測った範囲で0。combinedは加算順が非決定的で、全モデルの勾配にも差がある。[同量での数値感度](SELECTION.md)は短期の検証に限られる。combinedを既定値にせず、結果も本試験と分けた。
 
+### 標準SoftmaxのPPLに並ぶ速度の見積もり
+
+[事後の補間](targets.json)では、各seedの従来KPAについて、1,500秒の終点と同じ初期状態から160,006,144トークン学習した終点を使う。相手の1,500秒の保留NLLに一致するKPAの学習量を、NLLがトークン数またはその対数に対して直線的に変わると仮定して求めた。各seedで学習量を1,500秒で割ってから平均した。
+
+| 標準SoftmaxのPPLが目標 | 百万トークン | 千tok/s | 従来版比 |
+|---|---:|---:|---:|
+| 対数トークン数で補間 | 134.85 | 89.90 | 1.207 |
+| トークン数で補間 | 137.01 | 91.34 | 1.227 |
+
+次の目安は約90〜91千tok/s。最速試作の85.07千tok/sからは約6〜7%の上積みに相当する。別々の学習と冷却で得た2点を結んだ見積もりで、信頼区間ではない。最速試作自体は丸めが異なるため、この速度で並ぶ保証もない。通常ゲートに対しては3 seedのうち2つで目標が実測範囲外になり、3 seedの平均は推定しなかった。
+
 ## 長さ2048での読み方
 
 上の各モデルの重みを固定し、同じ128系列の後半1,536予測に対するPPLを測定した。分割と連続の違いには位置情報と各層が直接参照するキーの範囲の両方が含まれる。
@@ -107,6 +118,7 @@ KPAの処理量は標準Softmaxの74.8%。同じ量を処理するには約33.7%
 ~~~bash
 python -m scripts.summarize_kpa_tuned --final | diff - research/kpa_tuned/summary.json
 python -m scripts.summarize_kpa_transfer --final | diff - research/kpa_tuned/additional.json
+python -m scripts.kpa_timed_targets | diff - research/kpa_tuned/targets.json
 python -m unittest tests.test_tuned_archive
 python -m scripts.kpa_dashboard | diff - research/kpa_tuned/overview.html
 ~~~
