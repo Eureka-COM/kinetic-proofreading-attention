@@ -50,8 +50,15 @@ class HeadTests(unittest.TestCase):
         for variant in ("reuse", "key_reduce"):
             for dtype in (torch.float32, torch.bfloat16):
                 with self.subTest(variant=variant, dtype=dtype):
-                    check_heads(dict(variant=variant, tiles=(32, 32, 64, 16, 32, 32)),
-                                device, dtype, "ieee", 67)
+                    # Real GPU BF16 storage has measurable rounding error. Test
+                    # it separately from the stricter adoption check in kpa_heads.
+                    bf16_cuda = device == "cuda" and dtype == torch.bfloat16
+                    result = check_heads(dict(variant=variant, tiles=(32, 32, 64, 16, 32, 32)),
+                                         device, dtype, "ieee", 67, details=bf16_cuda)
+                    if bf16_cuda:
+                        self.assertEqual(result["out"]["mismatched"], 0)
+                        for name, metrics in result.items():
+                            self.assertLess(metrics["relative_l2"], 1e-3, name)
 
     def test_bad_shapes_and_types(self):
         q = torch.ones(1, 2, 5, 64)
