@@ -190,13 +190,20 @@ if HAS_TRITON:
         acc_den = tl.zeros((BLOCK_Q,), dtype=tl.float32)
 
         max_k = tl.minimum((pid_q + 1) * BLOCK_Q, T)
-        for k_start in range(0, max_k, BLOCK_K):
+        # Skip only whole tiles preceding the earliest visible key. Maintain
+        # the original tile boundaries and reduction order inside the window.
+        if READ == "local":
+            first = tl.maximum(0, pid_q * BLOCK_Q + 1 - SPAN)
+            start_k = (first // BLOCK_K) * BLOCK_K
+        else:
+            start_k = 0
+        for k_start in range(start_k, max_k, BLOCK_K):
             offs_k = k_start + tl.arange(0, BLOCK_K)
             k_mask = offs_k < T
             cmask = (offs_q[:, None] >= offs_k[None, :]) & q_mask[:, None] & k_mask[None, :]
             # Inference-only interventions. Leave training and the first SPAN
             # tokens unchanged. Distance zero includes the query's own key.
-            if READ == "window":
+            if READ == "window" or READ == "local":
                 cmask = cmask & (offs_q[:, None] - offs_k[None, :] < SPAN)
             if READ == "first":
                 cmask = cmask & ((offs_k[None, :] == 0) | (offs_q[:, None] - offs_k[None, :] < SPAN-1))
@@ -824,7 +831,7 @@ DEFAULT_LAUNCH = (4, 2, 4, 2)
 
 
 def _check_options(variant, tiles, launch, dot_prec, read, span):
-    if read not in ("plain", "window", "first", "fade", "den", "both") or not isinstance(span, int) or span < 2:
+    if read not in ("plain", "window", "local", "first", "fade", "den", "both") or not isinstance(span, int) or span < 2:
         raise ValueError((read, span))
     if read != "plain" and (torch.is_grad_enabled() or variant == "fixed"):
         raise ValueError("Read interventions require no_grad and dynamic KPA")

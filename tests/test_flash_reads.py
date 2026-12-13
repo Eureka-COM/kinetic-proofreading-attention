@@ -45,6 +45,9 @@ class ReadTests(unittest.TestCase):
                         num = num*scale
                     out = flash_kpa_triton(*inputs, **options, read=name)
                     torch.testing.assert_close(out, num/(1.+den), rtol=1e-4, atol=5e-6)
+                    if name == "window":
+                        fast = flash_kpa_triton(*inputs, **options, read="local")
+                        torch.testing.assert_close(out, fast, rtol=0, atol=0)
                     if name == "plain":
                         prefix = out[:, :, :span]
                     torch.testing.assert_close(out[:, :, :span], prefix, rtol=1e-4, atol=5e-6)
