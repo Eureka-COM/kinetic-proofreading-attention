@@ -7,7 +7,7 @@ import torch
 from lab.flash_kpa import HAS_TRITON, flash_kpa_heads, flash_kpa_triton
 
 
-def check_heads(cfg, device, dtype, precision, length):
+def check_heads(cfg, device, dtype, precision, length, *, details=False):
     torch.manual_seed(57)
     packed = torch.randn(2, length, 3, 2, 64, device=device, dtype=dtype)
     q, k, v = [x.detach().requires_grad_() for x in packed.transpose(1, 3).unbind(2)]
@@ -23,7 +23,15 @@ def check_heads(cfg, device, dtype, precision, length):
                           (ref, *torch.autograd.grad(ref, inputs, grad)),
                           (out, *torch.autograd.grad(out, inputs, grad))):
         errors[name] = (a-b).abs().max().item()
-        if a.device.type == "cpu" and a.dtype == torch.bfloat16:
+        if details:
+            diff = (a.float()-b.float()).abs()
+            norm = torch.linalg.vector_norm
+            errors[name] = dict(max_abs=errors[name], count=a.numel(),
+                                mismatched=int((diff > 1e-5+1e-5*a.float().abs()).sum()),
+                                relative_l2=(norm(diff)/norm(a.float()).clamp_min(1e-10)).item())
+            if a.dtype == torch.bfloat16:
+                errors[name]["over_one_ulp"] = int(((a != b) & (torch.nextafter(a, b) != b)).sum())
+        elif a.device.type == "cpu" and a.dtype == torch.bfloat16:
             # Triton's NumPy interpreter truncates FP32 stores to BF16.
             # PyTorch casts the reference gradient to nearest instead.
             truncated = torch.nextafter(a, torch.zeros_like(a))
