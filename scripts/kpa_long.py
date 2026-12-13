@@ -112,7 +112,7 @@ def evaluate(model, data):
     return eval_full_split(model, data, 8, torch.device("cuda"), torch.bfloat16)
 
 
-def train_run(model, opt, train, val, hold, row, save):
+def train_run(model, opt, train, val, hold, row, save, *, peak_lr=LR):
     from scripts.kpa_budget import update, DEVICE
     from scripts.kpa_depth import long_eval
     from run_bench_v3 import set_lr
@@ -130,7 +130,7 @@ def train_run(model, opt, train, val, hold, row, save):
         torch.cuda.synchronize()
         before = perf_counter()
         for step in range(begin+1, stop+1):
-            set_lr(optimizer, LR*multiplier(step, end))
+            set_lr(optimizer, peak_lr*multiplier(step, end))
             loss = update(network, optimizer, lambda: source.sample_batch(8, DEVICE), 4)
             if step % 16 == 0 or step == stop:
                 torch.cuda.synchronize()
