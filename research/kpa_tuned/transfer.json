@@ -1,0 +1,319 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.11.0+cu128",
+    "triton": "3.6.0",
+    "cuda": "12.8",
+    "train_n": 117121417,
+    "sha256": {
+      "train": "cb1df18492271788f6454771844e48bc18dee6330242a90037fac01a2e15befa",
+      "val": "234a84c027a8bf874c556f7f9340509741396f80acdf26a6e60853df4ddb998b"
+    },
+    "steps": 2500,
+    "seeds": [
+      2897,
+      6029
+    ],
+    "rates": [
+      0.0006,
+      0.001,
+      0.0015
+    ]
+  },
+  "runs": [
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 2897,
+      "lr": 0.0006,
+      "params": 123552096,
+      "shared_sha256": "7369b43668c150523f17bff1e7bad350a636bc9849b4ef64e05d48b3a102081f",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 477.4916746336967,
+      "val": {
+        "loss": 3.8247350914349694,
+        "tokens": 246784,
+        "ppl": 45.820660473008935
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 2897,
+      "lr": 0.001,
+      "params": 123552096,
+      "shared_sha256": "7369b43668c150523f17bff1e7bad350a636bc9849b4ef64e05d48b3a102081f",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 476.3868228327483,
+      "val": {
+        "loss": 3.707053329934718,
+        "tokens": 246784,
+        "ppl": 40.73360102819418
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 2897,
+      "lr": 0.0015,
+      "params": 123552096,
+      "shared_sha256": "7369b43668c150523f17bff1e7bad350a636bc9849b4ef64e05d48b3a102081f",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 476.25293412059546,
+      "val": {
+        "loss": 3.667443552452499,
+        "tokens": 246784,
+        "ppl": 39.15168857652804
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 2897,
+      "lr": 0.001,
+      "params": 123552096,
+      "shared_sha256": "7369b43668c150523f17bff1e7bad350a636bc9849b4ef64e05d48b3a102081f",
+      "tag": "packed",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "fp32"
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 516.7944607865065,
+      "val": {
+        "loss": 3.703179097274527,
+        "tokens": 246784,
+        "ppl": 40.576094885454424
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 6029,
+      "lr": 0.0015,
+      "params": 123552096,
+      "shared_sha256": "1d1887e9255b907660a35800474f9133cce4a7d0f9197e662f58a54f8cf4ebaf",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 475.68340986967087,
+      "val": {
+        "loss": 3.673324635414662,
+        "tokens": 246784,
+        "ppl": 39.38262130682002
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 6029,
+      "lr": 0.001,
+      "params": 123552096,
+      "shared_sha256": "1d1887e9255b907660a35800474f9133cce4a7d0f9197e662f58a54f8cf4ebaf",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 476.3836738653481,
+      "val": {
+        "loss": 3.7079671863698365,
+        "tokens": 246784,
+        "ppl": 40.770842705800895
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 6029,
+      "lr": 0.0006,
+      "params": 123552096,
+      "shared_sha256": "1d1887e9255b907660a35800474f9133cce4a7d0f9197e662f58a54f8cf4ebaf",
+      "tag": "combined",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16,
+          32,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "native",
+        "joint": true
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 476.1495428998023,
+      "val": {
+        "loss": 3.814700665810296,
+        "tokens": 246784,
+        "ppl": 45.36317560104155
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 6029,
+      "lr": 0.001,
+      "params": 123552096,
+      "shared_sha256": "1d1887e9255b907660a35800474f9133cce4a7d0f9197e662f58a54f8cf4ebaf",
+      "tag": "packed",
+      "kernel": {
+        "tiles": [
+          32,
+          32,
+          64,
+          16
+        ],
+        "launch": [
+          4,
+          1,
+          4,
+          1
+        ],
+        "variant": "reuse",
+        "direct": true,
+        "layout": "fp32"
+      },
+      "steps": 2500,
+      "tokens": 40960000,
+      "sec": 514.5081742368639,
+      "val": {
+        "loss": 3.709491998822857,
+        "tokens": 246784,
+        "ppl": 40.83305801576406
+      }
+    }
+  ]
+}

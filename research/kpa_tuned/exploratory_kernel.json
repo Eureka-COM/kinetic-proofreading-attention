@@ -1,0 +1,22 @@
+{
+  "variant": "reuse",
+  "tiles": [
+    32,
+    32,
+    64,
+    16,
+    32,
+    16
+  ],
+  "launch": [
+    4,
+    1,
+    4,
+    1,
+    2,
+    1
+  ],
+  "direct": true,
+  "layout": "native",
+  "joint": true
+}
