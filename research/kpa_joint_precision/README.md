@@ -23,3 +23,23 @@ python -m unittest tests.test_precision_archive
 ~~~
 
 前のcombinedと同じオプションに `--flash-dot-prec bf16` を加えると内積の被乗数がBF16になる。キー別集計は `--flash-variant reuse` を `--flash-variant reduce` に置き換える。いずれも実験用。
+
+## 一度に処理する系列数
+
+[合成入力の測定](microbatch.json)と[集計](microbatch_summary.json)。長さ512、1回のパラメータ更新に合計32系列、16,384トークン。1回に4、8、16、32系列を通し、それぞれ8、4、2、1回分の勾配を集計した。入力はGPU上に置き、勾配クリップとAdamWを含む3更新を1組とした。方式内で一度に処理する系列数の順を入れ替え、2 seedで方式の順を反転した。下表は合計16組の時間の中央値から換算した千tok/sと、8系列に対する32系列の組内速度比の中央値。
+
+| 方式 | 4 | 8 | 16 | 32 | 32対8 | 32のピークGiB |
+|---|---:|---:|---:|---:|---:|---:|
+| KPA combined | 65.9 | 81.7 | 90.1 | 92.0 | 1.126 | 16.95 |
+| KPA packed | 62.3 | 76.5 | 83.4 | 85.4 | 1.116 | 17.80 |
+| 標準Softmax | 74.8 | 94.8 | 106.5 | 110.1 | 1.162 | 17.23 |
+| 通常ゲート | 72.3 | 91.9 | 103.4 | 106.8 | 1.163 | 17.52 |
+
+同じ更新でKPAは速くなるが、標準Softmaxも速くなる。combinedの標準Softmaxに対する速度は8系列で約86%、32系列では約84%になった。32系列のKPAだけを以前の8系列での速度目標と比べて追いついたと解釈できない。
+
+**通常実行同士の数値差**　学習前の同じ重み・同じ入力を使って8系列を2回実行。全勾配の相対L2差は2 seedの最大で、combined 0.729%、packed 0%、標準Softmax 0.446%、通常ゲート0.706%。8対32系列では順に0.761%、0.278%、0.524%、0.747%。全ケースで記録した平均損失差は0。同じ設定でも差が出ることと、保存精度やカーネルの変更が無害であることは別問題である。この測定は異なる注文・初期値での比較に使える誤差の上限を与えない。
+
+~~~bash
+python -m scripts.kpa_microbatch --out results_repro/precision
+python -m scripts.summarize_kpa_microbatch | diff - research/kpa_joint_precision/microbatch_summary.json
+~~~

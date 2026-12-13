@@ -75,6 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data_v3"))
     ap.add_argument("--out", type=Path, default=Path("out"))
+    ap.add_argument("--batch32", action="store_true", help="paired KPA and SDPA without accumulation")
     ap.add_argument("--seed", type=int, choices=SEEDS, required=True)
     ap.add_argument("--screen", type=Path, default=Path("research/kpa_joint_precision/precision.json"))
     args = ap.parse_args()
@@ -86,13 +87,16 @@ def main():
     validate_data(env)
     kernel = summarize(json.loads(args.screen.read_text()))["kernel"]
     env.update(seed=seed, kernel=kernel, seconds=SECONDS)
-    stem = f"balanced{seed}"
+    batch = 32 if args.batch32 else 8
+    if args.batch32:
+        env.update(microbatch=32)
+    stem = f"batch{seed}" if args.batch32 else f"balanced{seed}"
     path = args.out/f"{stem}.json"
     state = json.loads(path.read_text()) if path.exists() else dict(env=env, runs=[])
     if state["env"] != env:
         raise ValueError("changed environment")
     cal = targets(train, seed)
-    for tag in order(seed):
+    for tag in order(seed, args.batch32):
         if any(r["tag"] == tag for r in state["runs"]):
             continue
         idea = tag if tag in (BASE, GATE) else KPA
@@ -100,12 +104,12 @@ def main():
         print("start", seed, tag, lr, flush=True)
         model, opt, _ = prepare(train, idea, seed, .0001, cal)
         configure(model, idea == KPA, kernel)
-        timed(lambda: update(model, opt, lambda: train.sample_batch(8, DEVICE), 4), 4)
+        timed(lambda: update(model, opt, lambda: train.sample_batch(batch, DEVICE), 32//batch), 4)
         del model, opt
         model, opt, row = prepare(train, idea, seed, lr, cal)
         configure(model, idea == KPA, kernel)
         row.update(tag=tag, kernel=kernel if idea == KPA else None)
-        row.update(train_seconds(model, opt, train, lr, SECONDS))
+        row.update(train_seconds(model, opt, train, lr, SECONDS, microbatch=batch))
         row["val"] = evaluate(model, val)
         row["holds"] = [evaluate(model, ds) for ds in holds]
         state["runs"].append(row)

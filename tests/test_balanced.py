@@ -14,6 +14,23 @@ class BalancedTests(unittest.TestCase):
         pairs = Counter((a,b) for row in orders for a,b in zip(row, row[1:]))
         self.assertEqual(pairs, Counter((a,b) for a in RATES for b in RATES if a != b))
 
+    def test_larger_microbatch_preserves_order(self):
+        orders = [order(seed, True) for seed in SEEDS]
+        self.assertEqual(orders[0], orders[1][::-1])
+        self.assertEqual(orders[:2], orders[2:])
+        class Source:
+            seq_len = 512
+            tokens = np.arange(23071)
+        sections = intervals(len(Source.tokens), 7, 512, 64)[0]
+        for seed in SEEDS:
+            train = Segments(Source, sections)
+            train.rng = np.random.default_rng(seed*100+1)
+            split = [train.sample_batch(8, "cpu") for _ in range(4)]
+            train.rng = np.random.default_rng(seed*100+1)
+            whole = train.sample_batch(32, "cpu")
+            for j in (0,1):
+                self.assertTrue(torch.equal(torch.cat([xy[j] for xy in split]), whole[j]))
+
     def test_all_valid_starts(self):
         sections, spans = intervals(16873, 5, 512, 64)
         class Source:

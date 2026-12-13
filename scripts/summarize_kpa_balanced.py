@@ -14,8 +14,10 @@ LOW, HIGH = "KPA-1.0", "KPA-1.5"
 RATES = {LOW: .001, HIGH: .0015, BASE: .001, GATE: .0006}
 
 
-def order(seed):
+def order(seed, batch32=False):
     i = SEEDS.index(seed)
+    if batch32:
+        return [LOW, BASE] if i % 2 == 0 else [BASE, LOW]
     return [list(RATES)[(i+j)%4] for j in (0, 1, 3, 2)]
 
 
@@ -28,13 +30,14 @@ def validate_data(env):
     check(env["spans"] == [[a, a+32769] for a in starts], "different held-out ranges")
 
 
-def validate(d, seed, kernel):
+def validate(d, seed, kernel, batch32=False):
     env = d["env"]
     validate_data(env)
     check(env["seconds"] == SECONDS and env["seed"] == seed and env["kernel"] == kernel,
           "changed experiment")
+    check(env.get("microbatch", 8) == (32 if batch32 else 8), "different accumulation")
     rows = d["runs"]
-    check([r["tag"] for r in rows] == order(seed), "incomplete or reordered trial")
+    check([r["tag"] for r in rows] == order(seed, batch32), "incomplete or reordered trial")
     check(len({r["shared_sha256"] for r in rows}) == 1 and len(rows[0]["shared_sha256"]) == 64,
           "different initialization")
     by = {}
@@ -61,14 +64,14 @@ def validate(d, seed, kernel):
     return by
 
 
-def summarize(records, precision):
+def summarize(records, precision, batch32=False):
     kernel = screen(precision)["kernel"]
     check(len(records) == len(SEEDS) and len({tuple(d["env"][k] for k in ("torch","cuda","triton"))
                                              for d in records}) == 1, "different software or incomplete seeds")
-    groups = [validate(d, s, kernel) for d,s in zip(records, SEEDS)]
+    groups = [validate(d, s, kernel, batch32) for d,s in zip(records, SEEDS)]
     check(len({g[LOW]["shared_sha256"] for g in groups}) == len(SEEDS), "duplicate seed")
     summary, matrices = {}, {}
-    for tag in RATES:
+    for tag in (LOW, BASE) if batch32 else RATES:
         rows = [g[tag] for g in groups]
         matrix = [[h["loss"] for h in r["holds"]] for r in rows]
         matrices[tag] = matrix
@@ -78,7 +81,10 @@ def summarize(records, precision):
                             tok_s=describe([r["tok_s"] for r in rows]),
                             tokens=describe([r["tokens"] for r in rows]))
     pairs = {}
-    for a, b in ((LOW, BASE), (LOW, HIGH), (LOW, GATE), (HIGH, BASE), (HIGH, GATE)):
+    comparisons = [(LOW, BASE)]
+    if not batch32:
+        comparisons.extend([(LOW, HIGH), (LOW, GATE), (HIGH, BASE), (HIGH, GATE)])
+    for a, b in comparisons:
         hold = contrast(summary[a]["nll"]["values"], summary[b]["nll"]["values"])
         spans = [mean(x)-mean(y) for x,y in zip(zip(*matrices[a]), zip(*matrices[b]))]
         check(math.isclose(mean(spans), hold["mean"], abs_tol=1e-10), "span weighting")
@@ -96,14 +102,16 @@ def summarize(records, precision):
     return dict(seeds=list(SEEDS), kernel=kernel, methods=summary, contrasts=pairs, outcome=outcome)
 
 
-def load(root):
-    return [json.loads((root/f"balanced{s}.json").read_text()) for s in SEEDS]
+def load(root, stem="balanced"):
+    return [json.loads((root/f"{stem}{s}.json").read_text()) for s in SEEDS]
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=Path("research/kpa_balanced"))
     ap.add_argument("--screen", type=Path, default=Path("research/kpa_joint_precision/precision.json"))
+    ap.add_argument("--batch32", action="store_true")
     args = ap.parse_args()
-    result = summarize(load(args.root), json.loads(args.screen.read_text()))
+    result = summarize(load(args.root, "batch" if args.batch32 else "balanced"),
+                       json.loads(args.screen.read_text()), args.batch32)
     print(json.dumps(result, indent=2, allow_nan=False))

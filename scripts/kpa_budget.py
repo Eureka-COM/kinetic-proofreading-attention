@@ -119,8 +119,11 @@ def schedule(frac):
     return frac / .06 if frac <= .06 else .55 + .45 * math.cos(math.pi * (frac-.06) / .94)
 
 
-def train_seconds(model, opt, ds, lr, seconds):
+def train_seconds(model, opt, ds, lr, seconds, *, microbatch=8):
     """Stop on the first complete update crossing the deadline. No partial batches."""
+    if microbatch not in (8, 32):
+        raise ValueError("expected 8 or 32 sequences per microbatch")
+    accum = 32 // microbatch
     model.train()
     torch.cuda.synchronize()
     start = perf_counter()
@@ -131,7 +134,7 @@ def train_seconds(model, opt, ds, lr, seconds):
         # Midpoint approximation from past updates, bounded for the first step.
         half = elapsed / (2 * steps) if steps else .1
         set_lr(opt, lr * schedule(min(1., (elapsed + half) / seconds)))
-        loss = update(model, opt, lambda: ds.sample_batch(8, DEVICE), 4)
+        loss = update(model, opt, lambda: ds.sample_batch(microbatch, DEVICE), accum)
         torch.cuda.synchronize()
         steps += 1
         elapsed = perf_counter() - start
