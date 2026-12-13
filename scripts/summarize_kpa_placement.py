@@ -87,6 +87,13 @@ def summarize(data):
             val={str(step): describe([r["curve"][i]["val"]["ppl"] for r in rows])
                  for i, step in enumerate(STEPS)},
             tok_s=describe([r["tok_s"] for r in rows]), peak_mb=max(r["peak_mb"] for r in rows),
+            steady_tok_s=describe([16384*(r["steps"]-r["curve"][0]["step"]) /
+                                   (r["sec"]-r["curve"][0]["sec"]) for r in rows]),
+            quarter_effects={a+"_vs_"+b: [
+                contrast([r["context"][a]["quarter_nll"][i] for r in rows],
+                         [r["context"][b]["quarter_nll"][i] for r in rows])
+                for i in range(4)] for a, b in (
+                    ("plain", "reset"), ("window", "reset"), ("first", "window"), ("second", "window"))},
             tail_ppl={k: describe([math.exp(mean(xs)) for xs in all_seeds])
                       for k, all_seeds in scores.items()},
             read_effects={a+"_vs_"+b: block_effect(scores[a], scores[b]) for a, b in (
@@ -97,7 +104,7 @@ def summarize(data):
     return dict(seeds=list(SEEDS), methods=methods, nll_effects=nll,
                 test_ppl_effects=effects({m: methods[m]["test"]["values"] for m in METHODS}),
                 vs_gate={k: {m: block_effect(losses[m][k], losses[GATE][k])
-                             for m in (FULL, BOTH)} for k in ("plain", "window")})
+                             for m in (FULL, BOTH, PART, TOP)} for k in ("plain", "window")})
 
 
 def load(root):

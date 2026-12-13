@@ -206,7 +206,8 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
                 layer.use_fused_gain = True
             out.update(flash_variant=idea_id, flash_precision="fp32 gain")
         fixed_routes = ("KPA-PROOF", "KPA-PROOF-CONST", "KPA-PROOF-FIXED")
-        if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", *fixed_routes):
+        if backend == "flash" and idea_id in (
+                "IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", "KPA-FAR", "KPA-FAR-MASS", *fixed_routes):
             from lab.flash_kpa import DEFAULT_LAUNCH, DEFAULT_TILES, HAS_TRITON
             if device.type != "cuda" or not HAS_TRITON:
                 raise RuntimeError("Explicit Flash-KPA requires CUDA and Triton")

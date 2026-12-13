@@ -50,11 +50,13 @@ class PlacementTests(unittest.TestCase):
                 torch.testing.assert_close(y[:, :8], ref[:, :8])
                 torch.testing.assert_close(model(x), ref)
 
-    @unittest.skipUnless(HAS_TRITON and os.getenv("TRITON_INTERPRET") == "1", "Triton interpreter")
+    @unittest.skipUnless(HAS_TRITON and (os.getenv("TRITON_INTERPRET") == "1" or torch.cuda.is_available()),
+                         "Triton interpreter or CUDA")
     def test_mixed_fusion(self):
-        x = torch.randint(0, 64, (2, 35))
+        device = "cpu" if os.getenv("TRITON_INTERPRET") == "1" else "cuda"
+        x = torch.randint(0, 64, (2, 35), device=device)
         for idea in (TOP, BOTH):
-            m = small(idea)
+            m = small(idea).to(device)
             y = m(x)
             grad = torch.autograd.grad(y.square().mean(), tuple(m.parameters()))
             for b in m.blocks:

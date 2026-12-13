@@ -116,3 +116,34 @@ def tangent_full_top(cfg, layer_idx=0):
     if layer_idx >= cfg.n_layers - 4:
         return tangent_full(cfg)
     return ControlledAttention(cfg, "full")
+
+
+def _far(cfg, layer_idx, mode):
+    from lab.kpa_far import FarAttention
+    return FarAttention(cfg, mode if layer_idx >= cfg.n_layers-2 else "near")
+
+
+@register_idea("KPA-FAR", "近傍SDPAと遠方の多段照合", "Ablation", slot="Attention")
+def far_proof(cfg, layer_idx=0):
+    return _far(cfg, layer_idx, "proof")
+
+
+@register_idea("KPA-FAR-MASS", "近傍SDPAと遠方の動的倍率付きSDPA", "Ablation", slot="Attention")
+def far_mass(cfg, layer_idx=0):
+    return _far(cfg, layer_idx, "mass")
+
+
+@register_idea("KPA-FAR-DOT", "近傍SDPAと遠方のヘッド別倍率付きSDPA", "Ablation", slot="Attention")
+def far_dot(cfg, layer_idx=0):
+    return _far(cfg, layer_idx, "dot")
+
+
+@register_idea("KPA-NEAR", "近傍64だけを読むゲート付きSDPA", "Ablation", slot="Attention")
+def far_near(cfg, layer_idx=0):
+    return _far(cfg, layer_idx, "near")
+
+
+@register_idea("KPA-GLOBAL", "全履歴を読むゲート付きSDPA", "Ablation", slot="Attention")
+def far_global(cfg, layer_idx=0):
+    from lab.kpa_far import FarAttention
+    return FarAttention(cfg, "global")

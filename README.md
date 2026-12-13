@@ -91,6 +91,14 @@ The new optional V3 LM kernels are available with `--ideas KPA-NORM-FULL --kpa-b
 
 A new five-way 125M study crossed RoPE width and TANGENT placement across three fresh seeds. With TANGENT in all layers, full RoPE reduced mean PPL from 170.07 to 94.49 on positions 513–2048 of uninterrupted test blocks. Keeping TANGENT only in the last four layers raised this to 98.19. Headwise gated SDPA remained best at the training length and with a sliding 512-token read. In V3 LM mode, use `--ideas KPA-TANGENT-FULL-TOP4 --kpa-backend flash` for the combined variant.
 
+The depth and placement studies reused the same test split for hypothesis development. The [independent audit and reanalysis](research/kpa_placement/AUDIT.md) reports per-seed and position-specific effects. Excluding the first 512 updates reduced the full-RoPE throughput difference for top-four placement from 2.18% to 1.17%.
+
+## Separate local and distant reads
+
+[Study and limitations (Japanese)](research/kpa_far/README.md) · [Protocol](research/kpa_far/PROTOCOL.md) · [Results](research/kpa_far/summary.json)
+
+At 33.5M, three ways of adding a distant read in the last two layers improved over local-only attention in all three seeds on a held-out WikiText-103 training suffix. Mean perplexity on positions 257–1024 was 116.84 for local-only attention, 112.50 for kinetic weighting, 111.95 for dot-product attention with kinetic row mass and 112.91 for dot-product attention with a learned scalar per head. Kinetic weighting did not meet the criterion for prioritization. All models failed the separate paired retrieval test with missing keys. A simplified task showed substantial seed sensitivity.
+
 ## Repository Structure
 
 ```text

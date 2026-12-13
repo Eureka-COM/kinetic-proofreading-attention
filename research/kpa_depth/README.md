@@ -1,5 +1,7 @@
 # KPA-NORMの初期効果と長文の弱点
 
+[独立監査と再集計](../kpa_placement/AUDIT.md)　公式テスト分割を繰り返し参照して仮説を立てているため、以下は探索的な結果として扱う。
+
 [実験条件と式の導出](PROTOCOL.md) ・ [集計](summary.json) ・ [seed 73](depth73.json) ・ [401](depth401.json) ・ [8191](depth8191.json) ・ [長文の追加試験](context.json) ・ [カーネル実測](tangent.json)
 
 **NORMの優位は初期に限られた。** 125Mで学習を延ばすと標準SDPAに対する平均PPLの優位が消え、初期の倍率と傾きを合わせた簡単なゲート TANGENT にも全3 seedで負けた。一方、長さを4倍にしたときの悪化が最も小さいのは、同じ倍率を使い全次元にRoPEを掛ける FULL だった。

@@ -25,6 +25,11 @@ class PlacementSummaryTests(unittest.TestCase):
             for tag in r:
                 out = report["methods"][tag]
                 self.assertAlmostEqual(out["tail_ppl"]["plain"]["values"][i], math.exp(loss(tag)))
+                elapsed = r[tag]["sec"] - r[tag]["curve"][0]["sec"]
+                self.assertAlmostEqual(out["steady_tok_s"]["values"][i]*elapsed, 2304*16384)
+                for key, quarters in out["quarter_effects"].items():
+                    self.assertAlmostEqual(mean(q["delta"][i] for q in quarters[1:]),
+                                           out["read_effects"][key]["paired"]["delta"][i])
                 diff = out["read_effects"]["first_vs_second"]["paired"]["delta"][i]
                 self.assertAlmostEqual(diff, math.log(out["tail_ppl"]["first"]["values"][i]
                                                       /out["tail_ppl"]["second"]["values"][i]))
