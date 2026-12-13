@@ -98,6 +98,7 @@ class ControlledAttention(nn.Module):
     flash_launch = (4, 2, 4, 2)
     flash_dot_prec = "tf32"
     flash_read = "plain"
+    flash_direct = False
     window = None  # Optional evaluation intervention, including the current token.
 
     def forward(self, x):
@@ -113,6 +114,8 @@ class ControlledAttention(nn.Module):
         mode = self.mode
         if self.flash_read != "plain" and (mode != "kpa" or self.flash_variant is None or self.training):
             raise ValueError("Diagnostic reads require Flash-KPA in eval mode")
+        if self.flash_direct and (mode != "kpa" or self.flash_variant is None):
+            raise ValueError("Direct head input requires Flash-KPA")
         mask = None
         if self.window is not None:
             if self.window < 1 or mode not in ("full", "kpa", "proof_fixed"):
@@ -131,15 +134,23 @@ class ControlledAttention(nn.Module):
                 if (mode not in ("proof_fixed", "proof", "kpa", "dot_mass") or mask is not None
                         or (mode in ("proof", "proof_fixed")) != (self.flash_variant == "fixed")):
                     raise ValueError("Incompatible Flash-KPA variant or window")
-                qs, ks = q.transpose(2, 3).float(), k.transpose(2, 3).float()
-                # With all-one values the dynamic kernel returns exactly the
-                # row mass. Its gradient flows through the rates, Q and K.
-                values = torch.ones_like(v, dtype=torch.float32) if mode == "dot_mass" else v.float()
-                read = flash_kpa_triton(
-                    qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], values,
-                    g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
-                    self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
-                    launch=self.flash_launch, read=self.flash_read)
+                if self.flash_direct:
+                    from lab.flash_kpa import flash_kpa_heads
+                    read = flash_kpa_heads(
+                        q.flatten(-2), k.flatten(-2), v,
+                        g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
+                        self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
+                        launch=self.flash_launch, read=self.flash_read)
+                else:
+                    qs, ks = q.transpose(2, 3).float(), k.transpose(2, 3).float()
+                    # With all-one values the dynamic kernel returns exactly the
+                    # row mass. Its gradient flows through the rates, Q and K.
+                    values = torch.ones_like(v, dtype=torch.float32) if mode == "dot_mass" else v.float()
+                    read = flash_kpa_triton(
+                        qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], values,
+                        g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
+                        self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
+                        launch=self.flash_launch, read=self.flash_read)
                 y = y * read[..., :1] if mode == "dot_mass" else read
             elif mode == "dot_recent16":
                 y = y * recent_gain(q, k, self.count[:, :, :t], g0, g1)

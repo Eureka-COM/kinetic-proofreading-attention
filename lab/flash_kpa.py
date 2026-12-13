@@ -685,26 +685,34 @@ if HAS_TRITON:
 class _FlashKPAFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, q0, k0, v, gamma0, gamma1, dot_prec, variant, tiles, launch, read, span, *stages):
-        B, H, T, Ds = q0.shape
+        B, H, T, width = q0.shape
         Dh = v.shape[-1]
         BH = B * H
-        q0c, k0c = q0.reshape(BH, T, Ds).contiguous(), k0.reshape(BH, T, Ds).contiguous()
-        if variant == "legacy":
-            q1c, k1c, q2c, k2c, q3c, k3c = (
-                x.reshape(BH, T, Ds).contiguous() for x in stages)
+        direct = not stages
+        Ds = width // 4 if direct else width
+        if direct:
+            # Keep all four stages in one row. The Triton kernels accept
+            # strides in elements and upcast the raw activations on load.
+            q0c, q1c, q2c, q3c = q0.contiguous().view(BH, T, width).split(Ds, -1)
+            k0c, k1c, k2c, k3c = k0.contiguous().view(BH, T, width).split(Ds, -1)
         else:
-            # Pack once per projection. Avoid six separate select-backward
-            # scatters into full [B,H,3,T,D] tensors in the autograd graph.
-            qm, km = (x.permute(2, 0, 1, 3, 4).contiguous().view(3, BH, T, Ds)
-                      for x in stages)
-            q1c, q2c, q3c = qm.unbind()
-            k1c, k2c, k3c = km.unbind()
+            q0c, k0c = q0.reshape(BH, T, Ds).contiguous(), k0.reshape(BH, T, Ds).contiguous()
+            if variant == "legacy":
+                q1c, k1c, q2c, k2c, q3c, k3c = (
+                    x.reshape(BH, T, Ds).contiguous() for x in stages)
+            else:
+                # Pack once per projection. Avoid six separate select-backward
+                # scatters into full [B,H,3,T,D] tensors in the autograd graph.
+                qm, km = (x.permute(2, 0, 1, 3, 4).contiguous().view(3, BH, T, Ds)
+                          for x in stages)
+                q1c, q2c, q3c = qm.unbind()
+                k1c, k2c, k3c = km.unbind()
         vc = v.reshape(BH, T, Dh).contiguous()
 
         g0_bh = gamma0.view(1, H, 3).expand(B, H, 3).reshape(BH, 3).contiguous()
         g1_bh = gamma1.view(1, H, 3).expand(B, H, 3).reshape(BH, 3).contiguous()
 
-        out = torch.empty_like(vc)
+        out = torch.empty_like(vc, dtype=torch.float32)
         efree = torch.empty((BH, T), device=q0.device, dtype=torch.float32)
 
         BLOCK_Q, BLOCK_K = tiles[:2]
@@ -729,22 +737,28 @@ class _FlashKPAFunction(torch.autograd.Function):
             num_warps=launch[0], num_stages=launch[1],
         )
         ctx.save_for_backward(q0c, k0c, q1c, k1c, q2c, k2c, q3c, k3c, vc, g0_bh, g1_bh, out, efree)
-        ctx.meta = (B, H, T, Ds, Dh, dot_prec, variant, tiles, launch)
+        ctx.meta = (B, H, T, Ds, Dh, dot_prec, variant, tiles, launch, direct)
         return out.view(B, H, T, Dh)
 
     @staticmethod
     def backward(ctx, dO):
         q0c, k0c, q1c, k1c, q2c, k2c, q3c, k3c, vc, g0_bh, g1_bh, out, efree = ctx.saved_tensors
-        B, H, T, Ds, Dh, dot_prec, variant, tiles, launch = ctx.meta
+        B, H, T, Ds, Dh, dot_prec, variant, tiles, launch, direct = ctx.meta
         BH = B * H
         dOc = dO.reshape(BH, T, Dh).float().contiguous()
         drow = (dOc * out).sum(dim=-1).contiguous()
 
-        dq0, dk0 = torch.empty_like(q0c), torch.empty_like(k0c)
-        dqm = q0c.new_empty((3, BH, T, Ds))
-        dkm = k0c.new_empty((3, BH, T, Ds))
-        dq1, dq2, dq3 = dqm.unbind()
-        dk1, dk2, dk3 = dkm.unbind()
+        if direct:
+            dq = q0c.new_empty((BH, T, 4*Ds))
+            dk = k0c.new_empty((BH, T, 4*Ds))
+            dq0, dq1, dq2, dq3 = dq.split(Ds, -1)
+            dk0, dk1, dk2, dk3 = dk.split(Ds, -1)
+        else:
+            dq0, dk0 = torch.empty_like(q0c), torch.empty_like(k0c)
+            dqm = q0c.new_empty((3, BH, T, Ds))
+            dkm = k0c.new_empty((3, BH, T, Ds))
+            dq1, dq2, dq3 = dqm.unbind()
+            dk1, dk2, dk3 = dkm.unbind()
         dv = torch.empty_like(vc)
 
         BLOCK_Q, BLOCK_K = tiles[2:4]
@@ -795,6 +809,9 @@ class _FlashKPAFunction(torch.autograd.Function):
 
         dg0 = dg0_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
         dg1 = dg1_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
+        if direct:
+            return (dq.view(B, H, T, 4*Ds), dk.view(B, H, T, 4*Ds),
+                    dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None, None, None)
         common = (dq0.view(B, H, T, Ds), dk0.view(B, H, T, Ds),
                   dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None, None, None)
         if variant == "legacy":
@@ -806,16 +823,7 @@ DEFAULT_TILES = (64, 64, 64, 32)
 DEFAULT_LAUNCH = (4, 2, 4, 2)
 
 
-def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
-                     variant="legacy", tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH,
-                     read="plain", span=512):
-    """The fixed variant returns the normalized read. Apply its positional gain outside.
-
-    Tile and launch pairs specify forward, dQ and optionally dKV. Omitting the final
-    pair reuses the dQ shape. key_major changes the internal dKV layout.
-    reduce accumulates gamma gradients per key. key_reduce combines both.
-    Non-plain reads change only the forward kernel and require no_grad.
-    """
+def _check_options(variant, tiles, launch, dot_prec, read, span):
     if read not in ("plain", "window", "first", "fade", "den", "both") or not isinstance(span, int) or span < 2:
         raise ValueError((read, span))
     if read != "plain" and (torch.is_grad_enabled() or variant == "fixed"):
@@ -829,6 +837,39 @@ def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
         raise ValueError(launch)
     if dot_prec not in ("ieee", "tf32", "bf16"):
         raise ValueError(dot_prec)
+
+
+def flash_kpa_heads(q, k, v, gamma0, gamma1, dot_prec="tf32", *, variant="reuse",
+                    tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH, read="plain", span=512):
+    """Read Q/K/V as full heads, retaining BF16 storage when supplied.
+
+    The score, distance and reduction math is the same as in flash_kpa_triton.
+    Return FP32 outputs. Gradients use their respective inputs' storage dtypes.
+    """
+    _check_options(variant, tiles, launch, dot_prec, read, span)
+    b, h, t, width = q.shape
+    if (width != 64 or k.shape != q.shape or v.shape != q.shape or min(b, h, t) <= 0
+            or gamma0.shape != (1, h, 3, 1, 1) or gamma1.shape != gamma0.shape):
+        raise ValueError("Expected complete 64-wide heads and one rate per head/stage")
+    if (q.dtype not in (torch.bfloat16, torch.float32) or k.dtype != q.dtype or v.dtype != q.dtype
+            or gamma0.dtype != torch.float32 or gamma1.dtype != torch.float32
+            or any(x.device != q.device for x in (k, v, gamma0, gamma1))):
+        raise ValueError("Expected colocated FP32 or BF16 heads and FP32 rates")
+    return _FlashKPAFunction.apply(q, k, v, gamma0, gamma1, dot_prec, variant,
+                                   tuple(tiles), tuple(launch), read, span)
+
+
+def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
+                     variant="legacy", tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH,
+                     read="plain", span=512):
+    """The fixed variant returns the normalized read. Apply its positional gain outside.
+
+    Tile and launch pairs specify forward, dQ and optionally dKV. Omitting the final
+    pair reuses the dQ shape. key_major changes the internal dKV layout.
+    reduce accumulates gamma gradients per key. key_reduce combines both.
+    Non-plain reads change only the forward kernel and require no_grad.
+    """
+    _check_options(variant, tiles, launch, dot_prec, read, span)
     b, h, t, ds = q0.shape
     if (ds != 16 or k0.shape != q0.shape or qm.shape != (b, h, 3, t, ds)
             or km.shape != qm.shape or v.shape != (b, h, t, 64)

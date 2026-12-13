@@ -50,6 +50,21 @@ class PlacementTests(unittest.TestCase):
                 torch.testing.assert_close(y[:, :8], ref[:, :8])
                 torch.testing.assert_close(model(x), ref)
 
+    @torch.no_grad()
+    def test_fade(self):
+        mask = read_mask("fade", 35, 8, "cpu")
+        self.assertTrue(torch.isneginf(mask[0, 1:]).all())
+        torch.testing.assert_close(mask[-1, -8:], torch.zeros(8))
+        self.assertEqual(mask[-1, -10].item(), -1.)
+        x = torch.randint(0, 64, (2, 35))
+        model = small(GATE)
+        ref = model(x)
+        with BoundedRead(mask) as scope:
+            actual = model(x)
+        self.assertEqual(scope.calls, 6)
+        torch.testing.assert_close(actual[:, :8], ref[:, :8])
+        self.assertFalse(torch.equal(actual[:, 8:], ref[:, 8:]))
+
     @unittest.skipUnless(HAS_TRITON and (os.getenv("TRITON_INTERPRET") == "1" or torch.cuda.is_available()),
                          "Triton interpreter or CUDA")
     def test_mixed_fusion(self):

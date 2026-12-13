@@ -92,6 +92,7 @@ def compare(configs, length):
     def measure(cfg, n):
         for block in model.blocks:
             a = block.attn
+            a.flash_direct = cfg.get("direct", False)
             a.flash_variant = cfg["variant"]
             a.flash_tiles = cfg["tiles"]
             a.flash_launch = cfg["launch"]

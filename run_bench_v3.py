@@ -206,6 +206,9 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
                 layer.use_fused_gain = True
             out.update(flash_variant=idea_id, flash_precision="fp32 gain")
         fixed_routes = ("KPA-PROOF", "KPA-PROOF-CONST", "KPA-PROOF-FIXED")
+        direct = getattr(args, "flash_direct", False)
+        if direct and idea_id != "KPA-MATCHED":
+            raise ValueError("--flash-direct supports KPA-MATCHED only")
         if backend == "flash" and idea_id in (
                 "IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", "KPA-FAR", "KPA-FAR-MASS", *fixed_routes):
             from lab.flash_kpa import DEFAULT_LAUNCH, DEFAULT_TILES, HAS_TRITON
@@ -218,10 +221,14 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             launch = tuple(getattr(args, "flash_launch", None) or DEFAULT_LAUNCH)
             launch += tuple(getattr(args, "flash_dkv_launch", None) or ())
             for blk in model.blocks:
+                if direct:
+                    blk.attn.flash_direct = True
                 blk.attn.flash_variant = variant
                 blk.attn.flash_tiles = tiles
                 blk.attn.flash_launch = launch
             out.update(flash_variant=variant, flash_tiles=tiles, flash_launch=launch, flash_precision="tf32")
+            if direct:
+                out["flash_direct"] = True
         model.to(device)
         out["params_total"] = sum(p.numel() for p in model.parameters())
         out["params_non_emb"] = out["params_total"] - model.tok_emb.weight.numel()
@@ -384,6 +391,8 @@ def main():
                     metavar=("Q", "K"), help="Override the dKV tile shape independently of dQ")
     ap.add_argument("--flash-launch", type=int, nargs=4, metavar=("FW", "FS", "BW", "BS"),
                     help="Forward warps/stages, backward warps/stages")
+    ap.add_argument("--flash-direct", action="store_true",
+                    help="KPA-MATCHED only. Read whole heads in their original FP32 or BF16 dtype")
     ap.add_argument("--flash-dkv-launch", type=int, nargs=2, metavar=("W", "S"),
                     help="Override dKV warps and stages independently of dQ")
     args = ap.parse_args()
@@ -394,7 +403,7 @@ def main():
                               or any(n not in (1, 2, 3) for n in args.flash_launch[1::2])):
         ap.error("Expected 2/4/8 warps and 1/2/3 stages")
     if (args.flash_variant != "legacy" or args.flash_tiles or args.flash_dkv_tiles
-            or args.flash_launch or args.flash_dkv_launch) and (
+            or args.flash_launch or args.flash_dkv_launch or args.flash_direct) and (
             args.mode != "lm_cl" or args.kpa_backend != "flash"):
         ap.error("Flash variant and tile overrides require --mode lm_cl --kpa-backend flash")
 

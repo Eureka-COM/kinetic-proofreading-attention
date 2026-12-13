@@ -81,7 +81,92 @@ def grid(root):
     return [json.loads((root/f"grid{i}.json").read_text()) for i in range(3)]
 
 
+def validate_context(r):
+    expected = {"reset", "plain", "window", "first", "fade"}
+    if r["idea"] in (FULL, KPA):
+        expected.update({"den", "both"})
+    ctx = r["context"]
+    check(set(ctx) == expected, "missing read control")
+    reset = ctx["reset"]["quarter_nll"]
+    check(abs(mean(reset)-r["hold"]["loss"]) < .005, "hold and split evaluation differ")
+    for entry in ctx.values():
+        q, tail = entry["quarter_nll"], entry["tail_nll"]
+        check(entry["n"] == 65536 and len(q) == 4 and len(tail) == 128
+              and all(0 < value < 100 for value in q+tail), "invalid read evaluation")
+        check(abs(q[0]-reset[0]) < .005 and math.isclose(mean(q[1:]), mean(tail), abs_tol=1e-8),
+              "changed prefix or inconsistent tail")
+
+
+def validate_final(d, seed, rates, kernel):
+    env = d["env"]
+    valid_env(env)
+    check(env["hold_sha256"] == HOLD_HASH and env["seed"] == seed and env["rates"] == rates
+          and env["kernel"] == kernel and env["seconds"] == 1500, "different final protocol")
+    rows = d["runs"]
+    paired(rows, seed, order(2*FINAL.index(seed)), rates)
+    for r in rows:
+        check("test" not in r and r["budget"] == 1500 and 1500 <= r["sec"] < 1502
+              and math.isclose(r["tok_s"]*r["sec"], r["tokens"]), "wrong time or tokens")
+        hist = r["history"]
+        check([t[0] for t in hist] == list(range(200, r["steps"], 200))+[r["steps"]]
+              and abs(hist[-1][1]-r["sec"]) <= .000051
+              and all(0 < t[2] < 100 for t in hist)
+              and all(a[1] < b[1] for a, b in zip(hist, hist[1:])), "invalid timing history")
+        score(r["hold"], 262144)
+        validate_context(r)
+    return {r["idea"]: r for r in rows}
+
+
+def context_summary(rows):
+    readings = {}
+    for key in rows[0]["context"]:
+        parts = [r["context"][key] for r in rows]
+        scores = [mean(p["tail_nll"]) for p in parts]
+        reset = [r["context"]["reset"]["tail_nll"] for r in rows]
+        readings[key] = dict(ppl=describe([math.exp(v) for v in scores]), nll=describe(scores),
+                             vs_reset=contrast(scores, [mean(x) for x in reset]),
+                             windows_better=[sum(a < b for a, b in zip(p["tail_nll"], ref))
+                                             for p, ref in zip(parts, reset)],
+                             quarter_nll=[mean(x) for x in zip(*(p["quarter_nll"] for p in parts))])
+    return readings
+
+
+def summarize(records, finals, kernel):
+    rates = select(records)["rates"]
+    check(len(finals) == 3 and len({valid_env(d["env"]) for d in finals}) == 1, "unpaired devices")
+    groups = [validate_final(d, seed, rates, kernel) for d, seed in zip(finals, FINAL)]
+    check(len({g[KPA]["shared_sha256"] for g in groups}) == 3, "duplicate final seed")
+    check(not {g[KPA]["shared_sha256"] for g in groups}.intersection(
+          r["shared_sha256"] for r in records[0]["runs"]), "reused pilot weights")
+    methods = {}
+    for m in METHODS:
+        rows = [g[m] for g in groups]
+        methods[m] = dict(lr=rates[m], val=describe([r["val"]["ppl"] for r in rows]),
+                          hold=describe([r["hold"]["ppl"] for r in rows]),
+                          tok_s=describe([r["tok_s"] for r in rows]),
+                          seconds=describe([r["sec"] for r in rows]),
+                          tokens=describe([r["tokens"] for r in rows]),
+                          context=context_summary(rows))
+    def deltas(key):
+        return {m: contrast([g[KPA][key]["loss"] for g in groups],
+                            [g[m][key]["loss"] for g in groups]) for m in METHODS[1:]}
+    primary = deltas("hold")[GATE]
+    return dict(seeds=list(FINAL), kernel=kernel, methods=methods, hold_nll=deltas("hold"),
+                val_nll=deltas("val"), beats_gate=primary["wins"] == 3 and primary["mean"] <= -.02,
+                trails_gate=all(x > 0 for x in primary["delta"]) and primary["mean"] >= .02)
+
+
+def wall(root):
+    return [json.loads((root/f"wall{seed}.json").read_text()) for seed in FINAL]
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("root", nargs="?", type=Path, default=Path("research/kpa_tuned"))
-    print(json.dumps(select(grid(ap.parse_args().root)), indent=2, allow_nan=False))
+    ap.add_argument("--final", action="store_true")
+    args = ap.parse_args()
+    if args.final:
+        result = summarize(grid(args.root), wall(args.root), json.loads((args.root/"kernel.json").read_text()))
+    else:
+        result = select(grid(args.root))
+    print(json.dumps(result, indent=2, allow_nan=False))
