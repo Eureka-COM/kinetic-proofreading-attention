@@ -195,6 +195,13 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             for blk in model.blocks:
                 if hasattr(blk.attn, "use_flash_triton"):
                     blk.attn.use_flash_triton = backend == "flash"
+        if backend == "flash" and idea_id in ("KPA-SELF", "KPA-NORM"):
+            from lab.flash_kpa import HAS_TRITON
+            if device.type != "cuda" or not HAS_TRITON:
+                raise RuntimeError("Fused local gains require CUDA and Triton")
+            for blk in model.blocks:
+                blk.attn.use_fused_gain = True
+            out.update(flash_variant=idea_id, flash_precision="fp32 gain")
         fixed_routes = ("KPA-PROOF", "KPA-PROOF-CONST", "KPA-PROOF-FIXED")
         if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", *fixed_routes):
             from lab.flash_kpa import DEFAULT_LAUNCH, DEFAULT_TILES, HAS_TRITON

@@ -69,6 +69,14 @@ In a 33.5M factorial study, scaling the output by a constant accounted for a lar
 
 On full WikiText-103 with 510 seconds per run and a short per-seed validation search, 125M dynamic KPA had mean test PPL 45.03 versus 43.42 for standard SDPA. The difference changed sign across seeds. This follow-up uses shared initialization and fused QKV projections. The published runs above are unchanged.
 
+## Local kinetic gains
+
+[Local-gain study (Japanese)](research/kpa_local/README.md) · [Protocol](research/kpa_local/PROTOCOL.md) · [Results](research/kpa_local/summary.json)
+
+KPA-NORM uses full causal SDPA with partial RoPE and a kinetic output gain computed once per head and token from query norms. KPA-SELF uses the current key. Only the gain computation has linear work. Select the fused training kernel with `--ideas KPA-NORM --kpa-backend flash` or `--ideas KPA-SELF --kpa-backend flash` in V3 LM mode.
+
+In a separate 125M WikiText-103 comparison at 210 seconds per run, fixed peak LR 0.001 and three seeds, NORM achieved mean test PPL 67.21 versus 74.78 for dynamic KPA and 80.95 for standard SDPA. An additional headwise gated SDPA control reached 69.73. NORM lost to dynamic KPA at matched tokens in the 33.5M screen. Results do not establish a long-budget gain or support replacing the gain in a trained KPA checkpoint.
+
 ## Repository Structure
 
 ```text

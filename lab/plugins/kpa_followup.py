@@ -68,3 +68,21 @@ def proof(cfg, layer_idx=0):
 @register_idea("KPA-DOT-MASS", "部分RoPEのSDPAと動的KPA倍率", "Ablation", slot="Attention")
 def dot_mass(cfg, layer_idx=0):
     return _CheckpointedControl(cfg, "dot_mass")
+
+
+@register_idea("KPA-SELF", "現在のキーで動的倍率を計算するSDPA", "Ablation", slot="Attention")
+def local_self(cfg, layer_idx=0):
+    from lab.kpa_local import LocalGainAttention
+    return LocalGainAttention(cfg, "self")
+
+
+@register_idea("KPA-NORM", "ゼロキーとクエリの距離で動的倍率を計算するSDPA", "Ablation", slot="Attention")
+def local_norm(cfg, layer_idx=0):
+    from lab.kpa_local import LocalGainAttention
+    return LocalGainAttention(cfg, "norm")
+
+
+@register_idea("KPA-MEAN", "接頭辞の平均統計で動的倍率を計算するSDPA", "Ablation", slot="Attention")
+def local_mean(cfg, layer_idx=0):
+    from lab.kpa_local import LocalGainAttention
+    return LocalGainAttention(cfg, "mean")
