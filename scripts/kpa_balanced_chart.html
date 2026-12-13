@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPA 125M 同時間追試</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui);font-variant-numeric:tabular-nums;--line:var(--border,GrayText);--a:var(--chart-1,#197963);--b:var(--chart-2,#9154bd);--sub:color-mix(in srgb,var(--foreground,CanvasText) 76%,var(--background,Canvas))}
+body{margin:0;font-size:13px;color:var(--foreground,CanvasText)}
+header,.filter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+select,button{background:none;color:inherit;border:1px solid var(--line);border-radius:var(--radius,6px);padding:4px 7px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--a)}
+button+button{margin-left:5px}
+.row{display:grid;grid-template-columns:112px 1fr 56px 67px;gap:8px;align-items:center;height:34px}
+.row span:nth-last-child(-n+2){text-align:right}
+.legend,p,.hint{font-size:12px;line-height:1.55;color:var(--sub)}
+.track{background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%;height:20px;position:relative;border-right:1px solid var(--line)}
+.track b{background:var(--ink);border-radius:50%;height:10px;width:10px;display:block;position:absolute;top:5px;transform:translateX(-50%)}
+.axis{position:relative;height:1.4em}.axis span{position:absolute;transform:translateX(-50%)}
+.filter{margin:12px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+#bars{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:4px 0 6px;background:linear-gradient(to bottom,transparent 49.5%,var(--line) 49.5%,var(--line) 50.5%,transparent 50.5%);height:112px}
+.bin{position:relative;cursor:crosshair}.bin i{width:80%;left:10%;position:absolute}
+#ids{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;text-align:center}
+#report{min-height:18px}
+p{margin:7px 0}
+@media(max-width:480px){body{font-size:12px}.row{grid-template-columns:89px 1fr 40px 51px;gap:5px}.legend,.hint,p{font-size:11px}.axis span:nth-child(even){visibility:hidden;width:0}.filter{justify-content:start}#bars,#ids{gap:2px}}
+</style>
+<header><strong>125M・各1,500秒</strong><select id="batch" aria-label="一度に処理する系列数"><option value="small">8系列 × 4回</option><option value="large">32系列 × 1回</option></select><select id="seed" aria-label="乱数シード"></select></header>
+<div class="row legend"><span>保留PPL ↓</span><span>← 良好</span><span>PPL</span><span>千tok/s</span></div>
+<div id="plot"></div>
+<div class="filter"><strong>区間別のNLL差</strong><div id="kpa"></div><select id="control" aria-label="比較相手"><option value="2">対 標準Softmax</option><option value="3">対 通常ゲート</option></select></div>
+<div class="hint">上ほど対照が良い ↑　<span id="top"></span></div>
+<div id="bars"></div>
+<div class="hint" id="ids"></div>
+<div class="hint">下ほどKPAが良い ↓　<span id="bottom"></span></div>
+<p id="report" aria-live="polite"></p>
+<p>KPAの数値は最大学習率。16区間を均等に集計。差はKPAから対照を引いた値（nat/token）。平均表示では各区間の差を4 seedで平均。縦軸は選択ごとに調整。区間に触れると個別の値を表示。8系列と32系列は別のGPU個体で測定。</p>
+<script>
+const data=/*RESULTS*/null;
+const el=q=>document.getElementById(q);
+const signed=n=>(n>0?"+":"")+n.toFixed(4);
+let a=0;
+el("seed").replaceChildren(...["4 seed 平均",...data.seeds.map(x=>"seed "+x)].map((s,i)=>new Option(s,i)));
+el("batch").onchange=()=>{a=0;el("control").value="2";draw()};
+el("seed").onchange=draw;el("control").onchange=draw;
+function draw(){
+ const large=el("batch").value==="large";
+ const s=+el("seed").value,b=large?1:+el("control").value,rows=large?data.large:data.small;
+ el("control").disabled=large;
+ const vals=rows.flatMap(r=>r.scores),step=Math.max(.25,Math.ceil((Math.max(...vals)-Math.min(...vals))*4/3)/4);
+ const left=Math.floor(Math.min(...vals)/step)*step;
+ el("plot").innerHTML=rows.map((r,i)=>'<div class="row"><span>'+r.name+'</span><div class="track" style="--ink:var(--'+(i<(large?1:2)?'a':'b')+')"><b style="left:'+25*(r.scores[s]-left)/step+'%"></b></div><span>'+r.scores[s].toFixed(2)+'</span><span>'+r.speeds[s].toFixed(1)+'</span></div>').join('')+
+ '<div class="row legend"><span></span><div class="axis">'+[0,1,2,3,4].map(i=>'<span style="left:'+25*i+'%">'+(left+step*i)+'</span>').join('')+'</div></div>';
+ el("kpa").replaceChildren(...rows.slice(0,large?1:2).map((r,i)=>{let btn=document.createElement("button");btn.textContent=r.name;btn.setAttribute("aria-pressed",a===i);btn.disabled=large;btn.onclick=()=>{a=i;draw()};return btn}));
+ const diff=rows[a].spans[s].map((x,i)=>x-rows[b].spans[s][i]);
+ const max=Math.max(.001,...diff.map(Math.abs));
+ el("top").textContent=signed(max);el("bottom").textContent=signed(-max);
+ const summary="平均 "+signed(diff.reduce((x,y)=>x+y,0)/16)+"　KPAが良好な区間 "+diff.filter(x=>x<0).length+"/16";
+ el("report").textContent=summary;
+ el("bars").replaceChildren(...diff.map((v,i)=>{
+  const t=document.createElement('div');t.className="bin";t.tabIndex=0;
+  const h=v===0?0:Math.max(1,50*Math.abs(v)/max);
+  t.innerHTML='<i style="background:var(--'+(v<0?'a':'b')+');height:'+h+'%;top:'+(v<0?50:50-h)+'%"></i>';
+  const label="区間 "+(i+1)+"　"+signed(v)+" nat/token";
+  t.setAttribute("aria-label",label);t.onpointerenter=t.onfocus=t.onclick=()=>el("report").textContent=label;
+  t.onpointerleave=t.onblur=()=>el("report").textContent=summary;return t;
+ }));
+ el("ids").innerHTML=diff.map((x,i)=>"<span>"+(i+1)+"</span>").join("");
+}
+draw();
+</script></html>

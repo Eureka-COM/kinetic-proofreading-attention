@@ -117,6 +117,14 @@ KPA beat SDPA on each seed at matched tokens. The gate comparison reversed with 
 
 Two additional timed runs per seed used the same GPUs in a fixed order after the primary trial. Fusing RoPE and the FP32 layout improved throughput by 6.1% and reached 28.31 PPL. Combining BF16 storage with a single backward pass improved throughput by 14.2% to 85.1k tokens/s and reached 27.74 PPL. Its gradient differences and nondeterministic accumulation make it experimental. Neither option changes the default. Continuous full-history evaluation at 2,048 still degrades sharply. Sliding the last 512 keys improved PPL over resetting every 512 tokens for all five primary methods.
 
+### Counterbalanced replication and lower-rate SDPA control
+
+[Four-seed report](research/kpa_balanced/README.md) · [Interactive span comparisons](research/kpa_balanced/comparison.html) · [Lower-rate control](research/kpa_tuned/SOFTMAX.md) · [Joint backward and batch sizes](research/kpa_joint_precision/README.md)
+
+At 160M tokens, reducing the SDPA peak rate from 0.001 to 0.0006 improved its mean held-out PPL from 27.14 to 27.01. Stock KPA at 0.001 still led SDPA on all three seeds (26.35) and trailed the gate at 0.0006 (26.06).
+
+The timed replication rotated the order on four RTX 5090s and evaluated 16 distributed spans. At 1,500 seconds with peak LR 0.001 for both, combined KPA trailed SDPA by 0.0068 nat/token on average with four microbatches of eight sequences. The sign varied across seeds. With one microbatch of 32 sequences, combined KPA reached 93.95k tokens/s and SDPA reached 112.65k. SDPA led on all four seeds by 0.0237 nat/token on average. Each update used 16,384 tokens. The earlier throughput interpolation is sensitive to the points used and cannot establish parity. The lower SDPA rate was tested at equal tokens only.
+
 ## Repository Structure
 
 ```text
