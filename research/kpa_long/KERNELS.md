@@ -77,3 +77,28 @@ combinedの試験では上の末尾のfp32をnativeに変更し、さらに次�
 python -m scripts.kpa_prefill --out results_repro/prefill
 python -m scripts.summarize_kpa_prefill | diff - research/kpa_long/prefill_summary.json
 ~~~
+
+## CUDA Graphでの再実行
+
+起動処理が速度差の主因かを調べた。1台のRTX 5090で合成入力を用い、4マイクロバッチ分の順伝播と逆伝播をCUDA Graphに記録。入力は再実行時にGPU上の固定バッファへコピーする。勾配のクリップと非有限値の検査、AdamWは両方式とも記録の外で毎回実行し、計時に含めた。コンパイル、記録、データ生成は計時外。
+
+各長さ・方式につき2 seedで8組ずつ。seed間で方式の順序を反転し、各組内でも通常実行と再実行の順序を交互に入れ替えた。3更新の平均を1測定とし、16組の中央値を示す。速度比は各組の比の中央値。
+
+| 方式 | 512 通常 ms | 512 再実行 ms | 速度比 | 2048 通常 ms | 2048 再実行 ms | 速度比 |
+|---|---:|---:|---:|---:|---:|---:|
+| KPA short | 210.30 | 208.32 | 1.0083 | 339.58 | 337.84 | 1.0050 |
+| KPA packed | 198.08 | 196.95 | 1.0057 | 327.26 | 326.27 | 1.0034 |
+| KPA combined | 184.47 | 183.56 | 1.0051 | 287.11 | 286.23 | 1.0034 |
+| 標準Softmax | 157.08 | 155.98 | 1.0084 | 168.69 | 167.36 | 1.0080 |
+| 通常ゲート | 161.62 | 160.02 | 1.0098 | 173.07 | 171.62 | 1.0087 |
+
+どの方式も改善は1%未満。今回の起動処理の削減では標準Softmaxとの差はほとんど動かなかった。最適化対象には優先しない。
+
+測定の前後に入力を変えて、同じ重みで再実行と通常実行の4損失と全勾配を照合した。損失差は全条件で0。従来KPAとpackedでは全勾配も一致した。勾配の相対L2差はcombinedで最大0.777%、Softmaxで0.236%、通常ゲートで0.657%。これには演算の非決定性も含み得る。試験には通常実行を繰り返した場合の差を分離する対照を置いていない。実データ学習には採用していない。
+
+[測定値](graph.json) ・ [集計](graph_summary.json)
+
+~~~bash
+python -m scripts.kpa_graph --out results_repro/kernels
+python -m scripts.summarize_kpa_graph | diff - research/kpa_long/graph_summary.json
+~~~
