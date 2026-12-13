@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPA 125M 条件別比較</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui);color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums;--line:var(--border,GrayText);--accent1:var(--chart-1,#158779);--accent2:var(--chart-2,#8678c7);--soft:color-mix(in srgb,var(--foreground,CanvasText) 72%,var(--background,Canvas))}
+body{margin:0;font-size:13px}
+nav,header,.filters,.legend{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);margin:0 0 10px;gap:16px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius,6px);padding:4px 9px;background:none}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 1px;font-weight:650}
+nav button[aria-pressed=true]{border-color:var(--accent1)}
+.filters button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--accent1)}
+header{justify-content:space-between;gap:8px;margin:0 0 10px}
+.legend,p{font-size:12px;line-height:1.55;color:var(--soft);margin:8px 0}
+.row{display:grid;grid-template-columns:minmax(128px,1fr) 2.5fr 60px 74px;align-items:center;gap:8px;min-height:36px}
+.row span:nth-last-child(-n+2){text-align:right}
+.row span:nth-last-child(2){font-weight:650}
+.label,.axis{font-size:11px;color:var(--soft);min-height:20px}
+.track{height:26px;position:relative;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid var(--line)}
+.track i,.track b,.track em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%);border-radius:20px;background:var(--ink)}
+.track i{height:3px;opacity:.48;transform:translateY(-50%)}
+.track b{width:10px;height:10px}
+.track em{width:4px;height:4px}
+.extra{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.scale{position:relative;height:1.4em}.scale span{position:absolute;transform:translateX(-50%)}
+strong{font-size:13px}
+@media(max-width:480px){nav{gap:10px}.row{grid-template-columns:106px 1fr 47px 53px;gap:4px;font-size:11.5px}.label,.axis{font-size:10px}.filters button,select{font-size:12px;padding:4px 6px}.scale span:nth-child(even){visibility:hidden;width:0}}
+</style>
+<nav aria-label="比較条件"></nav>
+<header><div class="filters"></div><select aria-label="学習の乱数シード"></select></header>
+<div class="row label"><span>保留PPL ↓</span><span>← 良好</span><span>PPL</span><span id="unit"></span></div>
+<div id="plot" aria-live="polite"></div>
+<div class="legend"></div>
+<p id="note"></p>
+<p>cosineと同時間試験は同じ保留区間・seedを使用。WSDは保留区間とseedが異なります。</p>
+<script>
+const data=/*REPORTS*/[];
+const el=q=>document.querySelector(q);
+const groups=[["同じ時間",[3]],["同じ学習量",[7,8]],["WSDの推移",[0,1,2]],["長文",[4,5,6]]];
+let active=3,idx=-1;
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+function buttons(node,entries,action){
+ node.replaceChildren();
+ for(const [title,key,on] of entries){
+  const b=document.createElement("button");b.textContent=title;b.setAttribute("aria-pressed",on);
+  b.onclick=()=>action(key);node.append(b);
+ }
+}
+function draw(){
+ const d=data[active],keys=groups.find(g=>g[1].includes(active))[1];
+ buttons(el("nav"),groups.map(([t,k])=>[t,k[0],k.includes(active)]),k=>{active=k;idx=-1;draw()});
+ if(keys.length>1)buttons(el(".filters"),keys.map(k=>[data[k].title,k,k===active]),k=>{active=k;draw()});
+ else el(".filters").innerHTML="<strong>各方式 1,500秒</strong>";
+ const pick=el("select");pick.replaceChildren(...["3 seed 平均",...d.seeds.map(s=>"seed "+s)].map((v,i)=>new Option(v,i-1)));
+ pick.value=idx;pick.onchange=()=>{idx=Number(pick.value);draw()};
+ el("#unit").textContent=d.unit;
+ const all=d.rows.flatMap(r=>r.v),unit=Math.max(.5,Math.ceil((Math.max(...all)-Math.min(...all))/3*2)/2);
+ const low=Math.max(0,Math.floor(Math.min(...all)/unit)*unit);
+ const pos=x=>100*(x-low)/(unit*4);
+ const val=a=>idx<0?mean(a):a[idx];
+ const plot=el("#plot");plot.replaceChildren();
+ d.rows.forEach((r,i)=>{
+  const v=val(r.v),lo=Math.min(...r.v),hi=Math.max(...r.v);
+  const row=document.createElement("div");
+  row.className="row"+(r.extra&&!d.rows[i-1]?.extra?" extra":"");
+  row.style.setProperty("--ink",(r.kinetic??(i===0||r.extra))?"var(--accent1)":"var(--accent2)");
+  row.title=d.seeds.map((s,j)=>s+"  "+r.v[j].toFixed(3)).join("   ");
+  const range=idx<0?'<i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i>'+r.v.map(x=>'<em style="left:'+pos(x)+'%"></em>').join(""):"";
+  row.innerHTML='<span>'+r.name+'</span><div class="track">'+range+'<b style="left:'+pos(v)+'%"></b></div><span>'+v.toFixed(2)+'</span><span>'+val(r.aux).toFixed(active<3?2:active>=7?4:1)+'</span>';
+  plot.append(row);
+ });
+ const axis=document.createElement("div");axis.className="row axis";axis.innerHTML='<span></span><div class="scale">'+[0,1,2,3,4].map(j=>'<span style="left:'+j*25+'%">'+(low+j*unit)+'</span>').join("")+'</div>';plot.append(axis);
+ el(".legend").textContent=idx<0?"大きい点は平均、小さい点は各seed、横線は最小から最大。":"選択したseedの値を表示中。";
+ el("#note").textContent=d.note;
+}
+draw();
+</script>
+</html>

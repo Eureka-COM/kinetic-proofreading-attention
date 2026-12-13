@@ -17,6 +17,8 @@
 
 For a fixed finite prefix with bounded values, the output approaches zero if $k_{0,ij} S_{ij}^{(M)} \to 0$ for every key. Vanishing survival alone is insufficient when binding rates can grow. The `ISO` suffix in the archived results is an experiment ID. Total parameter counts differ across models.
 
+**Post-paper experiments** · [160M tokens, timed comparisons and kernel measurements](#160m-token-and-1500-second-follow-up)
+
 ## Key Results (123.6M GPT-2 Small, Full WikiText-103 → GSM8K, 41.0M Matched Tokens, All Rows $n=3$ Seeds)
 
 | Model (`125M, n=3`) | Best LR | Params | WT103 Test PPL (↓) | Paired $t, p$ vs. KPA (WT103 PPL) | Forget $\Delta L$ (↓) | GSM8K PPL (↓) |
@@ -37,7 +39,7 @@ For a fixed finite prefix with bounded values, the output approaches zero if $k_
 
 ## Honest Scope & Negative Results
 
-KPA's verified empirical advantage is strictly scoped to **matched-projection, iso-token (data-matched) training in a short-budget regime ($\approx 0.33$ tokens/param at 123.6M)**:
+The paper reports an advantage for **matched-projection, iso-token (data-matched) training in a short-budget regime ($\approx 0.33$ tokens/param at 123.6M)**:
 1. **Approximately equal pretraining wall-clock time ($n=1$, 701–715s on RTX 5090):** KPA loses to PyTorch SDPA Softmax and headwise gated Softmax on WT-103 PPL (`39.04` vs. `34.94` / `33.24`), forgetting (`1.863` vs. `1.522` / `1.369`), and 4×–8× zero-shot context extrapolation (`104.9/182.3` vs. `73.3/128.5` / `75.8/122.0`).
 2. **Continual-learning forgetting (token-matched):** Elementwise G1 Gated Attention forgets significantly less than KPA (`1.704` vs. `1.866`, $p = 0.0055$).
 3. **Noisy synthetic negation (`NegNoisy15%`, $n=3$):** Full KPA significantly underperforms Softmax (`0.3975` vs. `0.5408`, $t = -4.51, p = 0.0459$), whereas row-normalized KPA (`NOABST`) reaches `0.5877` ($t = +3.31, p = 0.0802$ vs. Softmax, n.s.; $t = +9.85, p = 0.0101$ vs. Headwise Gate).
@@ -98,6 +100,22 @@ The depth and placement studies reused the same test split for hypothesis develo
 [Study and limitations (Japanese)](research/kpa_far/README.md) · [Protocol](research/kpa_far/PROTOCOL.md) · [Results](research/kpa_far/summary.json)
 
 At 33.5M, three ways of adding a distant read in the last two layers improved over local-only attention in all three seeds on a held-out WikiText-103 training suffix. Mean perplexity on positions 257–1024 was 116.84 for local-only attention, 112.50 for kinetic weighting, 111.95 for dot-product attention with kinetic row mass and 112.91 for dot-product attention with a learned scalar per head. Kinetic weighting did not meet the criterion for prioritization. All models failed the separate paired retrieval test with missing keys. A simplified task showed substantial seed sensitivity.
+
+## 160M-token and 1500-second follow-up
+
+[Interactive comparison](research/kpa_tuned/overview.html) · [Rates and budgets](research/kpa_tuned/README.md) · [WSD results](research/kpa_long/README.md) · [Kernel measurements](research/kpa_long/KERNELS.md)
+
+The follow-up uses fresh 123.6M models on WikiText-103 at sequence length 512 and three paired seeds per comparison. Each column below uses the same held-out training interval. These PPLs cannot be compared directly with the paper's test scores. The 1,500-second runs include sampling, transfers, updates and synchronization. The selected peak rates come from 30 shorter validation runs.
+
+| Model | 160M tokens, common peak LR | 160M tokens, selected peak LR | 1,500 seconds, selected peak LR |
+|---|---:|---:|---:|
+| KPA | **26.35** | 26.50 | 28.73 |
+| Softmax (SDPA) | 27.14 | 27.14 | 27.54 |
+| Headwise gated Softmax | 26.54 | **26.06** | **26.50** |
+
+KPA beat SDPA on each seed at matched tokens. The gate comparison reversed with the learning rates. A [separate study](research/kpa_rope/README.md) controlled rotary width at a shared peak rate. [Transferring the selected rates to WSD](research/kpa_long/RATES.md) showed that KPA led the gate at 41M tokens and trailed it at 100M and 160M on all three seeds. A [four-layer placement screen](research/kpa_hybrid/README.md) fell short of its validation cutoff.
+
+Two additional timed runs per seed used the same GPUs in a fixed order after the primary trial. Fusing RoPE and the FP32 layout improved throughput by 6.1% and reached 28.31 PPL. Combining BF16 storage with a single backward pass improved throughput by 14.2% to 85.1k tokens/s and reached 27.74 PPL. Its gradient differences and nondeterministic accumulation make it experimental. Neither option changes the default. Continuous full-history evaluation at 2,048 still degrades sharply. Sliding the last 512 keys improved PPL over resetting every 512 tokens for all five primary methods.
 
 ## Repository Structure
 

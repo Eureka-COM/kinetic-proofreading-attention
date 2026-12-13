@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPA 125M 条件別比較</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui);color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums;--line:var(--border,GrayText);--accent1:var(--chart-1,#158779);--accent2:var(--chart-2,#8678c7);--soft:color-mix(in srgb,var(--foreground,CanvasText) 72%,var(--background,Canvas))}
+body{margin:0;font-size:13px}
+nav,header,.filters,.legend{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);margin:0 0 10px;gap:16px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius,6px);padding:4px 9px;background:none}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 1px;font-weight:650}
+nav button[aria-pressed=true]{border-color:var(--accent1)}
+.filters button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--accent1)}
+header{justify-content:space-between;gap:8px;margin:0 0 10px}
+.legend,p{font-size:12px;line-height:1.55;color:var(--soft);margin:8px 0}
+.row{display:grid;grid-template-columns:minmax(128px,1fr) 2.5fr 60px 74px;align-items:center;gap:8px;min-height:36px}
+.row span:nth-last-child(-n+2){text-align:right}
+.row span:nth-last-child(2){font-weight:650}
+.label,.axis{font-size:11px;color:var(--soft);min-height:20px}
+.track{height:26px;position:relative;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid var(--line)}
+.track i,.track b,.track em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%);border-radius:20px;background:var(--ink)}
+.track i{height:3px;opacity:.48;transform:translateY(-50%)}
+.track b{width:10px;height:10px}
+.track em{width:4px;height:4px}
+.extra{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.scale{position:relative;height:1.4em}.scale span{position:absolute;transform:translateX(-50%)}
+strong{font-size:13px}
+@media(max-width:480px){nav{gap:10px}.row{grid-template-columns:106px 1fr 47px 53px;gap:4px;font-size:11.5px}.label,.axis{font-size:10px}.filters button,select{font-size:12px;padding:4px 6px}.scale span:nth-child(even){visibility:hidden;width:0}}
+</style>
+<nav aria-label="比較条件"></nav>
+<header><div class="filters"></div><select aria-label="学習の乱数シード"></select></header>
+<div class="row label"><span>保留PPL ↓</span><span>← 良好</span><span>PPL</span><span id="unit"></span></div>
+<div id="plot" aria-live="polite"></div>
+<div class="legend"></div>
+<p id="note"></p>
+<p>cosineと同時間試験は同じ保留区間・seedを使用。WSDは保留区間とseedが異なります。</p>
+<script>
+const data=[{"title": "4,096万", "seeds": [317, 1543, 4517], "rows": [{"name": "KPA", "v": [48.273, 47.637, 47.582], "aux": [-0.2839999999999989, 0.6340000000000003, -1.0949999999999989], "kinetic": true}, {"name": "通常ゲート", "v": [49.041, 48.067, 48.67], "aux": [-3.271000000000001, -3.551000000000002, -5.042000000000002], "kinetic": false}, {"name": "標準Softmax", "v": [54.704, 54.203, 54.827], "aux": [0.0, 0.0, 0.0], "kinetic": false}], "unit": "対共通LR", "note": "方式別の最大LRで学習し、終点ごとに最後の10%で冷却。右端は最大LRを0.001に固定した場合からのPPL変化。負なら改善。"}, {"title": "約1億", "seeds": [317, 1543, 4517], "rows": [{"name": "KPA", "v": [35.728, 36.263, 36.377], "aux": [0.24800000000000466, 0.7369999999999948, 0.1110000000000042], "kinetic": true}, {"name": "通常ゲート", "v": [35.458, 35.486, 35.745], "aux": [-2.172000000000004, -2.6570000000000036, -4.072000000000003], "kinetic": false}, {"name": "標準Softmax", "v": [38.294, 38.733, 39.094], "aux": [0.0, 0.0, 0.0], "kinetic": false}], "unit": "対共通LR", "note": "方式別の最大LRで学習し、終点ごとに最後の10%で冷却。右端は最大LRを0.001に固定した場合からのPPL変化。負なら改善。"}, {"title": "約1.6億", "seeds": [317, 1543, 4517], "rows": [{"name": "KPA", "v": [32.189, 32.827, 32.634], "aux": [0.19500000000000028, 0.8949999999999996, 0.365000000000002], "kinetic": true}, {"name": "通常ゲート", "v": [31.894, 31.853, 31.654], "aux": [-1.642000000000003, -2.0109999999999957, -3.556000000000001], "kinetic": false}, {"name": "標準Softmax", "v": [33.846, 33.991, 34.067], "aux": [0.0, 0.0, 0.0], "kinetic": false}], "unit": "対共通LR", "note": "方式別の最大LRで学習し、終点ごとに最後の10%で冷却。右端は最大LRを0.001に固定した場合からのPPL変化。負なら改善。"}, {"title": "1,500秒", "seeds": [859, 3371, 7187], "rows": [{"name": "KPA", "v": [28.616811777328227, 28.967184565886047, 28.594337309698773], "aux": [114.049024, 108.150784, 112.934912], "extra": false, "kinetic": true}, {"name": "標準Softmax", "v": [27.547449950974322, 27.755192672929436, 27.31268632785266], "aux": [152.420352, 144.375808, 151.22432], "extra": false, "kinetic": false}, {"name": "通常ゲート", "v": [26.353016261542827, 26.813705021650595, 26.336155794958277], "aux": [148.307968, 140.607488, 146.980864], "extra": false, "kinetic": false}, {"name": "較正ゲート", "v": [28.650871410556356, 28.871594670135323, 28.65621335213773], "aux": [148.340736, 140.541952, 147.29216], "extra": false, "kinetic": false}, {"name": "全幅RoPEのKPA", "v": [29.193918818357446, 29.418902044169364, 28.852178154289707], "aux": [113.95072, 107.986944, 112.754688], "extra": false, "kinetic": true}, {"name": "KPA・FP32融合", "v": [28.027946906136208, 28.664430112017136, 28.245616819385233], "aux": [120.684544, 114.835456, 119.914496], "extra": true, "kinetic": true}, {"name": "KPA・最速試作", "v": [27.51003550181759, 28.092274757006333, 27.60889612968925], "aux": [130.940928, 121.536512, 130.351104], "extra": true, "kinetic": true}], "unit": "学習量 M", "note": "方式ごとに検証でLRを選択。破線より下は本試験後の追加枠。学習量は百万トークン単位。"}, {"title": "KPA", "seeds": [859, 3371, 7187], "rows": [{"name": "512分割", "v": [28.519527217347417, 28.819454886202127, 28.464034553828533], "aux": [0, 0, 0]}, {"name": "2048連続", "v": [166.4341049372932, 156.3191733914769, 160.63358305673822], "aux": [0, 0, 0]}, {"name": "直近512", "v": [26.470019450054796, 26.67033651791242, 26.41419529397378], "aux": [128, 128, 128]}, {"name": "先頭＋511", "v": [44.00822096691386, 40.56061000051372, 42.38754170407994], "aux": [0, 0, 0]}, {"name": "遠方を減衰", "v": [58.60459833841227, 51.799106006436254, 56.844069637409596], "aux": [0, 0, 0]}], "unit": "改善窓数", "note": "1,500秒後の同じ重みで後ろ1,536予測を採点。改善窓数は512分割より良い窓の数（全128窓）。"}, {"title": "通常ゲート", "seeds": [859, 3371, 7187], "rows": [{"name": "512分割", "v": [26.18460996652804, 26.650235813359764, 26.16110698353209], "aux": [0, 0, 0]}, {"name": "2048連続", "v": [193.08775675017588, 141.32242682683025, 156.9896172902745], "aux": [0, 0, 0]}, {"name": "直近512", "v": [24.281677434682564, 24.67992275486109, 24.215608243497616], "aux": [128, 128, 128]}, {"name": "先頭＋511", "v": [32.404033244738415, 26.62361009731888, 29.05274794251494], "aux": [0, 72, 1]}, {"name": "遠方を減衰", "v": [133.22152997671276, 86.6493166542508, 104.6859509999239], "aux": [0, 0, 0]}], "unit": "改善窓数", "note": "1,500秒後の同じ重みで後ろ1,536予測を採点。改善窓数は512分割より良い窓の数（全128窓）。"}, {"title": "標準Softmax", "seeds": [859, 3371, 7187], "rows": [{"name": "512分割", "v": [27.431485650830886, 27.591967017252273, 27.15156836374613], "aux": [0, 0, 0]}, {"name": "2048連続", "v": [113.55391321910766, 114.64750712985813, 113.35747896338825], "aux": [0, 0, 0]}, {"name": "直近512", "v": [25.329447264053794, 25.49490594163091, 25.095948375879175], "aux": [128, 128, 128]}, {"name": "先頭＋511", "v": [27.037247538794755, 25.877999720842823, 26.234432696031305], "aux": [92, 127, 109]}, {"name": "遠方を減衰", "v": [74.48368638291602, 68.88256935649703, 72.7061262212986], "aux": [0, 0, 0]}], "unit": "改善窓数", "note": "1,500秒後の同じ重みで後ろ1,536予測を採点。改善窓数は512分割より良い窓の数（全128窓）。"}, {"title": "cosine", "seeds": [859, 3371, 7187], "rows": [{"name": "KPA", "v": [26.64638613290249, 26.49542266314266, 26.3596018174651], "aux": [0.0015, 0.0015, 0.0015], "kinetic": true}, {"name": "KPA・共通", "v": [26.50294836568664, 26.37729198077761, 26.170402673070825], "aux": [0.001, 0.001, 0.001], "kinetic": true}, {"name": "通常ゲート", "v": [25.962315861729746, 26.18313124857815, 26.03035408201267], "aux": [0.0006, 0.0006, 0.0006], "kinetic": false}, {"name": "通常ゲート・共通", "v": [26.553176515681066, 26.612946610700373, 26.455186213919138], "aux": [0.001, 0.001, 0.001], "kinetic": false}, {"name": "標準Softmax", "v": [27.298302892029405, 27.103471387625728, 27.030005934235202], "aux": [0.001, 0.001, 0.001], "kinetic": false}], "unit": "最大LR", "note": "全方式が約1.6億トークンを学習。「共通」は最大LRを0.001に固定。ほかは検証で選択。標準Softmaxは両条件が一致。"}, {"title": "WSD", "seeds": [317, 1543, 4517], "rows": [{"name": "KPA", "v": [32.189, 32.827, 32.634], "aux": [0.0015, 0.0015, 0.0015], "kinetic": true}, {"name": "KPA・共通", "v": [31.994, 31.932, 32.269], "aux": [0.001, 0.001, 0.001], "kinetic": true}, {"name": "通常ゲート", "v": [31.894, 31.853, 31.654], "aux": [0.0006, 0.0006, 0.0006], "kinetic": false}, {"name": "通常ゲート・共通", "v": [33.536, 33.864, 35.21], "aux": [0.001, 0.001, 0.001], "kinetic": false}, {"name": "標準Softmax", "v": [33.846, 33.991, 34.067], "aux": [0.001, 0.001, 0.001], "kinetic": false}], "unit": "最大LR", "note": "全方式が約1.6億トークンを学習。「共通」は最大LRを0.001に固定。ほかは検証で選択。標準Softmaxは両条件が一致。"}];
+const el=q=>document.querySelector(q);
+const groups=[["同じ時間",[3]],["同じ学習量",[7,8]],["WSDの推移",[0,1,2]],["長文",[4,5,6]]];
+let active=3,idx=-1;
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+function buttons(node,entries,action){
+ node.replaceChildren();
+ for(const [title,key,on] of entries){
+  const b=document.createElement("button");b.textContent=title;b.setAttribute("aria-pressed",on);
+  b.onclick=()=>action(key);node.append(b);
+ }
+}
+function draw(){
+ const d=data[active],keys=groups.find(g=>g[1].includes(active))[1];
+ buttons(el("nav"),groups.map(([t,k])=>[t,k[0],k.includes(active)]),k=>{active=k;idx=-1;draw()});
+ if(keys.length>1)buttons(el(".filters"),keys.map(k=>[data[k].title,k,k===active]),k=>{active=k;draw()});
+ else el(".filters").innerHTML="<strong>各方式 1,500秒</strong>";
+ const pick=el("select");pick.replaceChildren(...["3 seed 平均",...d.seeds.map(s=>"seed "+s)].map((v,i)=>new Option(v,i-1)));
+ pick.value=idx;pick.onchange=()=>{idx=Number(pick.value);draw()};
+ el("#unit").textContent=d.unit;
+ const all=d.rows.flatMap(r=>r.v),unit=Math.max(.5,Math.ceil((Math.max(...all)-Math.min(...all))/3*2)/2);
+ const low=Math.max(0,Math.floor(Math.min(...all)/unit)*unit);
+ const pos=x=>100*(x-low)/(unit*4);
+ const val=a=>idx<0?mean(a):a[idx];
+ const plot=el("#plot");plot.replaceChildren();
+ d.rows.forEach((r,i)=>{
+  const v=val(r.v),lo=Math.min(...r.v),hi=Math.max(...r.v);
+  const row=document.createElement("div");
+  row.className="row"+(r.extra&&!d.rows[i-1]?.extra?" extra":"");
+  row.style.setProperty("--ink",(r.kinetic??(i===0||r.extra))?"var(--accent1)":"var(--accent2)");
+  row.title=d.seeds.map((s,j)=>s+"  "+r.v[j].toFixed(3)).join("   ");
+  const range=idx<0?'<i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i>'+r.v.map(x=>'<em style="left:'+pos(x)+'%"></em>').join(""):"";
+  row.innerHTML='<span>'+r.name+'</span><div class="track">'+range+'<b style="left:'+pos(v)+'%"></b></div><span>'+v.toFixed(2)+'</span><span>'+val(r.aux).toFixed(active<3?2:active>=7?4:1)+'</span>';
+  plot.append(row);
+ });
+ const axis=document.createElement("div");axis.className="row axis";axis.innerHTML='<span></span><div class="scale">'+[0,1,2,3,4].map(j=>'<span style="left:'+j*25+'%">'+(low+j*unit)+'</span>').join("")+'</div>';plot.append(axis);
+ el(".legend").textContent=idx<0?"大きい点は平均、小さい点は各seed、横線は最小から最大。":"選択したseedの値を表示中。";
+ el("#note").textContent=d.note;
+}
+draw();
+</script>
+</html>
