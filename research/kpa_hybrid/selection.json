@@ -1,0 +1,17 @@
+{
+  "winner": "KPA-HIGH4",
+  "rates": {
+    "ABL-104-GATE": 0.0006,
+    "KPA-LOW4": 0.001,
+    "GATE-PARTIAL": 0.0006,
+    "KPA-HIGH4": 0.001
+  },
+  "nll": {
+    "ABL-104-GATE": 3.7262458791376645,
+    "KPA-LOW4": 3.798426555894717,
+    "GATE-PARTIAL": 3.7576671724992172,
+    "KPA-HIGH4": 3.775373894149337
+  },
+  "gap": 0.04912801501167241,
+  "continue": false
+}

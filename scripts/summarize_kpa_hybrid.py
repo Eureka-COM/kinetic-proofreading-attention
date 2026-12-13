@@ -4,8 +4,8 @@ import json
 import math
 from pathlib import Path
 
-from scripts.summarize_kpa_budget import check, contrast
-from scripts.summarize_kpa_tuned import GATE, HASHES, describe, score
+from scripts.summarize_kpa_budget import check
+from scripts.summarize_kpa_tuned import GATE, HASHES, score
 
 PART, LOW, HIGH = "GATE-PARTIAL", "KPA-LOW4", "KPA-HIGH4"
 METHODS = (GATE, LOW, PART, HIGH)
