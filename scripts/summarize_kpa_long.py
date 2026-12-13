@@ -59,37 +59,41 @@ def validate(d, seed):
           all(math.isfinite(v) for v in flatten(by[MATCH]["gate"]["bias"])) and
           all(0 < v < 1 for v in flatten(by[GATE]["gate"]["gain"])), "gate calibration")
     for row in rows:
-        check(row["seed"] == seed and row["lr"] == env["lr"] and
-              row["params"] == PARAMS[row["idea"]], "invalid model")
-        curve = row["curve"]
-        check([r["step"] for r in curve] == STEPS, "incomplete curve")
-        sec = {p["step"]: p["sec"] for p in curve}
-        expected = [t for t in WALL if t <= curve[-1]["sec"]]
-        check([r["budget"] for r in row["wall"]] == expected, "missing timed measurement")
-        for p in row["wall"]:
-            check(p["budget"] <= p["sec"] and (p["step"] % 16 == 0 or p["step"] in STEPS)
-                  and 0 < p["step"] <= FORKS[-1], "wrong deadline")
-            check(sec.setdefault(p["step"], p["sec"]) == p["sec"], "two clocks")
-        for p in curve+row["wall"]:
-            score(p["val"], 246784)
-        times = [0.] + [sec[step] for step in sorted(sec)]
-        check(all(a < b < math.inf for a, b in zip(times, times[1:])), "nonmonotone time")
-        check(tuple(p["step"] for p in row["endpoints"]) == BUDGETS, "missing endpoint")
-        for start, p in zip(FORKS, row["endpoints"]):
-            check(p["tokens"] == p["step"]*16384 and sec[start] < p["sec"] < math.inf
-                  and math.isclose(p["tok_s"] * p["sec"], p["tokens"]), "bad endpoint")
-            score(p["val"], 246784)
-            score(p["hold"], 262144)
-            ctx = p["context"]
-            check(set(ctx) == {"512", "2048"}, "context coverage")
-            for x in ctx.values():
-                q = x["quarter_nll"]
-                check(x["n"] == 65536 and len(q) == 4 and all(0 < v < 100 for v in q),
-                      "context scores")
-            a, b = (ctx[k]["quarter_nll"] for k in ("512", "2048"))
-            check(abs(a[0]-b[0]) < .005 and abs(mean(a)-p["hold"]["loss"]) < .005,
-                  "prefix or reset mismatch")
+        validate_run(row, env, seed, PARAMS[row["idea"]])
     return by
+
+
+def validate_run(row, env, seed, params):
+    check(row["seed"] == seed and row["lr"] == env["lr"] and
+          row["params"] == params, "invalid model")
+    curve = row["curve"]
+    check([r["step"] for r in curve] == STEPS, "incomplete curve")
+    sec = {p["step"]: p["sec"] for p in curve}
+    expected = [t for t in WALL if t <= curve[-1]["sec"]]
+    check([r["budget"] for r in row["wall"]] == expected, "missing timed measurement")
+    for p in row["wall"]:
+        check(p["budget"] <= p["sec"] and (p["step"] % 16 == 0 or p["step"] in STEPS)
+              and 0 < p["step"] <= FORKS[-1], "wrong deadline")
+        check(sec.setdefault(p["step"], p["sec"]) == p["sec"], "two clocks")
+    for p in curve+row["wall"]:
+        score(p["val"], 246784)
+    times = [0.] + [sec[step] for step in sorted(sec)]
+    check(all(a < b < math.inf for a, b in zip(times, times[1:])), "nonmonotone time")
+    check(tuple(p["step"] for p in row["endpoints"]) == BUDGETS, "missing endpoint")
+    for start, p in zip(FORKS, row["endpoints"]):
+        check(p["tokens"] == p["step"]*16384 and sec[start] < p["sec"] < math.inf
+              and math.isclose(p["tok_s"] * p["sec"], p["tokens"]), "bad endpoint")
+        score(p["val"], 246784)
+        score(p["hold"], 262144)
+        ctx = p["context"]
+        check(set(ctx) == {"512", "2048"}, "context coverage")
+        for x in ctx.values():
+            q = x["quarter_nll"]
+            check(x["n"] == 65536 and len(q) == 4 and all(0 < v < 100 for v in q),
+                  "context scores")
+        a, b = (ctx[k]["quarter_nll"] for k in ("512", "2048"))
+        check(abs(a[0]-b[0]) < .005 and abs(mean(a)-p["hold"]["loss"]) < .005,
+              "prefix or reset mismatch")
 
 
 def effects(loss):
