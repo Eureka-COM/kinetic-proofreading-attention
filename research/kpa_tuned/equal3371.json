@@ -1,0 +1,95 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.11.0+cu128",
+    "triton": "3.6.0",
+    "cuda": "12.8",
+    "train_n": 117121417,
+    "sha256": {
+      "train": "cb1df18492271788f6454771844e48bc18dee6330242a90037fac01a2e15befa",
+      "val": "234a84c027a8bf874c556f7f9340509741396f80acdf26a6e60853df4ddb998b"
+    },
+    "seed": 3371,
+    "rates": {
+      "KPA-MATCHED": 0.0015,
+      "ABL-104-GATE": 0.0006,
+      "KPA-FULL-ROPE": 0.0015,
+      "GATE-CAL": 0.001,
+      "BASELINE": 0.001
+    },
+    "steps": 9766,
+    "hold_sha256": "7cb69fe873d952281510cef45fd34beef0de79fd41afae95ea058077608da494",
+    "kernel": "short"
+  },
+  "runs": [
+    {
+      "idea": "ABL-104-GATE",
+      "seed": 3371,
+      "lr": 0.0006,
+      "params": 123661968,
+      "shared_sha256": "2d6e31bf566f247575e21613ba545dc3d155d6e311bdfe47f896d023d46354ec",
+      "bias_range": [
+        0.0,
+        0.0
+      ],
+      "max_gain_gap": 0.44165730476379395,
+      "gate_sha256": "62a7bc09305e271c8dad69680f1f8c9576d1a676f783132d16f19903840305bd",
+      "steps": 9766,
+      "tokens": 160006144,
+      "sec": 1815.3175361740869,
+      "rng_end": "49a2c69feefd837cc464810f2cadd75b9ff36f32acc9b043df6940b9a217d79b",
+      "val": {
+        "loss": 3.2545780284770793,
+        "tokens": 246784,
+        "ppl": 25.9086795020789
+      },
+      "hold": {
+        "loss": 3.2651153579354286,
+        "tokens": 262144,
+        "ppl": 26.18313124857815
+      }
+    },
+    {
+      "idea": "BASELINE",
+      "seed": 3371,
+      "lr": 0.001,
+      "params": 123551232,
+      "shared_sha256": "2d6e31bf566f247575e21613ba545dc3d155d6e311bdfe47f896d023d46354ec",
+      "steps": 9766,
+      "tokens": 160006144,
+      "sec": 1696.9359607899096,
+      "rng_end": "49a2c69feefd837cc464810f2cadd75b9ff36f32acc9b043df6940b9a217d79b",
+      "val": {
+        "loss": 3.291187583163566,
+        "tokens": 246784,
+        "ppl": 26.87476072530066
+      },
+      "hold": {
+        "loss": 3.2996618151664734,
+        "tokens": 262144,
+        "ppl": 27.103471387625728
+      }
+    },
+    {
+      "idea": "KPA-MATCHED",
+      "seed": 3371,
+      "lr": 0.0015,
+      "params": 123552096,
+      "shared_sha256": "2d6e31bf566f247575e21613ba545dc3d155d6e311bdfe47f896d023d46354ec",
+      "steps": 9766,
+      "tokens": 160006144,
+      "sec": 2297.8439016749617,
+      "rng_end": "49a2c69feefd837cc464810f2cadd75b9ff36f32acc9b043df6940b9a217d79b",
+      "val": {
+        "loss": 3.271019907907826,
+        "tokens": 246784,
+        "ppl": 26.338188175668456
+      },
+      "hold": {
+        "loss": 3.2769719883799553,
+        "tokens": 262144,
+        "ppl": 26.49542266314266
+      }
+    }
+  ]
+}
