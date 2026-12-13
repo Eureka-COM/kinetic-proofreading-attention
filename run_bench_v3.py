@@ -223,12 +223,15 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             for blk in model.blocks:
                 if direct:
                     blk.attn.flash_direct = True
+                    blk.attn.flash_layout = getattr(args, "flash_layout", None)
+                    blk.attn.flash_joint = getattr(args, "flash_joint", False)
                 blk.attn.flash_variant = variant
                 blk.attn.flash_tiles = tiles
                 blk.attn.flash_launch = launch
             out.update(flash_variant=variant, flash_tiles=tiles, flash_launch=launch, flash_precision="tf32")
             if direct:
-                out["flash_direct"] = True
+                out.update(flash_direct=True, flash_layout=getattr(args, "flash_layout", None),
+                           flash_joint=getattr(args, "flash_joint", False))
         model.to(device)
         out["params_total"] = sum(p.numel() for p in model.parameters())
         out["params_non_emb"] = out["params_total"] - model.tok_emb.weight.numel()
@@ -393,9 +396,17 @@ def main():
                     help="Forward warps/stages, backward warps/stages")
     ap.add_argument("--flash-direct", action="store_true",
                     help="KPA-MATCHED only. Read whole heads in their original FP32 or BF16 dtype")
+    ap.add_argument("--flash-layout", choices=["fp32", "native"],
+                    help="Fuse rotary packing for --flash-direct and choose head storage precision")
+    ap.add_argument("--flash-joint", action="store_true",
+                    help="Experimental non-deterministic joint backward with --flash-direct --flash-variant reuse")
     ap.add_argument("--flash-dkv-launch", type=int, nargs=2, metavar=("W", "S"),
                     help="Override dKV warps and stages independently of dQ")
     args = ap.parse_args()
+    if (args.flash_layout or args.flash_joint) and not args.flash_direct:
+        ap.error("--flash-layout and --flash-joint require --flash-direct")
+    if args.flash_joint and args.flash_variant != "reuse":
+        ap.error("--flash-joint requires --flash-variant reuse")
     if args.flash_dkv_launch and (args.flash_dkv_launch[0] not in (2, 4, 8)
                                   or args.flash_dkv_launch[1] not in (1, 2, 3)):
         ap.error("Expected 2/4/8 warps and 1/2/3 stages for dKV")
