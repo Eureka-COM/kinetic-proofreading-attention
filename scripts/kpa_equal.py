@@ -18,12 +18,17 @@ def main():
     p.add_argument("--data", type=Path, default=Path("data_v3"))
     p.add_argument("--out", type=Path, default=Path("out"))
     p.add_argument("--grid", type=Path, default=Path("research/kpa_tuned"))
+    p.add_argument("--common", action="store_true", help="sensitivity run at fixed peak LR 0.001")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     seed = args.seed
-    stem = f"equal{seed}"
+    stem = f"common{seed}" if args.common else f"equal{seed}"
     path = args.out/f"{stem}.json"
     rates = select(grid(args.grid))["rates"]
+    methods = MODELS
+    if args.common:
+        methods = (KPA, GATE)
+        rates = dict.fromkeys(methods, .001)
     train, val, hold, env = data(args.data)
     valid_env(env)
     digest = hashlib.sha256(hold.tokens.tobytes()).hexdigest()
@@ -34,7 +39,7 @@ def main():
     if state["env"] != env:
         raise ValueError("different environment")
     cal = targets(train, seed)
-    for idea in rotated(MODELS, FINAL.index(seed)):
+    for idea in rotated(methods, FINAL.index(seed)):
         if any(r["idea"] == idea for r in state["runs"]):
             continue
         print("start", seed, idea, rates[idea], flush=True)
