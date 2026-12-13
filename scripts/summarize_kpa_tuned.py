@@ -105,16 +105,21 @@ def validate_final(d, seed, rates, kernel):
     rows = d["runs"]
     paired(rows, seed, order(2*FINAL.index(seed)), rates)
     for r in rows:
-        check("test" not in r and r["budget"] == 1500 and 1500 <= r["sec"] < 1502
-              and math.isclose(r["tok_s"]*r["sec"], r["tokens"]), "wrong time or tokens")
-        hist = r["history"]
-        check([t[0] for t in hist] == list(range(200, r["steps"], 200))+[r["steps"]]
-              and abs(hist[-1][1]-r["sec"]) <= .000051
-              and all(0 < t[2] < 100 for t in hist)
-              and all(a[1] < b[1] for a, b in zip(hist, hist[1:])), "invalid timing history")
-        score(r["hold"], 262144)
-        validate_context(r)
+        validate_time(r)
     return {r["idea"]: r for r in rows}
+
+
+def validate_time(r):
+    check("test" not in r and r["tokens"] == r["steps"]*16384 and r["steps"] > 0
+          and r["budget"] == 1500 and 1500 <= r["sec"] < 1502
+          and math.isclose(r["tok_s"]*r["sec"], r["tokens"]), "wrong time or tokens")
+    hist = r["history"]
+    check([t[0] for t in hist] == list(range(200, r["steps"], 200))+[r["steps"]]
+          and abs(hist[-1][1]-r["sec"]) <= .000051
+          and all(0 < t[2] < 100 for t in hist)
+          and all(a[1] < b[1] for a, b in zip(hist, hist[1:])), "invalid timing history")
+    score(r["hold"], 262144)
+    validate_context(r)
 
 
 def context_summary(rows):

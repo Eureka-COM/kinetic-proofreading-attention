@@ -63,35 +63,46 @@ def main():
     path = args.out/f"{stem}.json"
     rates = select(grid(args.grid))["rates"]
     kernel = json.loads((args.grid/"kernel.json").read_text())
+    additional = {}
+    for tag, name in (("packed", "extra_kernel"), ("combined", "exploratory_kernel")):
+        cfg = json.loads((args.grid/f"{name}.json").read_text())
+        if cfg is not None:
+            additional[tag] = cfg
     train, val, hold, env = data(args.data)
-    env.update(seed=seed, rates=rates, seconds=SECONDS, kernel=kernel,
+    env.update(seed=seed, rates=rates, seconds=SECONDS, kernel=kernel, additional=additional,
                hold_sha256=hashlib.sha256(hold.tokens.tobytes()).hexdigest())
-    state = json.loads(path.read_text()) if path.exists() else dict(env=env, runs=[])
+    state = json.loads(path.read_text()) if path.exists() else dict(env=env, runs=[], additional={})
     if state["env"] != env:
         raise ValueError("changed evaluation protocol")
 
     cal = targets(train, seed)
-    for idea in rotated(METHODS, 2*FINAL.index(seed)):
-        if any(r["idea"] == idea for r in state["runs"]):
-            continue
-        print("start", seed, idea, rates[idea], flush=True)
+    def run(idea, cfg):
+        print("start", seed, idea, rates[idea], cfg.get("layout"), flush=True)
         kinetic = idea in (KPA, FULL)
         # Compile and initialize on a throwaway model. Rebuild the optimizer,
         # restore shared initialization and reset the training RNG afterwards.
         model, opt, _ = prepare(train, idea, seed, .0001, cal)
-        configure(model, kinetic, kernel)
+        configure(model, kinetic, cfg)
         timed(lambda: update(model, opt, lambda: train.sample_batch(8, DEVICE), 4), 4)
         del model, opt
         model, opt, row = prepare(train, idea, seed, rates[idea], cal)
-        configure(model, kinetic, kernel)
+        configure(model, kinetic, cfg)
         row.update(train_seconds(model, opt, train, rates[idea], SECONDS))
         row["val"] = evaluate(model, val)
         row["hold"] = evaluate(model, hold)
         row["context"] = reads(model, hold, kinetic)
-        state["runs"].append(row)
-        write(args.out, stem, state)
         print("done", seed, idea, row["steps"], row["hold"]["ppl"], flush=True)
-        del model, opt
+        return row
+
+    for idea in rotated(METHODS, 2*FINAL.index(seed)):
+        if not any(r["idea"] == idea for r in state["runs"]):
+            state["runs"].append(run(idea, kernel))
+            write(args.out, stem, state)
+    # The primary measurements are complete and archived before these runs.
+    for tag, cfg in additional.items():
+        if tag not in state["additional"]:
+            state["additional"][tag] = dict(run(KPA, cfg), kernel=cfg)
+            write(args.out, stem, state)
 
 
 if __name__ == "__main__":
