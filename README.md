@@ -49,6 +49,18 @@ KPA's verified empirical advantage is strictly scoped to **matched-projection, i
 
 In a separate 111k-parameter byte-level CPU study, original KPA trailed standard attention. Multi-stage routing with a fixed position-dependent gain had the lowest mean loss at the training length, but lost that lead at 4× context. These experiments are separate from the published BPE results above.
 
+## GPU kernel follow-up
+
+[RTX 5090 results](research/kpa_gpu/README.md) · [Protocol](research/kpa_gpu/PROTOCOL.md) · [Raw launch tests](research/kpa_gpu/launch.json)
+
+In a separate 125M synthetic training benchmark, the dynamic KPA optimization reached 72.2k vs 57.9k tok/s for the legacy path. The fastest tested TF32 configuration on that GPU can be selected in the V3 LM runner by adding these flags to the KPA training command (replace its backend flag). Published defaults are unchanged.
+
+```bash
+--kpa-backend flash --flash-variant reuse --flash-tiles 64 32 64 16 --flash-launch 4 1 4 1
+```
+
+The pilot uses 33.5M parameters and 500 updates. The fixed positional gain is an architecture control. See the separate matched-token and approximate matched-time results before interpreting the speed change.
+
 ## Repository Structure
 
 ```text

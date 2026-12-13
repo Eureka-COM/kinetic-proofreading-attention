@@ -7,7 +7,7 @@ from lab.registry import register_idea
 
 class _CheckpointedControl(ControlledAttention):
     def forward(self, x):
-        if self.training and x.size(1) >= 256:
+        if self.training and x.size(1) >= 256 and self.flash_variant is None:
             return checkpoint(super().forward, x, use_reentrant=False)
         return super().forward(x)
 
@@ -35,3 +35,8 @@ def proof_fixed(cfg, layer_idx=0):
 @register_idea("KPA-RECENT16", "全履歴SDPAと直近16件から推定した倍率", "Ablation", slot="Attention")
 def recent(cfg, layer_idx=0):
     return _CheckpointedControl(cfg, "dot_recent16")
+
+
+@register_idea("KPA-MATCHED", "多段照合と動的倍率・共通QKV初期値", "Ablation", slot="Attention")
+def matched(cfg, layer_idx=0):
+    return _CheckpointedControl(cfg, "kpa")

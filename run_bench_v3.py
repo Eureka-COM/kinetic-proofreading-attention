@@ -190,11 +190,24 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             torch.cuda.manual_seed_all(seed)
             torch.cuda.reset_peak_memory_stats(device)
         model, opt = build_model_and_optimizer(cfg, lr=lr, weight_decay=args.weight_decay)
-        if getattr(args, "kpa_backend", "auto") in ("eager", "flash"):
-            use_flash = args.kpa_backend == "flash"
+        backend = getattr(args, "kpa_backend", "auto")
+        if backend in ("eager", "flash"):
             for blk in model.blocks:
                 if hasattr(blk.attn, "use_flash_triton"):
-                    blk.attn.use_flash_triton = use_flash
+                    blk.attn.use_flash_triton = backend == "flash"
+        if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-PROOF-FIXED"):
+            from lab.flash_kpa import DEFAULT_LAUNCH, DEFAULT_TILES, HAS_TRITON
+            if device.type != "cuda" or not HAS_TRITON:
+                raise RuntimeError("Explicit Flash-KPA requires CUDA and Triton")
+            variant = ("fixed" if idea_id == "KPA-PROOF-FIXED"
+                       else getattr(args, "flash_variant", "legacy"))
+            tiles = tuple(getattr(args, "flash_tiles", None) or DEFAULT_TILES)
+            launch = tuple(getattr(args, "flash_launch", None) or DEFAULT_LAUNCH)
+            for blk in model.blocks:
+                blk.attn.flash_variant = variant
+                blk.attn.flash_tiles = tiles
+                blk.attn.flash_launch = launch
+            out.update(flash_variant=variant, flash_tiles=tiles, flash_launch=launch, flash_precision="tf32")
         model.to(device)
         out["params_total"] = sum(p.numel() for p in model.parameters())
         out["params_non_emb"] = out["params_total"] - model.tok_emb.weight.numel()
@@ -349,7 +362,19 @@ def main():
     ap.add_argument("--amp", default="auto")
     ap.add_argument("--kpa-backend", choices=["auto", "eager", "flash"], default="auto",
                     help="KPA attention backend: auto (Triton if available), eager (matches Table 2), or flash")
+    ap.add_argument("--flash-variant", choices=["legacy", "packed", "reuse"], default="legacy",
+                    help="Dynamic KPA implementation. KPA-PROOF-FIXED always uses fixed normalization.")
+    ap.add_argument("--flash-tiles", type=int, nargs=4, choices=[16, 32, 64, 128],
+                    metavar=("FQ", "FK", "BQ", "BK"), help="Forward and backward query/key tile sizes")
+    ap.add_argument("--flash-launch", type=int, nargs=4, metavar=("FW", "FS", "BW", "BS"),
+                    help="Forward warps/stages, backward warps/stages")
     args = ap.parse_args()
+    if args.flash_launch and (any(n not in (2, 4, 8) for n in args.flash_launch[::2])
+                              or any(n not in (1, 2, 3) for n in args.flash_launch[1::2])):
+        ap.error("Expected 2/4/8 warps and 1/2/3 stages")
+    if (args.flash_variant != "legacy" or args.flash_tiles or args.flash_launch) and (
+            args.mode != "lm_cl" or args.kpa_backend != "flash"):
+        ap.error("Flash variant and tile overrides require --mode lm_cl --kpa-backend flash")
 
     load_all_plugins()
     out_dir = Path(args.out_dir)

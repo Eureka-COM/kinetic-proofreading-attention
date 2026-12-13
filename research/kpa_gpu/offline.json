@@ -1,0 +1,572 @@
+{
+  "triton": "3.6.0",
+  "rows": [
+    {
+      "variant": "legacy",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 49408,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2112,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 98,
+      "static_exp2": 128
+    },
+    {
+      "variant": "legacy",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 51200,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 1872,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 160,
+      "static_exp2": 128
+    },
+    {
+      "variant": "legacy",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 82432,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2560,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 160,
+      "static_exp2": 128
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 49408,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2216,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 98,
+      "static_exp2": 128
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 32896,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 50,
+      "static_exp2": 64
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 49664,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 52,
+      "static_exp2": 64
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 29184,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 28,
+      "static_exp2": 32
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 67584,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 3752,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 51200,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 1424,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 51200,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 40,
+        "STACK": 5632,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 34816,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 1280,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 98816,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 5240,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 82432,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2408,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 65792,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 40,
+        "STACK": 7824,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "reuse",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 49408,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2072,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 49408,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2328,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 98,
+      "static_exp2": 128
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 32896,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 16,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 50,
+      "static_exp2": 64
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 49664,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 52,
+      "static_exp2": 64
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_fwd_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 29184,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 0,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 28,
+      "static_exp2": 32
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 67584,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 3616,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 51200,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 1168,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 51200,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 3768,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dq_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 34816,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 1064,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        64,
+        64
+      ],
+      "dynamic_shared": 98816,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 168,
+        "STACK": 5304,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        64,
+        32
+      ],
+      "dynamic_shared": 82432,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2168,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        32,
+        64
+      ],
+      "dynamic_shared": 65792,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 40,
+        "STACK": 7688,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 224,
+      "static_exp2": 256
+    },
+    {
+      "variant": "fixed",
+      "kernel": "_flash_kpa_bwd_dkv_kernel",
+      "tile": [
+        32,
+        32
+      ],
+      "dynamic_shared": 49408,
+      "resources": {
+        "GLOBAL": 11,
+        "REG": 255,
+        "STACK": 2080,
+        "SHARED": 1024,
+        "LOCAL": 0,
+        "TEXTURE": 0,
+        "SURFACE": 0,
+        "SAMPLER": 0
+      },
+      "static_rcp": 112,
+      "static_exp2": 128
+    }
+  ]
+}

@@ -93,6 +93,10 @@ class ControlledAttention(nn.Module):
                                      F.softplus(g0) + 1e-3, F.softplus(g1))
                 self.register_buffer("fixed", u / (count.reciprocal() + load), persistent=False)
 
+    flash_variant = None
+    flash_tiles = (64, 64, 64, 32)
+    flash_launch = (4, 2, 4, 2)
+    flash_dot_prec = "tf32"
     window = None  # Optional evaluation intervention, including the current token.
 
     def forward(self, x):
@@ -119,7 +123,18 @@ class ControlledAttention(nn.Module):
             q = q.unflatten(-1, (4, -1))
             k = k.unflatten(-1, (4, -1))
             g0, g1 = F.softplus(self.g0) + 1e-3, F.softplus(self.g1)
-            if mode == "dot_recent16":
+            if self.flash_variant is not None:
+                from lab.flash_kpa import flash_kpa_triton
+                if (mode not in ("proof_fixed", "kpa") or mask is not None
+                        or (mode == "proof_fixed") != (self.flash_variant == "fixed")):
+                    raise ValueError("Incompatible Flash-KPA variant or window")
+                qs, ks = q.transpose(2, 3).float(), k.transpose(2, 3).float()
+                y = flash_kpa_triton(
+                    qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], v.float(),
+                    g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
+                    self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
+                    launch=self.flash_launch)
+            elif mode == "dot_recent16":
                 y = y * recent_gain(q, k, self.count[:, :, :t], g0, g1)
             elif mode == "dot_mean":
                 y = y * mean_gain(q, k, self.count[:, :, :t], g0, g1)

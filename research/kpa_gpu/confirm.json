@@ -1,0 +1,71 @@
+[
+  {
+    "idea": "KPA-MATCHED",
+    "seed": 42,
+    "lr": 0.0018,
+    "shared_sha256": "37c8cb31bcda73b54020ab1dfcbb3276a41d86accf01b38d7b79df9404e66bce",
+    "params": 33461280,
+    "steps": 500,
+    "tokens": 4096000,
+    "sec": 42.56,
+    "tok_s": 96233.9,
+    "nan_steps": 0,
+    "curve": [],
+    "validation": {
+      "loss": 5.2601,
+      "ppl": 192.495,
+      "tokens": 247040
+    },
+    "test": {
+      "loss": 5.2545,
+      "ppl": 191.425,
+      "tokens": 283136
+    }
+  },
+  {
+    "idea": "KPA-MATCHED",
+    "seed": 137,
+    "lr": 0.0018,
+    "shared_sha256": "4c38b3f895d83d251c8435aaee0c6c086961306542762e360141e4b458f368d9",
+    "params": 33461280,
+    "steps": 500,
+    "tokens": 4096000,
+    "sec": 34.06,
+    "tok_s": 120263.5,
+    "nan_steps": 0,
+    "curve": [],
+    "validation": {
+      "loss": 5.2566,
+      "ppl": 191.836,
+      "tokens": 247040
+    },
+    "test": {
+      "loss": 5.2651,
+      "ppl": 193.464,
+      "tokens": 283136
+    }
+  },
+  {
+    "idea": "KPA-MATCHED",
+    "seed": 2026,
+    "lr": 0.0018,
+    "shared_sha256": "9e8af63980c7d2c5fcea06ee4f9a25581297e490db88944a70808357a4430dc4",
+    "params": 33461280,
+    "steps": 500,
+    "tokens": 4096000,
+    "sec": 33.09,
+    "tok_s": 123786.6,
+    "nan_steps": 0,
+    "curve": [],
+    "validation": {
+      "loss": 5.273,
+      "ppl": 194.995,
+      "tokens": 247040
+    },
+    "test": {
+      "loss": 5.2755,
+      "ppl": 195.484,
+      "tokens": 283136
+    }
+  }
+]

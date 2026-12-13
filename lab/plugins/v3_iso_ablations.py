@@ -115,6 +115,9 @@ class IsoKineticProofreadingAttention(nn.Module):
         self.use_abstention = use_abstention
         self.use_flash_triton = True
         self.flash_dot_prec = "tf32"
+        self.flash_variant = "legacy"
+        self.flash_tiles = (64, 64, 64, 32)
+        self.flash_launch = (4, 2, 4, 2)
         # Matched Q/K/V/O projection dimensions with standard attention: (1 + n_stages) * d_s == head_dim (+ 2*H*M scalar rates)
         assert self.head_dim % (1 + n_stages) == 0, f"head_dim={self.head_dim} not divisible by {1 + n_stages}"
         self.d_s = self.head_dim // (1 + n_stages)
@@ -184,7 +187,9 @@ class IsoKineticProofreadingAttention(nn.Module):
                 else:
                     g1 = torch.zeros_like(g0)
                     prec = "ieee"
-                out_h = flash_kpa_triton(q0, k0, qm, km, v, g0, g1, dot_prec=prec)
+                out_h = flash_kpa_triton(q0, k0, qm, km, v, g0, g1, dot_prec=prec,
+                                         variant=self.flash_variant, tiles=self.flash_tiles,
+                                         launch=self.flash_launch)
                 out = out_h.transpose(1, 2).contiguous().view(B, T, D)
                 return self.out_proj(out.to(orig_dtype))
 
