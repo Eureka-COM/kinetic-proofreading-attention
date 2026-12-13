@@ -1,0 +1,572 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "configs": {
+    "reference": {
+      "tiles": [
+        32,
+        32,
+        64,
+        16
+      ],
+      "launch": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "variant": "reuse"
+    },
+    "packed": {
+      "tiles": [
+        32,
+        32,
+        64,
+        16
+      ],
+      "launch": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "variant": "reuse",
+      "direct": true,
+      "layout": "fp32"
+    },
+    "native": {
+      "tiles": [
+        32,
+        32,
+        64,
+        16
+      ],
+      "launch": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "variant": "reuse",
+      "direct": true,
+      "layout": "native"
+    },
+    "joint": {
+      "tiles": [
+        32,
+        32,
+        64,
+        16,
+        32,
+        16
+      ],
+      "launch": [
+        4,
+        1,
+        4,
+        1,
+        2,
+        1
+      ],
+      "variant": "reuse",
+      "direct": true,
+      "layout": "fp32",
+      "joint": true
+    },
+    "combined": {
+      "tiles": [
+        32,
+        32,
+        64,
+        16,
+        32,
+        16
+      ],
+      "launch": [
+        4,
+        1,
+        4,
+        1,
+        2,
+        1
+      ],
+      "variant": "reuse",
+      "direct": true,
+      "layout": "native",
+      "joint": true
+    }
+  },
+  "projection": {
+    "16_True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "16_False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "64_True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "64_False": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "e2e": [
+    {
+      "length": 512,
+      "tokens": 16384,
+      "pairs_ms": [
+        {
+          "reference": 222.44542790576816,
+          "packed": 204.67334892600775,
+          "native": 201.41810504719615,
+          "joint": 196.8305199407041,
+          "combined": 188.942214474082
+        },
+        {
+          "packed": 204.81699611991644,
+          "native": 201.21091697365046,
+          "joint": 196.717431768775,
+          "combined": 189.06504241749644,
+          "reference": 222.14763797819614
+        },
+        {
+          "native": 201.37846190482378,
+          "joint": 197.04196508973837,
+          "combined": 189.2978181131184,
+          "reference": 222.2258448600769,
+          "packed": 205.24001214653254
+        },
+        {
+          "joint": 197.18688167631626,
+          "combined": 189.7008460946381,
+          "reference": 222.53794968128204,
+          "packed": 205.13108419254422,
+          "native": 201.99697418138385
+        },
+        {
+          "combined": 189.47525089606643,
+          "reference": 222.54752507433295,
+          "packed": 205.3775885142386,
+          "native": 201.7594138160348,
+          "joint": 197.51454703509808
+        },
+        {
+          "combined": 189.4700862467289,
+          "joint": 197.24130304530263,
+          "native": 201.93618768826127,
+          "packed": 205.19534451887012,
+          "reference": 222.60091127827764
+        },
+        {
+          "reference": 222.8398211300373,
+          "combined": 189.58870181813836,
+          "joint": 197.89616856724024,
+          "native": 201.83153497055173,
+          "packed": 205.17154410481453
+        },
+        {
+          "packed": 205.35136060789227,
+          "reference": 222.53957483917475,
+          "combined": 189.5230757072568,
+          "joint": 197.50320771709085,
+          "native": 201.80264255031943
+        },
+        {
+          "native": 201.9693828187883,
+          "packed": 205.17575973644853,
+          "reference": 222.5614208728075,
+          "combined": 189.67465683817863,
+          "joint": 197.29689694941044
+        },
+        {
+          "joint": 197.28004839271307,
+          "native": 201.9596192985773,
+          "packed": 205.13866608962417,
+          "reference": 222.69140230491757,
+          "combined": 189.5403298549354
+        }
+      ],
+      "peaks": [
+        {
+          "reference": 6606501888,
+          "packed": 6604248576,
+          "native": 6379367424,
+          "joint": 6604248576,
+          "combined": 6379367424
+        },
+        {
+          "packed": 6604248576,
+          "native": 6379367424,
+          "joint": 6604248576,
+          "combined": 6379367424,
+          "reference": 6606501888
+        },
+        {
+          "native": 6379367424,
+          "joint": 6604248576,
+          "combined": 6379367424,
+          "reference": 6606501888,
+          "packed": 6604248576
+        },
+        {
+          "joint": 6604248576,
+          "combined": 6379367424,
+          "reference": 6606501888,
+          "packed": 6604248576,
+          "native": 6379367424
+        },
+        {
+          "combined": 6379367424,
+          "reference": 6606501888,
+          "packed": 6604248576,
+          "native": 6379367424,
+          "joint": 6604248576
+        },
+        {
+          "combined": 6379367424,
+          "joint": 6604248576,
+          "native": 6379367424,
+          "packed": 6604248576,
+          "reference": 6606501888
+        },
+        {
+          "reference": 6606501888,
+          "combined": 6379367424,
+          "joint": 6604248576,
+          "native": 6379367424,
+          "packed": 6604248576
+        },
+        {
+          "packed": 6604248576,
+          "reference": 6606501888,
+          "combined": 6379367424,
+          "joint": 6604248576,
+          "native": 6379367424
+        },
+        {
+          "native": 6379367424,
+          "packed": 6604248576,
+          "reference": 6606501888,
+          "combined": 6379367424,
+          "joint": 6604248576
+        },
+        {
+          "joint": 6604248576,
+          "native": 6379367424,
+          "packed": 6604248576,
+          "reference": 6606501888,
+          "combined": 6379367424
+        }
+      ],
+      "initial": {
+        "reference": {
+          "ref_loss": 10.972488403320312,
+          "loss": 10.972488403320312,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "packed": {
+          "ref_loss": 10.972488403320312,
+          "loss": 10.972488403320312,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "native": {
+          "ref_loss": 10.972488403320312,
+          "loss": 10.972869873046875,
+          "logit_differences": 161463819,
+          "grad_max_abs": 0.0001099009532481432,
+          "grad_relative_l2": 0.015622721053659916
+        },
+        "joint": {
+          "ref_loss": 10.972488403320312,
+          "loss": 10.972488403320312,
+          "logit_differences": 0,
+          "grad_max_abs": 6.231036968529224e-05,
+          "grad_relative_l2": 0.007857785560190678
+        },
+        "combined": {
+          "ref_loss": 10.972488403320312,
+          "loss": 10.972869873046875,
+          "logit_differences": 161463819,
+          "grad_max_abs": 0.00010522606316953897,
+          "grad_relative_l2": 0.015627896413207054
+        }
+      },
+      "updated": {
+        "reference": {
+          "ref_loss": 12.633255004882812,
+          "loss": 12.633255004882812,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "packed": {
+          "ref_loss": 12.633255004882812,
+          "loss": 12.633255004882812,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "native": {
+          "ref_loss": 12.633255004882812,
+          "loss": 12.633308410644531,
+          "logit_differences": 78408829,
+          "grad_max_abs": 0.00390625,
+          "grad_relative_l2": 0.0028281589038670063
+        },
+        "joint": {
+          "ref_loss": 12.633255004882812,
+          "loss": 12.633255004882812,
+          "logit_differences": 0,
+          "grad_max_abs": 0.001953125,
+          "grad_relative_l2": 0.002024271059781313
+        },
+        "combined": {
+          "ref_loss": 12.633255004882812,
+          "loss": 12.633308410644531,
+          "logit_differences": 78408829,
+          "grad_max_abs": 0.00390625,
+          "grad_relative_l2": 0.002852869452908635
+        }
+      }
+    },
+    {
+      "length": 2048,
+      "tokens": 16384,
+      "pairs_ms": [
+        {
+          "reference": 351.5509585849941,
+          "packed": 333.97189108654857,
+          "native": 321.71885669231415,
+          "joint": 309.6767892129719,
+          "combined": 282.39799244329333
+        },
+        {
+          "packed": 334.11783911287785,
+          "native": 321.8113901093602,
+          "joint": 309.95761090889573,
+          "combined": 281.8945096805692,
+          "reference": 351.4954326674342
+        },
+        {
+          "native": 321.82525377720594,
+          "joint": 309.8376994021237,
+          "combined": 282.02243708074093,
+          "reference": 351.4670883305371,
+          "packed": 334.20644234865904
+        },
+        {
+          "joint": 309.65990107506514,
+          "combined": 282.368874642998,
+          "reference": 351.3414026238024,
+          "packed": 334.2978530563414,
+          "native": 321.8476730398834
+        },
+        {
+          "combined": 281.848534476012,
+          "reference": 351.4791978523135,
+          "packed": 333.93810177221894,
+          "native": 322.0814485102892,
+          "joint": 309.7768663428724
+        },
+        {
+          "combined": 281.9441123865545,
+          "joint": 309.9689236842096,
+          "native": 321.7432168312371,
+          "packed": 334.1654879041016,
+          "reference": 351.5249849297106
+        },
+        {
+          "reference": 351.35130723938346,
+          "combined": 282.3458509519696,
+          "joint": 309.79285668581724,
+          "native": 321.8739219009876,
+          "packed": 333.9669047854841
+        },
+        {
+          "packed": 334.1226330958307,
+          "reference": 351.4840896241367,
+          "combined": 282.1693578734994,
+          "joint": 309.85493725165725,
+          "native": 321.953184902668
+        },
+        {
+          "native": 322.31615809723735,
+          "packed": 334.3713106587529,
+          "reference": 351.3177610002458,
+          "combined": 282.37507678568363,
+          "joint": 309.87114924937487
+        },
+        {
+          "joint": 310.05418580025434,
+          "native": 322.0748845487833,
+          "packed": 334.6245479770005,
+          "reference": 351.94641444832087,
+          "combined": 282.2053194977343
+        }
+      ],
+      "peaks": [
+        {
+          "reference": 6620589056,
+          "packed": 6604336128,
+          "native": 6385590272,
+          "joint": 6604336128,
+          "combined": 6385590272
+        },
+        {
+          "packed": 6604336128,
+          "native": 6385590272,
+          "joint": 6604336128,
+          "combined": 6385590272,
+          "reference": 6620589056
+        },
+        {
+          "native": 6385590272,
+          "joint": 6604336128,
+          "combined": 6385590272,
+          "reference": 6620589056,
+          "packed": 6604336128
+        },
+        {
+          "joint": 6604336128,
+          "combined": 6385590272,
+          "reference": 6620589056,
+          "packed": 6604336128,
+          "native": 6385590272
+        },
+        {
+          "combined": 6385590272,
+          "reference": 6620589056,
+          "packed": 6604336128,
+          "native": 6385590272,
+          "joint": 6604336128
+        },
+        {
+          "combined": 6385590272,
+          "joint": 6604336128,
+          "native": 6385590272,
+          "packed": 6604336128,
+          "reference": 6620589056
+        },
+        {
+          "reference": 6620589056,
+          "combined": 6385590272,
+          "joint": 6604336128,
+          "native": 6385590272,
+          "packed": 6604336128
+        },
+        {
+          "packed": 6604336128,
+          "reference": 6620589056,
+          "combined": 6385590272,
+          "joint": 6604336128,
+          "native": 6385590272
+        },
+        {
+          "native": 6385590272,
+          "packed": 6604336128,
+          "reference": 6620589056,
+          "combined": 6385590272,
+          "joint": 6604336128
+        },
+        {
+          "joint": 6604336128,
+          "native": 6385590272,
+          "packed": 6604336128,
+          "reference": 6620589056,
+          "combined": 6385590272
+        }
+      ],
+      "initial": {
+        "reference": {
+          "ref_loss": 10.971633911132812,
+          "loss": 10.971633911132812,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "packed": {
+          "ref_loss": 10.971633911132812,
+          "loss": 10.971633911132812,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "native": {
+          "ref_loss": 10.971633911132812,
+          "loss": 10.971694946289062,
+          "logit_differences": 171117596,
+          "grad_max_abs": 0.000118936353828758,
+          "grad_relative_l2": 0.01603781059384346
+        },
+        "joint": {
+          "ref_loss": 10.971633911132812,
+          "loss": 10.971633911132812,
+          "logit_differences": 0,
+          "grad_max_abs": 6.484525511041284e-05,
+          "grad_relative_l2": 0.00771711440756917
+        },
+        "combined": {
+          "ref_loss": 10.971633911132812,
+          "loss": 10.971694946289062,
+          "logit_differences": 171117596,
+          "grad_max_abs": 0.0001271665096282959,
+          "grad_relative_l2": 0.01603958010673523
+        }
+      },
+      "updated": {
+        "reference": {
+          "ref_loss": 12.429771423339844,
+          "loss": 12.429771423339844,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "packed": {
+          "ref_loss": 12.429771423339844,
+          "loss": 12.429771423339844,
+          "logit_differences": 0,
+          "grad_max_abs": 0.0,
+          "grad_relative_l2": 0.0
+        },
+        "native": {
+          "ref_loss": 12.429771423339844,
+          "loss": 12.42974853515625,
+          "logit_differences": 88370684,
+          "grad_max_abs": 0.001953125,
+          "grad_relative_l2": 0.002527848584577441
+        },
+        "joint": {
+          "ref_loss": 12.429771423339844,
+          "loss": 12.429771423339844,
+          "logit_differences": 0,
+          "grad_max_abs": 0.001953125,
+          "grad_relative_l2": 0.0016638265224173665
+        },
+        "combined": {
+          "ref_loss": 12.429771423339844,
+          "loss": 12.42974853515625,
+          "logit_differences": 88370684,
+          "grad_max_abs": 0.001953125,
+          "grad_relative_l2": 0.00251708528958261
+        }
+      }
+    }
+  ]
+}
