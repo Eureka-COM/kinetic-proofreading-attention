@@ -91,14 +91,28 @@ def local_mean(cfg, layer_idx=0):
 @register_idea("KPA-NORM-FULL", "全次元RoPEのクエリノルム倍率", "Ablation", slot="Attention")
 def norm_full(cfg, layer_idx=0):
     from lab.kpa_local import LocalGainAttention
-    from lab.model import precompute_rope
-    layer = LocalGainAttention(cfg, "norm")
-    layer.full_rope = True
-    layer.cos, layer.sin = precompute_rope(cfg.d_model // cfg.n_heads, cfg.max_seq_len)
-    return layer
+    return LocalGainAttention(cfg, "norm", full_rope=True)
 
 
 @register_idea("KPA-TANGENT", "初期感度を合わせたクエリノルムのシグモイドゲート", "Ablation", slot="Attention")
 def tangent(cfg, layer_idx=0):
     from lab.kpa_local import TangentAttention
     return TangentAttention(cfg)
+
+
+@register_idea("KPA-TANGENT-FULL", "全次元RoPEのTANGENT", "Ablation", slot="Attention")
+def tangent_full(cfg, layer_idx=0):
+    from lab.kpa_local import TangentAttention
+    return TangentAttention(cfg, full_rope=True)
+
+
+@register_idea("KPA-TANGENT-TOP4", "部分RoPEで上位4層だけTANGENT", "Ablation", slot="Attention")
+def tangent_top(cfg, layer_idx=0):
+    return tangent(cfg) if layer_idx >= cfg.n_layers - 4 else dot(cfg)
+
+
+@register_idea("KPA-TANGENT-FULL-TOP4", "全次元RoPEで上位4層だけTANGENT", "Ablation", slot="Attention")
+def tangent_full_top(cfg, layer_idx=0):
+    if layer_idx >= cfg.n_layers - 4:
+        return tangent_full(cfg)
+    return ControlledAttention(cfg, "full")

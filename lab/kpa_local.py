@@ -5,7 +5,7 @@ import torch
 from torch.nn import functional as F
 
 from lab.kpa_controls import ControlledAttention, flux_terms, mean_gain
-from lab.model import apply_rope
+from lab.model import apply_rope, precompute_rope
 
 
 def local_gain(q, k, count, g0, g1, mode):
@@ -27,14 +27,16 @@ def local_gain(q, k, count, g0, g1, mode):
 class LocalGainAttention(ControlledAttention):
     """Full causal SDPA with one kinetic evaluation per token and head."""
     use_fused_gain = False
-    full_rope = False
     gain_transform = None  # Optional intervention for the unfused NORM evaluation.
 
-    def __init__(self, cfg, mode):
+    def __init__(self, cfg, mode, *, full_rope=False):
         super().__init__(cfg, "dot_mean")
         if mode not in ("self", "norm", "mean"):
             raise ValueError(mode)
         self.gain_mode = mode
+        self.full_rope = full_rope
+        if full_rope:
+            self.cos, self.sin = precompute_rope(cfg.d_model // cfg.n_heads, cfg.max_seq_len)
 
     def forward(self, x):
         if self.window is not None:
@@ -90,8 +92,8 @@ def norm_response(energy, count, g0, g1):
 
 class TangentAttention(LocalGainAttention):
     """Affine sigmoid on the same query statistics with matched initial sensitivity."""
-    def __init__(self, cfg):
-        super().__init__(cfg, "norm")
+    def __init__(self, cfg, *, full_rope=False):
+        super().__init__(cfg, "norm", full_rope=full_rope)
         self.gain_mode = "tangent"
         self.center = cfg.d_model * .02**2
         with torch.no_grad():

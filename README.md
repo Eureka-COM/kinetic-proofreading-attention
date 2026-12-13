@@ -85,6 +85,12 @@ With 46.14M tokens per 125M model and three new seeds, the initial validation le
 
 The new optional V3 LM kernels are available with `--ideas KPA-NORM-FULL --kpa-backend flash` or `--ideas KPA-TANGENT --kpa-backend flash`. TANGENT used the eager implementation in the quality study. The subsequent fused implementation improved synthetic end-to-end training throughput by about 3.3% at both lengths on one RTX 5090.
 
+## TANGENT layer placement
+
+[Placement and context study (Japanese)](research/kpa_placement/README.md) · [Protocol](research/kpa_placement/PROTOCOL.md) · [Results](research/kpa_placement/summary.json)
+
+A new five-way 125M study crossed RoPE width and TANGENT placement across three fresh seeds. With TANGENT in all layers, full RoPE reduced mean PPL from 170.07 to 94.49 on positions 513–2048 of uninterrupted test blocks. Keeping TANGENT only in the last four layers raised this to 98.19. Headwise gated SDPA remained best at the training length and with a sliding 512-token read. In V3 LM mode, use `--ideas KPA-TANGENT-FULL-TOP4 --kpa-backend flash` for the combined variant.
+
 ## Repository Structure
 
 ```text

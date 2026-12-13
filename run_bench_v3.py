@@ -14,6 +14,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+from lab.kpa_local import LocalGainAttention
 from lab.model import ModelConfig, build_model_and_optimizer
 from lab.registry import load_all_plugins, REGISTRY
 from lab.tasks_v3 import PublicTokenDataset
@@ -195,12 +196,14 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             for blk in model.blocks:
                 if hasattr(blk.attn, "use_flash_triton"):
                     blk.attn.use_flash_triton = backend == "flash"
-        if backend == "flash" and idea_id in ("KPA-SELF", "KPA-NORM", "KPA-NORM-FULL", "KPA-TANGENT"):
+        local_layers = [blk.attn for blk in model.blocks if isinstance(blk.attn, LocalGainAttention)
+                        and blk.attn.gain_mode in ("self", "norm", "tangent")]
+        if backend == "flash" and local_layers:
             from lab.flash_kpa import HAS_TRITON
             if device.type != "cuda" or not HAS_TRITON:
                 raise RuntimeError("Fused local gains require CUDA and Triton")
-            for blk in model.blocks:
-                blk.attn.use_fused_gain = True
+            for layer in local_layers:
+                layer.use_fused_gain = True
             out.update(flash_variant=idea_id, flash_precision="fp32 gain")
         fixed_routes = ("KPA-PROOF", "KPA-PROOF-CONST", "KPA-PROOF-FIXED")
         if backend == "flash" and idea_id in ("IDEA-104-ISO", "KPA-MATCHED", "KPA-DOT-MASS", *fixed_routes):
