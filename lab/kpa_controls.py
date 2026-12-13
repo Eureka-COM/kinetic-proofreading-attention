@@ -99,18 +99,29 @@ class ControlledAttention(nn.Module):
     flash_dot_prec = "tf32"
     flash_read = "plain"
     flash_direct = False
+    flash_layout = None
+    flash_joint = False
     window = None  # Optional evaluation intervention, including the current token.
 
     def forward(self, x):
         b, t, width = x.shape
-        q, k, v = self.qkv(x).view(b, t, 3, self.heads, -1).transpose(1, 3).unbind(2)
+        packed = self.qkv(x).view(b, t, 3, self.heads, -1)
         r = self.cos.size(-1) * 2
 
         def rotate(z):
             first = apply_rope(z[..., :r], self.cos, self.sin)
             return first if r == z.size(-1) else torch.cat((first, z[..., r:]), -1)
 
-        q, k = rotate(q), rotate(k)
+        if self.flash_layout is not None:
+            if self.flash_layout not in ("native", "fp32") or not self.flash_direct:
+                raise ValueError("Fused layout requires direct head input")
+            from lab.flash_kpa_rope import project_heads
+            q, k, v = project_heads(packed, self.cos, self.sin, fp32=self.flash_layout == "fp32")
+        else:
+            q, k, v = packed.transpose(1, 3).unbind(2)
+            q, k = rotate(q), rotate(k)
+        if self.flash_joint and not self.flash_direct:
+            raise ValueError("Joint backward in this module requires direct head input")
         mode = self.mode
         if self.flash_read != "plain" and (mode != "kpa" or self.flash_variant is None or self.training):
             raise ValueError("Diagnostic reads require Flash-KPA in eval mode")
@@ -140,7 +151,7 @@ class ControlledAttention(nn.Module):
                         q.flatten(-2), k.flatten(-2), v,
                         g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
                         self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
-                        launch=self.flash_launch, read=self.flash_read)
+                        launch=self.flash_launch, read=self.flash_read, joint=self.flash_joint)
                 else:
                     qs, ks = q.transpose(2, 3).float(), k.transpose(2, 3).float()
                     # With all-one values the dynamic kernel returns exactly the

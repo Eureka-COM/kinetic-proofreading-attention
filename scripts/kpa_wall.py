@@ -42,6 +42,8 @@ def configure(model, kinetic, kernel):
     if kinetic:
         for b in model.blocks:
             b.attn.flash_direct = kernel.get("direct", False)
+            b.attn.flash_layout = kernel.get("layout")
+            b.attn.flash_joint = kernel.get("joint", False)
             b.attn.flash_variant = kernel["variant"]
             b.attn.flash_tiles = tuple(kernel["tiles"])
             b.attn.flash_launch = tuple(kernel["launch"])

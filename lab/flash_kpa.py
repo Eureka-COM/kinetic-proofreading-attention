@@ -840,7 +840,7 @@ def _check_options(variant, tiles, launch, dot_prec, read, span):
 
 
 def flash_kpa_heads(q, k, v, gamma0, gamma1, dot_prec="tf32", *, variant="reuse",
-                    tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH, read="plain", span=512):
+                    tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH, read="plain", span=512, joint=False):
     """Read Q/K/V as full heads, retaining BF16 storage when supplied.
 
     The score, distance and reduction math is the same as in flash_kpa_triton.
@@ -855,8 +855,14 @@ def flash_kpa_heads(q, k, v, gamma0, gamma1, dot_prec="tf32", *, variant="reuse"
             or gamma0.dtype != torch.float32 or gamma1.dtype != torch.float32
             or any(x.device != q.device for x in (k, v, gamma0, gamma1))):
         raise ValueError("Expected colocated FP32 or BF16 heads and FP32 rates")
-    return _FlashKPAFunction.apply(q, k, v, gamma0, gamma1, dot_prec, variant,
-                                   tuple(tiles), tuple(launch), read, span)
+    function = _FlashKPAFunction
+    if joint:
+        if variant != "reuse" or dot_prec == "bf16":
+            raise ValueError("Joint gradients require reuse and TF32 or IEEE dots")
+        from lab.flash_kpa_joint import _FlashKPAJointFunction
+        function = _FlashKPAJointFunction
+    return function.apply(q, k, v, gamma0, gamma1, dot_prec, variant,
+                          tuple(tiles), tuple(launch), read, span)
 
 
 def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,

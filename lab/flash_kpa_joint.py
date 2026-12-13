@@ -220,12 +220,19 @@ class _FlashKPAJointFunction(_FlashKPAFunction):
         drow = (dOc * out).sum(dim=-1).contiguous()
 
         # dQ is accumulated with atomics and therefore needs zeroed storage.
-        dq0 = torch.zeros_like(q0c)
-        dqm = q0c.new_zeros((3, BH, T, Ds))
-        dq1, dq2, dq3 = dqm.unbind()
-        dk0 = torch.empty_like(k0c)
-        dkm = k0c.new_empty((3, BH, T, Ds))
-        dk1, dk2, dk3 = dkm.unbind()
+        if direct:
+            # Atomic addition always uses FP32 even for BF16 head storage.
+            dq = q0c.new_zeros((BH, T, 4*Ds), dtype=torch.float32)
+            dk = k0c.new_empty((BH, T, 4*Ds))
+            dq0, dq1, dq2, dq3 = dq.split(Ds, -1)
+            dk0, dk1, dk2, dk3 = dk.split(Ds, -1)
+        else:
+            dq0 = torch.zeros_like(q0c)
+            dqm = q0c.new_zeros((3, BH, T, Ds))
+            dq1, dq2, dq3 = dqm.unbind()
+            dk0 = torch.empty_like(k0c)
+            dkm = k0c.new_empty((3, BH, T, Ds))
+            dk1, dk2, dk3 = dkm.unbind()
         dv = torch.empty_like(vc)
 
         block_q, block_k = tiles[-2:]
@@ -252,6 +259,9 @@ class _FlashKPAJointFunction(_FlashKPAFunction):
 
         dg0 = dg0_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
         dg1 = dg1_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
+        if direct:
+            return (dq.view(B, H, T, 4*Ds).to(q0c.dtype), dk.view(B, H, T, 4*Ds),
+                    dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None, None, None)
         common = (dq0.view(B, H, T, Ds), dk0.view(B, H, T, Ds),
                   dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None, None, None)
         return common + tuple(x.view(3, B, H, T, Ds).permute(1, 2, 0, 3, 4) for x in (dqm, dkm))
