@@ -22,10 +22,15 @@ READS = ("reset", "plain", "window", "first", "second")
 
 def read_mask(mode, length, width, device):
     """Keep the same number of visible keys, replacing the oldest once out of range."""
-    if mode not in READS[2:] or width < 2:
+    if mode not in (*READS[2:], "fade") or width < 2:
         raise ValueError((mode, width))
     pos = torch.arange(length, device=device)
     distance = pos[:, None] - pos[None, :]
+    if mode == "fade":
+        # Log weights for the SDPA mask. The corresponding KPA intervention
+        # multiplies the binding flux and load by exp(mask).
+        excess = (distance+1-width).clamp_min(0)
+        return (-4.0/width * excess).masked_fill(distance < 0, -torch.inf)
     mask = (distance >= 0) & (distance < width)
     if mode != "window":
         anchor = int(mode == "second")
@@ -57,7 +62,7 @@ def evaluate(model, dataset, mode):
     device = model.tok_emb.weight.device
     model.eval()
     scores = []
-    bounded = mode in READS[2:]
+    bounded = mode in (*READS[2:], "fade")
     if bounded:
         mask = read_mask(mode, 2048, 512, device)
     for x, y in dataset.iter_eval_batches(2, device):

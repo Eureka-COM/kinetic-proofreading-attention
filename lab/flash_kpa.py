@@ -152,6 +152,7 @@ if HAS_TRITON:
         DOT_PREC: tl.constexpr,
         USE_BF16: tl.constexpr,
         REUSE: tl.constexpr, FIXED: tl.constexpr,
+        READ: tl.constexpr, SPAN: tl.constexpr,
     ):
         pid_q = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -193,7 +194,16 @@ if HAS_TRITON:
             offs_k = k_start + tl.arange(0, BLOCK_K)
             k_mask = offs_k < T
             cmask = (offs_q[:, None] >= offs_k[None, :]) & q_mask[:, None] & k_mask[None, :]
+            # Inference-only interventions. Leave training and the first SPAN
+            # tokens unchanged. Distance zero includes the query's own key.
+            if READ == "window":
+                cmask = cmask & (offs_q[:, None] - offs_k[None, :] < SPAN)
+            if READ == "first":
+                cmask = cmask & ((offs_k[None, :] == 0) | (offs_q[:, None] - offs_k[None, :] < SPAN-1))
             cmask_f = cmask.to(tl.float32)
+            if READ == "fade":
+                excess = tl.maximum(0, offs_q[:, None] - offs_k[None, :] + 1 - SPAN)
+                cmask_f *= tl.exp((-4.0 / SPAN) * excess.to(tl.float32))
 
             k_ptrs_off = q_bh_off + offs_k[:, None] * stride_qt + offs_ds[None, :] * stride_qd
             k0 = tl.load(K0 + k_ptrs_off, mask=k_mask[:, None], other=0.0).to(tl.float32)
@@ -252,6 +262,13 @@ if HAS_TRITON:
 
         if FIXED:
             E_free = 1.0 / tl.maximum(acc_den, 1e-30)
+        elif READ == "den":
+            scale = SPAN / tl.maximum(SPAN, offs_q+1).to(tl.float32)
+            E_free = 1.0 / (1.0 + scale * acc_den)
+        elif READ == "both":
+            # (scale * numerator) / (1 + scale * load)
+            inverse = tl.maximum(SPAN, offs_q+1).to(tl.float32) / SPAN
+            E_free = 1.0 / (inverse + acc_den)
         else:
             E_free = 1.0 / (1.0 + acc_den)
         out_blk = acc_num * E_free[:, None]
@@ -667,7 +684,7 @@ if HAS_TRITON:
 
 class _FlashKPAFunction(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, q0, k0, v, gamma0, gamma1, dot_prec, variant, tiles, launch, *stages):
+    def forward(ctx, q0, k0, v, gamma0, gamma1, dot_prec, variant, tiles, launch, read, span, *stages):
         B, H, T, Ds = q0.shape
         Dh = v.shape[-1]
         BH = B * H
@@ -708,6 +725,7 @@ class _FlashKPAFunction(torch.autograd.Function):
             DOT_PREC=triton_prec,
             USE_BF16=use_bf16,
             REUSE=variant not in ("legacy", "packed"), FIXED=variant == "fixed",
+            READ=read, SPAN=span,
             num_warps=launch[0], num_stages=launch[1],
         )
         ctx.save_for_backward(q0c, k0c, q1c, k1c, q2c, k2c, q3c, k3c, vc, g0_bh, g1_bh, out, efree)
@@ -778,7 +796,7 @@ class _FlashKPAFunction(torch.autograd.Function):
         dg0 = dg0_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
         dg1 = dg1_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
         common = (dq0.view(B, H, T, Ds), dk0.view(B, H, T, Ds),
-                  dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None)
+                  dv.view(B, H, T, Dh), dg0, dg1, None, None, None, None, None, None)
         if variant == "legacy":
             return common + tuple(x.view(B, H, T, Ds) for x in (dq1, dk1, dq2, dk2, dq3, dk3))
         return common + tuple(x.view(3, B, H, T, Ds).permute(1, 2, 0, 3, 4) for x in (dqm, dkm))
@@ -789,13 +807,19 @@ DEFAULT_LAUNCH = (4, 2, 4, 2)
 
 
 def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
-                     variant="legacy", tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH):
+                     variant="legacy", tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH,
+                     read="plain", span=512):
     """The fixed variant returns the normalized read. Apply its positional gain outside.
 
     Tile and launch pairs specify forward, dQ and optionally dKV. Omitting the final
     pair reuses the dQ shape. key_major changes the internal dKV layout.
     reduce accumulates gamma gradients per key. key_reduce combines both.
+    Non-plain reads change only the forward kernel and require no_grad.
     """
+    if read not in ("plain", "window", "first", "fade", "den", "both") or not isinstance(span, int) or span < 2:
+        raise ValueError((read, span))
+    if read != "plain" and (torch.is_grad_enabled() or variant == "fixed"):
+        raise ValueError("Read interventions require no_grad and dynamic KPA")
     if variant not in ("legacy", "packed", "reuse", "fixed", "key_major", "reduce", "key_reduce"):
         raise ValueError(variant)
     if len(tiles) not in (4, 6) or any(n not in (16, 32, 64, 128) for n in tiles):
@@ -817,4 +841,4 @@ def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
     stages = (qm, km)
     if variant == "legacy":
         stages = tuple(z[:, :, i] for i in range(3) for z in (qm, km))
-    return _FlashKPAFunction.apply(q0, k0, v, gamma0, gamma1, dot_prec, variant, tuple(tiles), tuple(launch), *stages)
+    return _FlashKPAFunction.apply(q0, k0, v, gamma0, gamma1, dot_prec, variant, tuple(tiles), tuple(launch), read, span, *stages)

@@ -15,6 +15,8 @@ from lab import flash_kpa as f
 def analyze(fn, variant, q, k):
     cs = dict(INV_SQRT_DS=.25, INV_DS=.0625, DS=16, DH=64, BLOCK_Q=q, BLOCK_K=k,
               DOT_PREC="tf32", USE_BF16=False, REUSE=variant != "legacy", FIXED=variant == "fixed")
+    if "READ" in fn.arg_names:
+        cs.update(READ="plain", SPAN=512)
     if "KEY_MAJOR" in fn.arg_names:
         cs["KEY_MAJOR"] = variant in ("key_major", "key_reduce")
         cs["PER_KEY"] = variant in ("reduce", "key_reduce")

@@ -97,6 +97,7 @@ class ControlledAttention(nn.Module):
     flash_tiles = (64, 64, 64, 32)
     flash_launch = (4, 2, 4, 2)
     flash_dot_prec = "tf32"
+    flash_read = "plain"
     window = None  # Optional evaluation intervention, including the current token.
 
     def forward(self, x):
@@ -110,6 +111,8 @@ class ControlledAttention(nn.Module):
 
         q, k = rotate(q), rotate(k)
         mode = self.mode
+        if self.flash_read != "plain" and (mode != "kpa" or self.flash_variant is None or self.training):
+            raise ValueError("Diagnostic reads require Flash-KPA in eval mode")
         mask = None
         if self.window is not None:
             if self.window < 1 or mode not in ("full", "kpa", "proof_fixed"):
@@ -136,7 +139,7 @@ class ControlledAttention(nn.Module):
                     qs[:, :, 0], ks[:, :, 0], qs[:, :, 1:], ks[:, :, 1:], values,
                     g0.reshape(1, self.heads, 3, 1, 1), g1.reshape(1, self.heads, 3, 1, 1),
                     self.flash_dot_prec, variant=self.flash_variant, tiles=self.flash_tiles,
-                    launch=self.flash_launch)
+                    launch=self.flash_launch, read=self.flash_read)
                 y = y * read[..., :1] if mode == "dot_mass" else read
             elif mode == "dot_recent16":
                 y = y * recent_gain(q, k, self.count[:, :, :t], g0, g1)
