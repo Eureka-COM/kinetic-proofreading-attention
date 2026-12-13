@@ -1,0 +1,43 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.11.0+cu128",
+    "triton": "3.6.0",
+    "cuda": "12.8",
+    "train_n": 117121417,
+    "sha256": {
+      "train": "cb1df18492271788f6454771844e48bc18dee6330242a90037fac01a2e15befa",
+      "val": "234a84c027a8bf874c556f7f9340509741396f80acdf26a6e60853df4ddb998b"
+    },
+    "seed": 859,
+    "rates": {
+      "BASELINE": 0.0006
+    },
+    "steps": 9766,
+    "hold_sha256": "7cb69fe873d952281510cef45fd34beef0de79fd41afae95ea058077608da494",
+    "kernel": "short"
+  },
+  "runs": [
+    {
+      "idea": "BASELINE",
+      "seed": 859,
+      "lr": 0.0006,
+      "params": 123551232,
+      "shared_sha256": "c6b103d7090be5ac20ebe18742f27f3982dda646c31c9d783069094af1d95957",
+      "steps": 9766,
+      "tokens": 160006144,
+      "sec": 1566.9920902790036,
+      "rng_end": "572a96ab9a408b7cd475e8b099497b3a568e67fe9a137a0bee37e58d85b3d410",
+      "val": {
+        "loss": 3.2932975282312924,
+        "tokens": 246784,
+        "ppl": 26.931524857681033
+      },
+      "hold": {
+        "loss": 3.30047457665205,
+        "tokens": 262144,
+        "ppl": 27.12550899974306
+      }
+    }
+  ]
+}
