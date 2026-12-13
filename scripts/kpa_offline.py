@@ -15,6 +15,9 @@ from lab import flash_kpa as f
 def analyze(fn, variant, q, k):
     cs = dict(INV_SQRT_DS=.25, INV_DS=.0625, DS=16, DH=64, BLOCK_Q=q, BLOCK_K=k,
               DOT_PREC="tf32", USE_BF16=False, REUSE=variant != "legacy", FIXED=variant == "fixed")
+    if "KEY_MAJOR" in fn.arg_names:
+        cs["KEY_MAJOR"] = variant in ("key_major", "key_reduce")
+        cs["PER_KEY"] = variant in ("reduce", "key_reduce")
     cs.update({x: 1 for x in fn.arg_names if x in ("stride_qd", "stride_vd", "stride_et")})
     sig = {x: "constexpr" if x in cs else "i32" if x.startswith("stride") or x in ("T", "NUM_K_BLKS")
            else "*fp32" for x in fn.arg_names}

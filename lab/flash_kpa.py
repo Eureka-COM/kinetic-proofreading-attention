@@ -426,6 +426,29 @@ if HAS_TRITON:
         tl.store(DQ3 + q_off, dq3_acc, mask=q_mask[:, None])
 
     @triton.jit
+    def _kv_score(q, k, USE_BF16: tl.constexpr, DOT_PREC: tl.constexpr, KEY_MAJOR: tl.constexpr):
+        # With K as the row index the score gradients already have the layout
+        # needed by dK and dV. Keep Q-major as the default implementation.
+        if KEY_MAJOR:
+            return _tl_dot(k, tl.trans(q), USE_BF16, DOT_PREC)
+        else:
+            return _tl_dot(q, tl.trans(k), USE_BF16, DOT_PREC)
+
+    @triton.jit
+    def _kv_rows(x, KEY_MAJOR: tl.constexpr):
+        if KEY_MAJOR:
+            return x
+        else:
+            return tl.trans(x)
+
+    @triton.jit
+    def _gamma_sum(x, KEY_MAJOR: tl.constexpr, PER_KEY: tl.constexpr):
+        if PER_KEY:
+            return tl.sum(x, axis=1 if KEY_MAJOR else 0)
+        else:
+            return tl.sum(x)
+
+    @triton.jit
     def _flash_kpa_bwd_dkv_kernel(
         Q0, K0, Q1, K1, Q2, K2, Q3, K3, V, DO,
         G0, G1, EFREE, DROW,
@@ -442,7 +465,7 @@ if HAS_TRITON:
         BLOCK_K: tl.constexpr,
         DOT_PREC: tl.constexpr,
         USE_BF16: tl.constexpr,
-        REUSE: tl.constexpr, FIXED: tl.constexpr,
+        REUSE: tl.constexpr, FIXED: tl.constexpr, KEY_MAJOR: tl.constexpr, PER_KEY: tl.constexpr,
     ):
         pid_k = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -466,6 +489,11 @@ if HAS_TRITON:
         k2_sq = tl.sum(k2 * k2, axis=1)[None, :]
         k3_sq = tl.sum(k3 * k3, axis=1)[None, :]
 
+        if KEY_MAJOR:
+            k1_sq = tl.trans(k1_sq)
+            k2_sq = tl.trans(k2_sq)
+            k3_sq = tl.trans(k3_sq)
+
         g0_1 = tl.load(G0 + pid_bh * 3 + 0)
         g0_2 = tl.load(G0 + pid_bh * 3 + 1)
         g0_3 = tl.load(G0 + pid_bh * 3 + 2)
@@ -479,8 +507,13 @@ if HAS_TRITON:
         dk3_acc = tl.zeros((BLOCK_K, DS), dtype=tl.float32)
         dv_acc = tl.zeros((BLOCK_K, DH), dtype=tl.float32)
 
-        dg0_1_acc = 0.0; dg0_2_acc = 0.0; dg0_3_acc = 0.0
-        dg1_1_acc = 0.0; dg1_2_acc = 0.0; dg1_3_acc = 0.0
+        # Delay six cross-warp reductions until all Q tiles have been read.
+        if PER_KEY:
+            empty = tl.zeros((BLOCK_K,), dtype=tl.float32)
+        else:
+            empty = 0.0
+        dg0_1_acc, dg0_2_acc, dg0_3_acc = empty, empty, empty
+        dg1_1_acc, dg1_2_acc, dg1_3_acc = empty, empty, empty
 
         q_start0 = (pid_k * BLOCK_K // BLOCK_Q) * BLOCK_Q
         for q_start in range(q_start0, T, BLOCK_Q):
@@ -497,17 +530,21 @@ if HAS_TRITON:
             dO = tl.load(DO + v_bh_off + offs_q[:, None] * stride_vt + offs_dh[None, :] * stride_vd, mask=q_mask[:, None], other=0.0).to(tl.float32)
             E_i = tl.load(EFREE + e_bh_off + offs_q * stride_et, mask=q_mask, other=0.0).to(tl.float32)[:, None]
             D_i = tl.load(DROW + e_bh_off + offs_q * stride_et, mask=q_mask, other=0.0).to(tl.float32)[:, None]
+            if KEY_MAJOR:
+                E_i = tl.trans(E_i)
+                D_i = tl.trans(D_i)
+                cmask_f = tl.trans(cmask_f)
             if FIXED:
                 D_i = tl.where(E_i < 0.0, 0.0, D_i)
                 E_i = tl.abs(E_i)
             g_den = -E_i * D_i
 
-            s0 = _tl_dot(q0, tl.trans(k0), USE_BF16, DOT_PREC) * INV_SQRT_DS
+            s0 = _kv_score(q0, k0, USE_BF16, DOT_PREC, KEY_MAJOR) * INV_SQRT_DS
             k0_rate = _tl_binding(s0, FIXED) * cmask_f
 
-            dot1 = _tl_dot(q1, tl.trans(k1), USE_BF16, DOT_PREC)
+            dot1 = _kv_score(q1, k1, USE_BF16, DOT_PREC, KEY_MAJOR)
             kp1 = _tl_softplus(dot1 * INV_SQRT_DS) + 1e-4
-            raw1 = tl.sum(q1 * q1, axis=1)[:, None] + k1_sq - 2.0 * dot1
+            raw1 = _kv_rows(tl.sum(q1 * q1, axis=1)[None, :], KEY_MAJOR) + k1_sq - 2.0 * dot1
             act1 = (raw1 > 0.0).to(tl.float32)
             dsq1 = tl.maximum(raw1, 0.0) * INV_DS
             koff1 = g0_1 + g1_1 * dsq1
@@ -516,9 +553,9 @@ if HAS_TRITON:
             eta1 = kp1 * inv1 if REUSE else kp1 / den1
             S1 = eta1
 
-            dot2 = _tl_dot(q2, tl.trans(k2), USE_BF16, DOT_PREC)
+            dot2 = _kv_score(q2, k2, USE_BF16, DOT_PREC, KEY_MAJOR)
             kp2 = _tl_softplus(dot2 * INV_SQRT_DS) + 1e-4
-            raw2 = tl.sum(q2 * q2, axis=1)[:, None] + k2_sq - 2.0 * dot2
+            raw2 = _kv_rows(tl.sum(q2 * q2, axis=1)[None, :], KEY_MAJOR) + k2_sq - 2.0 * dot2
             act2 = (raw2 > 0.0).to(tl.float32)
             dsq2 = tl.maximum(raw2, 0.0) * INV_DS
             koff2 = g0_2 + g1_2 * dsq2
@@ -527,9 +564,9 @@ if HAS_TRITON:
             eta2 = kp2 * inv2 if REUSE else kp2 / den2
             S2 = S1 * eta2
 
-            dot3 = _tl_dot(q3, tl.trans(k3), USE_BF16, DOT_PREC)
+            dot3 = _kv_score(q3, k3, USE_BF16, DOT_PREC, KEY_MAJOR)
             kp3 = _tl_softplus(dot3 * INV_SQRT_DS) + 1e-4
-            raw3 = tl.sum(q3 * q3, axis=1)[:, None] + k3_sq - 2.0 * dot3
+            raw3 = _kv_rows(tl.sum(q3 * q3, axis=1)[None, :], KEY_MAJOR) + k3_sq - 2.0 * dot3
             act3 = (raw3 > 0.0).to(tl.float32)
             dsq3 = tl.maximum(raw3, 0.0) * INV_DS
             koff3 = g0_3 + g1_3 * dsq3
@@ -539,9 +576,9 @@ if HAS_TRITON:
             S3 = S2 * eta3
 
             phi = E_i * k0_rate * S3
-            dv_acc += _tl_dot(tl.trans(phi), dO, USE_BF16, DOT_PREC)
+            dv_acc += _tl_dot(_kv_rows(phi, KEY_MAJOR), dO, USE_BF16, DOT_PREC)
 
-            dv_score = _tl_dot(dO, tl.trans(v_blk), USE_BF16, DOT_PREC)
+            dv_score = _kv_score(dO, v_blk, USE_BF16, DOT_PREC, KEY_MAJOR)
             if FIXED:
                 # d loss / d weight for row normalization, before external gain.
                 g_u = E_i * (dv_score - D_i) * cmask_f
@@ -554,7 +591,7 @@ if HAS_TRITON:
                 g_u = E_i * dv_score * cmask_f
                 g_k0 = (g_u * S3 + g_den * L_load) * cmask_f
             g_s0 = g_k0 * _tl_sigmoid(s0) * INV_SQRT_DS
-            dk0_acc += _tl_dot(tl.trans(g_s0), q0, USE_BF16, DOT_PREC)
+            dk0_acc += _tl_dot(_kv_rows(g_s0, KEY_MAJOR), q0, USE_BF16, DOT_PREC)
 
             g_L = 0.0 if FIXED else g_den * k0_rate
             g_S = g_u * k0_rate
@@ -565,11 +602,14 @@ if HAS_TRITON:
             g_eta3 = g_S3 * S2
             g_kp3 = (g_eta3 * koff3 - g_L * S3) * inv_d3_2
             g_koff3 = -(g_eta3 * kp3 + g_L * S3) * inv_d3_2
-            dg0_3_acc += tl.sum(g_koff3)
-            dg1_3_acc += tl.sum(g_koff3 * dsq3)
-            g_dist3 = g_koff3 * g1_3 * act3 * INV_DS
+            dg0_3_acc += _gamma_sum(g_koff3, KEY_MAJOR, PER_KEY)
+            dg1_3_acc += _gamma_sum(g_koff3 * dsq3, KEY_MAJOR, PER_KEY)
+            if PER_KEY:
+                g_dist3 = g_koff3 * (g1_3 * INV_DS) * act3
+            else:
+                g_dist3 = g_koff3 * g1_3 * act3 * INV_DS
             g_dot3 = g_kp3 * _tl_sigmoid(dot3 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist3
-            dk3_acc += _tl_dot(tl.trans(g_dot3), q3, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist3, axis=0)[:, None] * k3
+            dk3_acc += _tl_dot(_kv_rows(g_dot3, KEY_MAJOR), q3, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist3, axis=1 if KEY_MAJOR else 0)[:, None] * k3
             g_S = g_S3 * eta3
 
             # Stage 2
@@ -578,11 +618,14 @@ if HAS_TRITON:
             g_eta2 = g_S2 * S1
             g_kp2 = (g_eta2 * koff2 - g_L * S2) * inv_d2_2
             g_koff2 = -(g_eta2 * kp2 + g_L * S2) * inv_d2_2
-            dg0_2_acc += tl.sum(g_koff2)
-            dg1_2_acc += tl.sum(g_koff2 * dsq2)
-            g_dist2 = g_koff2 * g1_2 * act2 * INV_DS
+            dg0_2_acc += _gamma_sum(g_koff2, KEY_MAJOR, PER_KEY)
+            dg1_2_acc += _gamma_sum(g_koff2 * dsq2, KEY_MAJOR, PER_KEY)
+            if PER_KEY:
+                g_dist2 = g_koff2 * (g1_2 * INV_DS) * act2
+            else:
+                g_dist2 = g_koff2 * g1_2 * act2 * INV_DS
             g_dot2 = g_kp2 * _tl_sigmoid(dot2 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist2
-            dk2_acc += _tl_dot(tl.trans(g_dot2), q2, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist2, axis=0)[:, None] * k2
+            dk2_acc += _tl_dot(_kv_rows(g_dot2, KEY_MAJOR), q2, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist2, axis=1 if KEY_MAJOR else 0)[:, None] * k2
             g_S = g_S2 * eta2
 
             # Stage 1
@@ -591,11 +634,14 @@ if HAS_TRITON:
             g_eta1 = g_S1
             g_kp1 = (g_eta1 * koff1 - g_L * S1) * inv_d1_2
             g_koff1 = -(g_eta1 * kp1 + g_L * S1) * inv_d1_2
-            dg0_1_acc += tl.sum(g_koff1)
-            dg1_1_acc += tl.sum(g_koff1 * dsq1)
-            g_dist1 = g_koff1 * g1_1 * act1 * INV_DS
+            dg0_1_acc += _gamma_sum(g_koff1, KEY_MAJOR, PER_KEY)
+            dg1_1_acc += _gamma_sum(g_koff1 * dsq1, KEY_MAJOR, PER_KEY)
+            if PER_KEY:
+                g_dist1 = g_koff1 * (g1_1 * INV_DS) * act1
+            else:
+                g_dist1 = g_koff1 * g1_1 * act1 * INV_DS
             g_dot1 = g_kp1 * _tl_sigmoid(dot1 * INV_SQRT_DS) * INV_SQRT_DS - 2.0 * g_dist1
-            dk1_acc += _tl_dot(tl.trans(g_dot1), q1, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist1, axis=0)[:, None] * k1
+            dk1_acc += _tl_dot(_kv_rows(g_dot1, KEY_MAJOR), q1, USE_BF16, DOT_PREC) + 2.0 * tl.sum(g_dist1, axis=1 if KEY_MAJOR else 0)[:, None] * k1
 
         tl.store(DK0 + k_off, dk0_acc, mask=k_mask[:, None])
         tl.store(DK1 + k_off, dk1_acc, mask=k_mask[:, None])
@@ -603,6 +649,13 @@ if HAS_TRITON:
         tl.store(DK3 + k_off, dk3_acc, mask=k_mask[:, None])
         tl.store(DV + v_bh_off + offs_k[:, None] * stride_vt + offs_dh[None, :] * stride_vd, dv_acc, mask=k_mask[:, None])
 
+        if PER_KEY:
+            dg0_1_acc = tl.sum(dg0_1_acc, axis=0)
+            dg0_2_acc = tl.sum(dg0_2_acc, axis=0)
+            dg0_3_acc = tl.sum(dg0_3_acc, axis=0)
+            dg1_1_acc = tl.sum(dg1_1_acc, axis=0)
+            dg1_2_acc = tl.sum(dg1_2_acc, axis=0)
+            dg1_3_acc = tl.sum(dg1_3_acc, axis=0)
         part_off = (pid_bh * NUM_K_BLKS + pid_k) * 3
         tl.store(DG0_PART + part_off + 0, dg0_1_acc)
         tl.store(DG0_PART + part_off + 1, dg0_2_acc)
@@ -654,7 +707,7 @@ class _FlashKPAFunction(torch.autograd.Function):
             BLOCK_Q=BLOCK_Q, BLOCK_K=BLOCK_K,
             DOT_PREC=triton_prec,
             USE_BF16=use_bf16,
-            REUSE=variant in ("reuse", "fixed"), FIXED=variant == "fixed",
+            REUSE=variant not in ("legacy", "packed"), FIXED=variant == "fixed",
             num_warps=launch[0], num_stages=launch[1],
         )
         ctx.save_for_backward(q0c, k0c, q1c, k1c, q2c, k2c, q3c, k3c, vc, g0_bh, g1_bh, out, efree)
@@ -676,10 +729,11 @@ class _FlashKPAFunction(torch.autograd.Function):
         dk1, dk2, dk3 = dkm.unbind()
         dv = torch.empty_like(vc)
 
-        BLOCK_Q, BLOCK_K = tiles[2:]
+        BLOCK_Q, BLOCK_K = tiles[2:4]
+        kv_q, kv_k = tiles[-2:]
         use_bf16 = (dot_prec == "bf16")
         triton_prec = "tf32" if use_bf16 else dot_prec
-        num_k_blks = triton.cdiv(T, BLOCK_K)
+        num_k_blks = triton.cdiv(T, kv_k)
         dg0_part = torch.empty((BH, num_k_blks, 3), device=q0c.device, dtype=torch.float32)
         dg1_part = torch.empty((BH, num_k_blks, 3), device=q0c.device, dtype=torch.float32)
 
@@ -697,7 +751,7 @@ class _FlashKPAFunction(torch.autograd.Function):
             BLOCK_Q=BLOCK_Q, BLOCK_K=BLOCK_K,
             DOT_PREC=triton_prec,
             USE_BF16=use_bf16,
-            REUSE=variant in ("reuse", "fixed"), FIXED=variant == "fixed",
+            REUSE=variant not in ("legacy", "packed"), FIXED=variant == "fixed",
             num_warps=launch[2], num_stages=launch[3],
         )
 
@@ -712,11 +766,13 @@ class _FlashKPAFunction(torch.autograd.Function):
             INV_SQRT_DS=1.0 / math.sqrt(Ds),
             INV_DS=1.0 / float(Ds),
             DS=Ds, DH=Dh,
-            BLOCK_Q=BLOCK_Q, BLOCK_K=BLOCK_K,
+            BLOCK_Q=kv_q, BLOCK_K=kv_k,
             DOT_PREC=triton_prec,
             USE_BF16=use_bf16,
-            REUSE=variant in ("reuse", "fixed"), FIXED=variant == "fixed",
-            num_warps=launch[2], num_stages=launch[3],
+            REUSE=variant not in ("legacy", "packed"), FIXED=variant == "fixed",
+            KEY_MAJOR=variant in ("key_major", "key_reduce"),
+            PER_KEY=variant in ("reduce", "key_reduce"),
+            num_warps=launch[-2], num_stages=launch[-1],
         )
 
         dg0 = dg0_part.view(B, H, num_k_blks, 3).sum(dim=(0, 2)).view(1, H, 3, 1, 1)
@@ -734,12 +790,17 @@ DEFAULT_LAUNCH = (4, 2, 4, 2)
 
 def flash_kpa_triton(q0, k0, qm, km, v, gamma0, gamma1, dot_prec="tf32", *,
                      variant="legacy", tiles=DEFAULT_TILES, launch=DEFAULT_LAUNCH):
-    """The fixed variant returns the normalized read. Apply its positional gain outside."""
-    if variant not in ("legacy", "packed", "reuse", "fixed"):
+    """The fixed variant returns the normalized read. Apply its positional gain outside.
+
+    Tile and launch pairs specify forward, dQ and optionally dKV. Omitting the final
+    pair reuses the dQ shape. key_major changes the internal dKV layout.
+    reduce accumulates gamma gradients per key. key_reduce combines both.
+    """
+    if variant not in ("legacy", "packed", "reuse", "fixed", "key_major", "reduce", "key_reduce"):
         raise ValueError(variant)
-    if len(tiles) != 4 or any(n not in (16, 32, 64, 128) for n in tiles):
+    if len(tiles) not in (4, 6) or any(n not in (16, 32, 64, 128) for n in tiles):
         raise ValueError(tiles)
-    if (len(launch) != 4 or any(n not in (2, 4, 8) for n in launch[::2])
+    if (len(launch) not in (4, 6) or any(n not in (2, 4, 8) for n in launch[::2])
             or any(n not in (1, 2, 3) for n in launch[1::2])):
         raise ValueError(launch)
     if dot_prec not in ("ieee", "tf32", "bf16"):

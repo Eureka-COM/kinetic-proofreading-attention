@@ -33,7 +33,7 @@ class FarAttention(ControlledAttention):
         a, c = F.softplus(self.g0)+.001, F.softplus(self.g1)
         if self.flash_variant is not None:
             from lab.flash_kpa import flash_kpa_triton
-            if self.flash_variant not in ("legacy", "packed", "reuse"):
+            if self.flash_variant not in ("legacy", "packed", "reuse", "key_major", "reduce", "key_reduce"):
                 raise ValueError(self.flash_variant)
             q, k = q.transpose(2, 3), k.transpose(2, 3)
             return flash_kpa_triton(

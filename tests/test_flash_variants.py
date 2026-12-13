@@ -10,13 +10,16 @@ from lab.kpa_controls import pair_terms
 from lab.plugins.v3_iso_ablations import _proofread_core_eager
 
 
-def parity(variant, precision, device, length=73, tiles=DEFAULT_TILES, tail=False, launch=(4, 2, 4, 2)):
+def parity(variant, precision, device, length=73, tiles=DEFAULT_TILES, tail=False, launch=(4, 2, 4, 2), near=False):
     torch.manual_seed(4321)
     b, h, t, d = 2, 2, length, 16
     def rand(*shape):
         return torch.randn(*shape, device=device, requires_grad=True)
 
     q, k = rand(b, t, h, 4, d), rand(b, t, h, 4, d)
+    if near:
+        with torch.no_grad():
+            k.copy_(q + .005 * torch.randn_like(q))
     if tail:
         with torch.no_grad():
             q[..., 0, :] = 1.
@@ -56,10 +59,13 @@ def parity(variant, precision, device, length=73, tiles=DEFAULT_TILES, tail=Fals
 class FlashVariantTests(unittest.TestCase):
     def test_variants(self):
         device = "cpu" if os.getenv("TRITON_INTERPRET") == "1" else "cuda"
-        for variant in ("legacy", "packed", "reuse", "fixed"):
+        for variant in ("legacy", "packed", "reuse", "fixed", "key_major"):
             for length, tiles in ((1, DEFAULT_TILES), (73, DEFAULT_TILES), (137, (32, 64, 32, 64))):
                 with self.subTest(variant=variant, length=length):
                     parity(variant, "ieee", device, length, tiles)
+        for variant in ("reuse", "key_major"):
+            parity(variant, "ieee", device, length=71, tiles=(32, 32, 64, 16, 16, 32),
+                   launch=(4, 1, 4, 1))
         parity("fixed", "ieee", device, length=7, tail=True)
         parity("reuse", "ieee", device, length=137, tiles=(64, 32, 64, 16),
                launch=(4, 1, 4, 1))
@@ -69,7 +75,7 @@ class FlashVariantTests(unittest.TestCase):
         from lab.model import ModelConfig
         device = "cpu" if os.getenv("TRITON_INTERPRET") == "1" else "cuda"
         torch.manual_seed(171)
-        for mode, variant in (("kpa", "reuse"), ("proof_fixed", "fixed"),
+        for mode, variant in (("kpa", "reuse"), ("kpa", "key_major"), ("proof_fixed", "fixed"),
                               ("dot_mass", "reuse"), ("proof", "fixed")):
             layer = ControlledAttention(ModelConfig(d_model=128, n_heads=2), mode).to(device)
             x = torch.randn(1, 39, 128, device=device, requires_grad=True)

@@ -214,7 +214,9 @@ def run_lm_cl(idea_id: str, seed: int, lr: float, args, datasets: dict) -> dict:
             variant = ("fixed" if idea_id in fixed_routes
                        else getattr(args, "flash_variant", "legacy"))
             tiles = tuple(getattr(args, "flash_tiles", None) or DEFAULT_TILES)
+            tiles += tuple(getattr(args, "flash_dkv_tiles", None) or ())
             launch = tuple(getattr(args, "flash_launch", None) or DEFAULT_LAUNCH)
+            launch += tuple(getattr(args, "flash_dkv_launch", None) or ())
             for blk in model.blocks:
                 blk.attn.flash_variant = variant
                 blk.attn.flash_tiles = tiles
@@ -374,17 +376,25 @@ def main():
     ap.add_argument("--amp", default="auto")
     ap.add_argument("--kpa-backend", choices=["auto", "eager", "flash"], default="auto",
                     help="KPA attention backend: auto (Triton if available), eager (matches Table 2), or flash")
-    ap.add_argument("--flash-variant", choices=["legacy", "packed", "reuse"], default="legacy",
+    ap.add_argument("--flash-variant", choices=["legacy", "packed", "reuse", "key_major", "reduce", "key_reduce"], default="legacy",
                     help="Dynamic KPA implementation. KPA-PROOF variants use fixed normalization.")
     ap.add_argument("--flash-tiles", type=int, nargs=4, choices=[16, 32, 64, 128],
                     metavar=("FQ", "FK", "BQ", "BK"), help="Forward and backward query/key tile sizes")
+    ap.add_argument("--flash-dkv-tiles", type=int, nargs=2, choices=[16, 32, 64, 128],
+                    metavar=("Q", "K"), help="Override the dKV tile shape independently of dQ")
     ap.add_argument("--flash-launch", type=int, nargs=4, metavar=("FW", "FS", "BW", "BS"),
                     help="Forward warps/stages, backward warps/stages")
+    ap.add_argument("--flash-dkv-launch", type=int, nargs=2, metavar=("W", "S"),
+                    help="Override dKV warps and stages independently of dQ")
     args = ap.parse_args()
+    if args.flash_dkv_launch and (args.flash_dkv_launch[0] not in (2, 4, 8)
+                                  or args.flash_dkv_launch[1] not in (1, 2, 3)):
+        ap.error("Expected 2/4/8 warps and 1/2/3 stages for dKV")
     if args.flash_launch and (any(n not in (2, 4, 8) for n in args.flash_launch[::2])
                               or any(n not in (1, 2, 3) for n in args.flash_launch[1::2])):
         ap.error("Expected 2/4/8 warps and 1/2/3 stages")
-    if (args.flash_variant != "legacy" or args.flash_tiles or args.flash_launch) and (
+    if (args.flash_variant != "legacy" or args.flash_tiles or args.flash_dkv_tiles
+            or args.flash_launch or args.flash_dkv_launch) and (
             args.mode != "lm_cl" or args.kpa_backend != "flash"):
         ap.error("Flash variant and tile overrides require --mode lm_cl --kpa-backend flash")
 
