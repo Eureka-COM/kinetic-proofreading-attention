@@ -1,0 +1,980 @@
+{
+  "0.0": {
+    "rows": [
+      {
+        "seed": 22101,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.0146484375
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.0029296875
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "correct": 0.9453125,
+            "spurious": 0.0205078125
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.0078125
+          }
+        }
+      },
+      {
+        "seed": 22102,
+        "rules": {
+          "dot": {
+            "correct": 0.955078125,
+            "spurious": 0.0087890625
+          },
+          "minimum": {
+            "correct": 0.931640625,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "correct": 0.947265625,
+            "spurious": 0.0
+          },
+          "flux": {
+            "correct": 0.951171875,
+            "spurious": 0.013671875
+          },
+          "cyclic_flux": {
+            "correct": 0.951171875,
+            "spurious": 0.0029296875
+          }
+        }
+      },
+      {
+        "seed": 22103,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.009765625
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.0009765625
+          },
+          "soft_min": {
+            "correct": 0.9404296875,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.0087890625
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.0048828125
+          }
+        }
+      },
+      {
+        "seed": 22104,
+        "rules": {
+          "dot": {
+            "correct": 0.943359375,
+            "spurious": 0.0107421875
+          },
+          "minimum": {
+            "correct": 0.9365234375,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.01953125
+          },
+          "cyclic_flux": {
+            "correct": 0.94140625,
+            "spurious": 0.0048828125
+          }
+        }
+      },
+      {
+        "seed": 22105,
+        "rules": {
+          "dot": {
+            "correct": 0.9638671875,
+            "spurious": 0.01171875
+          },
+          "minimum": {
+            "correct": 0.951171875,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "correct": 0.9609375,
+            "spurious": 0.01171875
+          },
+          "cyclic_flux": {
+            "correct": 0.9609375,
+            "spurious": 0.0078125
+          }
+        }
+      },
+      {
+        "seed": 22106,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.009765625
+          },
+          "minimum": {
+            "correct": 0.9287109375,
+            "spurious": 0.0029296875
+          },
+          "soft_min": {
+            "correct": 0.9326171875,
+            "spurious": 0.00390625
+          },
+          "flux": {
+            "correct": 0.9287109375,
+            "spurious": 0.0146484375
+          },
+          "cyclic_flux": {
+            "correct": 0.9306640625,
+            "spurious": 0.0068359375
+          }
+        }
+      },
+      {
+        "seed": 22107,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.0126953125
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.9365234375,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "correct": 0.9423828125,
+            "spurious": 0.0146484375
+          },
+          "cyclic_flux": {
+            "correct": 0.923828125,
+            "spurious": 0.0087890625
+          }
+        }
+      },
+      {
+        "seed": 22108,
+        "rules": {
+          "dot": {
+            "correct": 0.947265625,
+            "spurious": 0.0078125
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.9453125,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.0146484375
+          },
+          "cyclic_flux": {
+            "correct": 0.9462890625,
+            "spurious": 0.005859375
+          }
+        }
+      },
+      {
+        "seed": 22109,
+        "rules": {
+          "dot": {
+            "correct": 0.9384765625,
+            "spurious": 0.0166015625
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.9306640625,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "correct": 0.9326171875,
+            "spurious": 0.0166015625
+          },
+          "cyclic_flux": {
+            "correct": 0.9345703125,
+            "spurious": 0.0068359375
+          }
+        }
+      },
+      {
+        "seed": 22110,
+        "rules": {
+          "dot": {
+            "correct": 0.9345703125,
+            "spurious": 0.0126953125
+          },
+          "minimum": {
+            "correct": 0.94140625,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "correct": 0.947265625,
+            "spurious": 0.0126953125
+          },
+          "cyclic_flux": {
+            "correct": 0.935546875,
+            "spurious": 0.0048828125
+          }
+        }
+      },
+      {
+        "seed": 22111,
+        "rules": {
+          "dot": {
+            "correct": 0.9306640625,
+            "spurious": 0.0126953125
+          },
+          "minimum": {
+            "correct": 0.943359375,
+            "spurious": 0.00390625
+          },
+          "soft_min": {
+            "correct": 0.9443359375,
+            "spurious": 0.00390625
+          },
+          "flux": {
+            "correct": 0.93359375,
+            "spurious": 0.013671875
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.0068359375
+          }
+        }
+      },
+      {
+        "seed": 22112,
+        "rules": {
+          "dot": {
+            "correct": 0.939453125,
+            "spurious": 0.0048828125
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "correct": 0.93359375,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.0078125
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.0029296875
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "correct": 0.9420572916666666,
+        "spurious": 0.011067708333333334
+      },
+      "minimum": {
+        "correct": 0.9384765625,
+        "spurious": 0.0020345052083333335
+      },
+      "soft_min": {
+        "correct": 0.9413248697916666,
+        "spurious": 0.0022786458333333335
+      },
+      "flux": {
+        "correct": 0.9447428385416666,
+        "spurious": 0.014078776041666666
+      },
+      "cyclic_flux": {
+        "correct": 0.939697265625,
+        "spurious": 0.005940755208333333
+      }
+    }
+  },
+  "0.5": {
+    "rows": [
+      {
+        "seed": 22101,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.07421875
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.0107421875
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.0146484375
+          },
+          "flux": {
+            "correct": 0.9453125,
+            "spurious": 0.099609375
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.0439453125
+          }
+        }
+      },
+      {
+        "seed": 22102,
+        "rules": {
+          "dot": {
+            "correct": 0.955078125,
+            "spurious": 0.0859375
+          },
+          "minimum": {
+            "correct": 0.931640625,
+            "spurious": 0.009765625
+          },
+          "soft_min": {
+            "correct": 0.947265625,
+            "spurious": 0.0146484375
+          },
+          "flux": {
+            "correct": 0.951171875,
+            "spurious": 0.109375
+          },
+          "cyclic_flux": {
+            "correct": 0.951171875,
+            "spurious": 0.044921875
+          }
+        }
+      },
+      {
+        "seed": 22103,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.09375
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.017578125
+          },
+          "soft_min": {
+            "correct": 0.9404296875,
+            "spurious": 0.0234375
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.1259765625
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.0517578125
+          }
+        }
+      },
+      {
+        "seed": 22104,
+        "rules": {
+          "dot": {
+            "correct": 0.943359375,
+            "spurious": 0.0927734375
+          },
+          "minimum": {
+            "correct": 0.9365234375,
+            "spurious": 0.0087890625
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.0107421875
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.11328125
+          },
+          "cyclic_flux": {
+            "correct": 0.94140625,
+            "spurious": 0.04296875
+          }
+        }
+      },
+      {
+        "seed": 22105,
+        "rules": {
+          "dot": {
+            "correct": 0.9638671875,
+            "spurious": 0.09765625
+          },
+          "minimum": {
+            "correct": 0.951171875,
+            "spurious": 0.0126953125
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.0126953125
+          },
+          "flux": {
+            "correct": 0.9609375,
+            "spurious": 0.142578125
+          },
+          "cyclic_flux": {
+            "correct": 0.9609375,
+            "spurious": 0.052734375
+          }
+        }
+      },
+      {
+        "seed": 22106,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.087890625
+          },
+          "minimum": {
+            "correct": 0.9287109375,
+            "spurious": 0.013671875
+          },
+          "soft_min": {
+            "correct": 0.9326171875,
+            "spurious": 0.0146484375
+          },
+          "flux": {
+            "correct": 0.9287109375,
+            "spurious": 0.095703125
+          },
+          "cyclic_flux": {
+            "correct": 0.9306640625,
+            "spurious": 0.05078125
+          }
+        }
+      },
+      {
+        "seed": 22107,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.099609375
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.0087890625
+          },
+          "soft_min": {
+            "correct": 0.9365234375,
+            "spurious": 0.0146484375
+          },
+          "flux": {
+            "correct": 0.9423828125,
+            "spurious": 0.103515625
+          },
+          "cyclic_flux": {
+            "correct": 0.923828125,
+            "spurious": 0.052734375
+          }
+        }
+      },
+      {
+        "seed": 22108,
+        "rules": {
+          "dot": {
+            "correct": 0.947265625,
+            "spurious": 0.0966796875
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.0146484375
+          },
+          "soft_min": {
+            "correct": 0.9453125,
+            "spurious": 0.0185546875
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.1318359375
+          },
+          "cyclic_flux": {
+            "correct": 0.9462890625,
+            "spurious": 0.0537109375
+          }
+        }
+      },
+      {
+        "seed": 22109,
+        "rules": {
+          "dot": {
+            "correct": 0.9384765625,
+            "spurious": 0.08984375
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.0185546875
+          },
+          "soft_min": {
+            "correct": 0.9306640625,
+            "spurious": 0.0224609375
+          },
+          "flux": {
+            "correct": 0.9326171875,
+            "spurious": 0.103515625
+          },
+          "cyclic_flux": {
+            "correct": 0.9345703125,
+            "spurious": 0.05078125
+          }
+        }
+      },
+      {
+        "seed": 22110,
+        "rules": {
+          "dot": {
+            "correct": 0.9345703125,
+            "spurious": 0.083984375
+          },
+          "minimum": {
+            "correct": 0.94140625,
+            "spurious": 0.0107421875
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.0146484375
+          },
+          "flux": {
+            "correct": 0.947265625,
+            "spurious": 0.1044921875
+          },
+          "cyclic_flux": {
+            "correct": 0.935546875,
+            "spurious": 0.048828125
+          }
+        }
+      },
+      {
+        "seed": 22111,
+        "rules": {
+          "dot": {
+            "correct": 0.9306640625,
+            "spurious": 0.10546875
+          },
+          "minimum": {
+            "correct": 0.943359375,
+            "spurious": 0.0146484375
+          },
+          "soft_min": {
+            "correct": 0.9443359375,
+            "spurious": 0.021484375
+          },
+          "flux": {
+            "correct": 0.93359375,
+            "spurious": 0.123046875
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.064453125
+          }
+        }
+      },
+      {
+        "seed": 22112,
+        "rules": {
+          "dot": {
+            "correct": 0.939453125,
+            "spurious": 0.0927734375
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.0166015625
+          },
+          "soft_min": {
+            "correct": 0.93359375,
+            "spurious": 0.017578125
+          },
+          "flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.11328125
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.0576171875
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "correct": 0.9420572916666666,
+        "spurious": 0.09171549479166667
+      },
+      "minimum": {
+        "correct": 0.9384765625,
+        "spurious": 0.013102213541666666
+      },
+      "soft_min": {
+        "correct": 0.9413248697916666,
+        "spurious": 0.016682942708333332
+      },
+      "flux": {
+        "correct": 0.9447428385416666,
+        "spurious": 0.11385091145833333
+      },
+      "cyclic_flux": {
+        "correct": 0.939697265625,
+        "spurious": 0.05126953125
+      }
+    }
+  },
+  "0.8": {
+    "rows": [
+      {
+        "seed": 22101,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.6279296875
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.4697265625
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.4921875
+          },
+          "flux": {
+            "correct": 0.9453125,
+            "spurious": 0.666015625
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.5849609375
+          }
+        }
+      },
+      {
+        "seed": 22102,
+        "rules": {
+          "dot": {
+            "correct": 0.955078125,
+            "spurious": 0.6015625
+          },
+          "minimum": {
+            "correct": 0.931640625,
+            "spurious": 0.458984375
+          },
+          "soft_min": {
+            "correct": 0.947265625,
+            "spurious": 0.470703125
+          },
+          "flux": {
+            "correct": 0.951171875,
+            "spurious": 0.6318359375
+          },
+          "cyclic_flux": {
+            "correct": 0.951171875,
+            "spurious": 0.5537109375
+          }
+        }
+      },
+      {
+        "seed": 22103,
+        "rules": {
+          "dot": {
+            "correct": 0.9443359375,
+            "spurious": 0.6328125
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.439453125
+          },
+          "soft_min": {
+            "correct": 0.9404296875,
+            "spurious": 0.4794921875
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.658203125
+          },
+          "cyclic_flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.5927734375
+          }
+        }
+      },
+      {
+        "seed": 22104,
+        "rules": {
+          "dot": {
+            "correct": 0.943359375,
+            "spurious": 0.580078125
+          },
+          "minimum": {
+            "correct": 0.9365234375,
+            "spurious": 0.423828125
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.4443359375
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.6142578125
+          },
+          "cyclic_flux": {
+            "correct": 0.94140625,
+            "spurious": 0.5400390625
+          }
+        }
+      },
+      {
+        "seed": 22105,
+        "rules": {
+          "dot": {
+            "correct": 0.9638671875,
+            "spurious": 0.6494140625
+          },
+          "minimum": {
+            "correct": 0.951171875,
+            "spurious": 0.4892578125
+          },
+          "soft_min": {
+            "correct": 0.951171875,
+            "spurious": 0.5126953125
+          },
+          "flux": {
+            "correct": 0.9609375,
+            "spurious": 0.6640625
+          },
+          "cyclic_flux": {
+            "correct": 0.9609375,
+            "spurious": 0.6025390625
+          }
+        }
+      },
+      {
+        "seed": 22106,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.6064453125
+          },
+          "minimum": {
+            "correct": 0.9287109375,
+            "spurious": 0.46484375
+          },
+          "soft_min": {
+            "correct": 0.9326171875,
+            "spurious": 0.46875
+          },
+          "flux": {
+            "correct": 0.9287109375,
+            "spurious": 0.6220703125
+          },
+          "cyclic_flux": {
+            "correct": 0.9306640625,
+            "spurious": 0.56640625
+          }
+        }
+      },
+      {
+        "seed": 22107,
+        "rules": {
+          "dot": {
+            "correct": 0.931640625,
+            "spurious": 0.5966796875
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.4755859375
+          },
+          "soft_min": {
+            "correct": 0.9365234375,
+            "spurious": 0.4755859375
+          },
+          "flux": {
+            "correct": 0.9423828125,
+            "spurious": 0.650390625
+          },
+          "cyclic_flux": {
+            "correct": 0.923828125,
+            "spurious": 0.5595703125
+          }
+        }
+      },
+      {
+        "seed": 22108,
+        "rules": {
+          "dot": {
+            "correct": 0.947265625,
+            "spurious": 0.6416015625
+          },
+          "minimum": {
+            "correct": 0.9482421875,
+            "spurious": 0.4453125
+          },
+          "soft_min": {
+            "correct": 0.9453125,
+            "spurious": 0.4814453125
+          },
+          "flux": {
+            "correct": 0.9501953125,
+            "spurious": 0.63671875
+          },
+          "cyclic_flux": {
+            "correct": 0.9462890625,
+            "spurious": 0.5966796875
+          }
+        }
+      },
+      {
+        "seed": 22109,
+        "rules": {
+          "dot": {
+            "correct": 0.9384765625,
+            "spurious": 0.61328125
+          },
+          "minimum": {
+            "correct": 0.9306640625,
+            "spurious": 0.4345703125
+          },
+          "soft_min": {
+            "correct": 0.9306640625,
+            "spurious": 0.447265625
+          },
+          "flux": {
+            "correct": 0.9326171875,
+            "spurious": 0.6533203125
+          },
+          "cyclic_flux": {
+            "correct": 0.9345703125,
+            "spurious": 0.5576171875
+          }
+        }
+      },
+      {
+        "seed": 22110,
+        "rules": {
+          "dot": {
+            "correct": 0.9345703125,
+            "spurious": 0.6015625
+          },
+          "minimum": {
+            "correct": 0.94140625,
+            "spurious": 0.455078125
+          },
+          "soft_min": {
+            "correct": 0.94140625,
+            "spurious": 0.4599609375
+          },
+          "flux": {
+            "correct": 0.947265625,
+            "spurious": 0.642578125
+          },
+          "cyclic_flux": {
+            "correct": 0.935546875,
+            "spurious": 0.5693359375
+          }
+        }
+      },
+      {
+        "seed": 22111,
+        "rules": {
+          "dot": {
+            "correct": 0.9306640625,
+            "spurious": 0.5888671875
+          },
+          "minimum": {
+            "correct": 0.943359375,
+            "spurious": 0.4658203125
+          },
+          "soft_min": {
+            "correct": 0.9443359375,
+            "spurious": 0.4814453125
+          },
+          "flux": {
+            "correct": 0.93359375,
+            "spurious": 0.6123046875
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.5517578125
+          }
+        }
+      },
+      {
+        "seed": 22112,
+        "rules": {
+          "dot": {
+            "correct": 0.939453125,
+            "spurious": 0.6142578125
+          },
+          "minimum": {
+            "correct": 0.935546875,
+            "spurious": 0.49609375
+          },
+          "soft_min": {
+            "correct": 0.93359375,
+            "spurious": 0.4970703125
+          },
+          "flux": {
+            "correct": 0.9443359375,
+            "spurious": 0.6455078125
+          },
+          "cyclic_flux": {
+            "correct": 0.931640625,
+            "spurious": 0.58203125
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "correct": 0.9420572916666666,
+        "spurious": 0.6128743489583334
+      },
+      "minimum": {
+        "correct": 0.9384765625,
+        "spurious": 0.4598795572916667
+      },
+      "soft_min": {
+        "correct": 0.9413248697916666,
+        "spurious": 0.4759114583333333
+      },
+      "flux": {
+        "correct": 0.9447428385416666,
+        "spurious": 0.6414388020833334
+      },
+      "cyclic_flux": {
+        "correct": 0.939697265625,
+        "spurious": 0.5714518229166666
+      }
+    }
+  }
+}

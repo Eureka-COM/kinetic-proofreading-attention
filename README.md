@@ -143,6 +143,12 @@ At length 8,192, a 125M-class model with six adjacent-block KPA layers, three FL
 
 The effect of initializing local gate biases at −1.52 reversed with learning rate at 40.96M tokens. Relative to zero initialization this helped in all six seeds at peak LR 0.001 and hurt in all six at 0.0006. In the follow-up at 0.0006, local KPA led the zero-bias local gate at 10.49M tokens (139.60 vs. 162.81 held-out PPL), then trailed at 40.96M (59.61 vs. 53.77). KPA also processed 4.2% fewer tokens per second. All arms used six local layers, three FLA layers and three global gated layers. These comparisons hold training tokens fixed.
 
+### Can proofreading improve memory updates?
+
+[Mechanism tests and research priorities (Japanese)](research/kpa_directions/README.md) · [Interactive comparisons](research/kpa_directions/comparison.html) · [Protocols](research/kpa_directions/PROTOCOL.md)
+
+In synthetic CPU tests, neither original nor cyclically averaged KPA flux met the criteria for routing writes to similar keys. At 8,192 keys, exact top-four pruning still required an estimated 84.35% of key coordinates with 32-key tiles. Independent observations helped a simple field-wise check reject confusing lookups, but the benefit fell sharply with correlated errors. These are untrained mechanism tests. They do not measure language-model quality or GPU speed.
+
 ## Repository Structure
 
 ```text

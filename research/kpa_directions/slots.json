@@ -1,0 +1,1250 @@
+{
+  "1": {
+    "bytes": 4672,
+    "thresholds": {
+      "dot": 0.6388178766763879,
+      "minimum": 0.470423965768879,
+      "soft_min": 0.4431654452330429,
+      "flux": 0.07616826766481322,
+      "cyclic_flux": 0.12808985668616735
+    },
+    "rows": [
+      {
+        "seed": 16101,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9921875,
+            "correct": 0.9296875,
+            "spurious": 0.1435546875
+          },
+          "minimum": {
+            "top1": 0.9814453125,
+            "correct": 0.9462890625,
+            "spurious": 0.0634765625
+          },
+          "soft_min": {
+            "top1": 0.9921875,
+            "correct": 0.943359375,
+            "spurious": 0.05859375
+          },
+          "flux": {
+            "top1": 0.9921875,
+            "correct": 0.9462890625,
+            "spurious": 0.134765625
+          },
+          "cyclic_flux": {
+            "top1": 0.9921875,
+            "correct": 0.93359375,
+            "spurious": 0.103515625
+          }
+        }
+      },
+      {
+        "seed": 16102,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.98828125,
+            "correct": 0.9326171875,
+            "spurious": 0.1455078125
+          },
+          "minimum": {
+            "top1": 0.978515625,
+            "correct": 0.9404296875,
+            "spurious": 0.0615234375
+          },
+          "soft_min": {
+            "top1": 0.98828125,
+            "correct": 0.9375,
+            "spurious": 0.0576171875
+          },
+          "flux": {
+            "top1": 0.98828125,
+            "correct": 0.9462890625,
+            "spurious": 0.1318359375
+          },
+          "cyclic_flux": {
+            "top1": 0.98828125,
+            "correct": 0.9345703125,
+            "spurious": 0.1044921875
+          }
+        }
+      },
+      {
+        "seed": 16103,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.986328125,
+            "correct": 0.93359375,
+            "spurious": 0.1298828125
+          },
+          "minimum": {
+            "top1": 0.98046875,
+            "correct": 0.9404296875,
+            "spurious": 0.0693359375
+          },
+          "soft_min": {
+            "top1": 0.986328125,
+            "correct": 0.9365234375,
+            "spurious": 0.064453125
+          },
+          "flux": {
+            "top1": 0.986328125,
+            "correct": 0.943359375,
+            "spurious": 0.123046875
+          },
+          "cyclic_flux": {
+            "top1": 0.986328125,
+            "correct": 0.9287109375,
+            "spurious": 0.0859375
+          }
+        }
+      },
+      {
+        "seed": 16104,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9892578125,
+            "correct": 0.93359375,
+            "spurious": 0.1357421875
+          },
+          "minimum": {
+            "top1": 0.98046875,
+            "correct": 0.94921875,
+            "spurious": 0.0537109375
+          },
+          "soft_min": {
+            "top1": 0.9892578125,
+            "correct": 0.9453125,
+            "spurious": 0.0517578125
+          },
+          "flux": {
+            "top1": 0.9892578125,
+            "correct": 0.9453125,
+            "spurious": 0.1357421875
+          },
+          "cyclic_flux": {
+            "top1": 0.9892578125,
+            "correct": 0.9326171875,
+            "spurious": 0.095703125
+          }
+        }
+      },
+      {
+        "seed": 16105,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9912109375,
+            "correct": 0.9482421875,
+            "spurious": 0.1826171875
+          },
+          "minimum": {
+            "top1": 0.9853515625,
+            "correct": 0.953125,
+            "spurious": 0.0771484375
+          },
+          "soft_min": {
+            "top1": 0.9912109375,
+            "correct": 0.955078125,
+            "spurious": 0.0732421875
+          },
+          "flux": {
+            "top1": 0.9912109375,
+            "correct": 0.95703125,
+            "spurious": 0.177734375
+          },
+          "cyclic_flux": {
+            "top1": 0.9912109375,
+            "correct": 0.951171875,
+            "spurious": 0.1181640625
+          }
+        }
+      },
+      {
+        "seed": 16106,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.990234375,
+            "correct": 0.9287109375,
+            "spurious": 0.16015625
+          },
+          "minimum": {
+            "top1": 0.9833984375,
+            "correct": 0.935546875,
+            "spurious": 0.072265625
+          },
+          "soft_min": {
+            "top1": 0.990234375,
+            "correct": 0.931640625,
+            "spurious": 0.0634765625
+          },
+          "flux": {
+            "top1": 0.990234375,
+            "correct": 0.9541015625,
+            "spurious": 0.1455078125
+          },
+          "cyclic_flux": {
+            "top1": 0.990234375,
+            "correct": 0.9296875,
+            "spurious": 0.1103515625
+          }
+        }
+      },
+      {
+        "seed": 16107,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9912109375,
+            "correct": 0.94140625,
+            "spurious": 0.1337890625
+          },
+          "minimum": {
+            "top1": 0.9794921875,
+            "correct": 0.9462890625,
+            "spurious": 0.060546875
+          },
+          "soft_min": {
+            "top1": 0.9912109375,
+            "correct": 0.9453125,
+            "spurious": 0.0556640625
+          },
+          "flux": {
+            "top1": 0.9912109375,
+            "correct": 0.955078125,
+            "spurious": 0.138671875
+          },
+          "cyclic_flux": {
+            "top1": 0.9912109375,
+            "correct": 0.94140625,
+            "spurious": 0.0888671875
+          }
+        }
+      },
+      {
+        "seed": 16108,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9921875,
+            "correct": 0.93359375,
+            "spurious": 0.1435546875
+          },
+          "minimum": {
+            "top1": 0.98046875,
+            "correct": 0.9443359375,
+            "spurious": 0.072265625
+          },
+          "soft_min": {
+            "top1": 0.9921875,
+            "correct": 0.943359375,
+            "spurious": 0.0625
+          },
+          "flux": {
+            "top1": 0.9921875,
+            "correct": 0.9521484375,
+            "spurious": 0.1416015625
+          },
+          "cyclic_flux": {
+            "top1": 0.9921875,
+            "correct": 0.9326171875,
+            "spurious": 0.0986328125
+          }
+        }
+      },
+      {
+        "seed": 16109,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9814453125,
+            "correct": 0.943359375,
+            "spurious": 0.126953125
+          },
+          "minimum": {
+            "top1": 0.9755859375,
+            "correct": 0.955078125,
+            "spurious": 0.05859375
+          },
+          "soft_min": {
+            "top1": 0.9814453125,
+            "correct": 0.9541015625,
+            "spurious": 0.05859375
+          },
+          "flux": {
+            "top1": 0.9814453125,
+            "correct": 0.9541015625,
+            "spurious": 0.1298828125
+          },
+          "cyclic_flux": {
+            "top1": 0.9814453125,
+            "correct": 0.9443359375,
+            "spurious": 0.08203125
+          }
+        }
+      },
+      {
+        "seed": 16110,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9775390625,
+            "correct": 0.94140625,
+            "spurious": 0.130859375
+          },
+          "minimum": {
+            "top1": 0.9677734375,
+            "correct": 0.9423828125,
+            "spurious": 0.0517578125
+          },
+          "soft_min": {
+            "top1": 0.9775390625,
+            "correct": 0.9404296875,
+            "spurious": 0.048828125
+          },
+          "flux": {
+            "top1": 0.9775390625,
+            "correct": 0.9609375,
+            "spurious": 0.1220703125
+          },
+          "cyclic_flux": {
+            "top1": 0.9775390625,
+            "correct": 0.9365234375,
+            "spurious": 0.08203125
+          }
+        }
+      },
+      {
+        "seed": 16111,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9931640625,
+            "correct": 0.935546875,
+            "spurious": 0.1435546875
+          },
+          "minimum": {
+            "top1": 0.9794921875,
+            "correct": 0.9296875,
+            "spurious": 0.06640625
+          },
+          "soft_min": {
+            "top1": 0.9931640625,
+            "correct": 0.9248046875,
+            "spurious": 0.0634765625
+          },
+          "flux": {
+            "top1": 0.9931640625,
+            "correct": 0.955078125,
+            "spurious": 0.1337890625
+          },
+          "cyclic_flux": {
+            "top1": 0.9931640625,
+            "correct": 0.9365234375,
+            "spurious": 0.091796875
+          }
+        }
+      },
+      {
+        "seed": 16112,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9892578125,
+            "correct": 0.9384765625,
+            "spurious": 0.1328125
+          },
+          "minimum": {
+            "top1": 0.9794921875,
+            "correct": 0.9384765625,
+            "spurious": 0.0654296875
+          },
+          "soft_min": {
+            "top1": 0.9892578125,
+            "correct": 0.9423828125,
+            "spurious": 0.05078125
+          },
+          "flux": {
+            "top1": 0.9892578125,
+            "correct": 0.947265625,
+            "spurious": 0.1220703125
+          },
+          "cyclic_flux": {
+            "top1": 0.9892578125,
+            "correct": 0.94140625,
+            "spurious": 0.078125
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "top1": 0.988525390625,
+        "correct": 0.9366861979166666,
+        "spurious": 0.14241536458333334,
+        "advance": false
+      },
+      "minimum": {
+        "top1": 0.9793294270833334,
+        "correct": 0.9434407552083334,
+        "spurious": 0.06437174479166667,
+        "advance": false
+      },
+      "soft_min": {
+        "top1": 0.988525390625,
+        "correct": 0.941650390625,
+        "spurious": 0.05908203125,
+        "advance": false
+      },
+      "flux": {
+        "top1": 0.988525390625,
+        "correct": 0.951416015625,
+        "spurious": 0.13639322916666666,
+        "advance": false
+      },
+      "cyclic_flux": {
+        "top1": 0.988525390625,
+        "correct": 0.9369303385416666,
+        "spurious": 0.094970703125,
+        "advance": false
+      }
+    }
+  },
+  "2": {
+    "bytes": 8768,
+    "thresholds": {
+      "dot": 0.7852930439038689,
+      "minimum": 0.6779820667819566,
+      "soft_min": 0.6201614793586429,
+      "flux": 0.6019124771030733,
+      "cyclic_flux": 0.6219039367940792
+    },
+    "rows": [
+      {
+        "seed": 16101,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.9326171875,
+            "spurious": 0.0107421875
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.939453125,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.9404296875,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.94140625,
+            "spurious": 0.0166015625
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.93359375,
+            "spurious": 0.005859375
+          }
+        }
+      },
+      {
+        "seed": 16102,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9345703125,
+            "spurious": 0.021484375
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.9267578125,
+            "spurious": 0.0068359375
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9423828125,
+            "spurious": 0.0068359375
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.939453125,
+            "spurious": 0.0244140625
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.935546875,
+            "spurious": 0.015625
+          }
+        }
+      },
+      {
+        "seed": 16103,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.939453125,
+            "spurious": 0.0126953125
+          },
+          "minimum": {
+            "top1": 0.998046875,
+            "correct": 0.9443359375,
+            "spurious": 0.005859375
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.005859375
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.951171875,
+            "spurious": 0.0126953125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.939453125,
+            "spurious": 0.009765625
+          }
+        }
+      },
+      {
+        "seed": 16104,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.998046875,
+            "correct": 0.9287109375,
+            "spurious": 0.01171875
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.9375,
+            "spurious": 0.0029296875
+          },
+          "soft_min": {
+            "top1": 0.998046875,
+            "correct": 0.935546875,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "top1": 0.998046875,
+            "correct": 0.943359375,
+            "spurious": 0.017578125
+          },
+          "cyclic_flux": {
+            "top1": 0.998046875,
+            "correct": 0.9287109375,
+            "spurious": 0.00390625
+          }
+        }
+      },
+      {
+        "seed": 16105,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.951171875,
+            "spurious": 0.01953125
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9560546875,
+            "spurious": 0.0048828125
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9599609375,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9609375,
+            "spurious": 0.01953125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9541015625,
+            "spurious": 0.01171875
+          }
+        }
+      },
+      {
+        "seed": 16106,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.9384765625,
+            "spurious": 0.01953125
+          },
+          "minimum": {
+            "top1": 0.998046875,
+            "correct": 0.931640625,
+            "spurious": 0.0029296875
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.93359375,
+            "spurious": 0.00390625
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9443359375,
+            "spurious": 0.021484375
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.935546875,
+            "spurious": 0.0107421875
+          }
+        }
+      },
+      {
+        "seed": 16107,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.953125,
+            "spurious": 0.0185546875
+          },
+          "minimum": {
+            "top1": 0.998046875,
+            "correct": 0.93359375,
+            "spurious": 0.00390625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.947265625,
+            "spurious": 0.00390625
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9609375,
+            "spurious": 0.0234375
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9482421875,
+            "spurious": 0.005859375
+          }
+        }
+      },
+      {
+        "seed": 16108,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.935546875,
+            "spurious": 0.017578125
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.9443359375,
+            "spurious": 0.00390625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9462890625,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.01953125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9345703125,
+            "spurious": 0.0068359375
+          }
+        }
+      },
+      {
+        "seed": 16109,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9560546875,
+            "spurious": 0.0146484375
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.94921875,
+            "spurious": 0.00390625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9482421875,
+            "spurious": 0.0029296875
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9560546875,
+            "spurious": 0.01953125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9541015625,
+            "spurious": 0.0087890625
+          }
+        }
+      },
+      {
+        "seed": 16110,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.9580078125,
+            "spurious": 0.0185546875
+          },
+          "minimum": {
+            "top1": 0.998046875,
+            "correct": 0.9365234375,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.953125,
+            "spurious": 0.0048828125
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9609375,
+            "spurious": 0.021484375
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9580078125,
+            "spurious": 0.0107421875
+          }
+        }
+      },
+      {
+        "seed": 16111,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.93359375,
+            "spurious": 0.0166015625
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.935546875,
+            "spurious": 0.00390625
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.9287109375,
+            "spurious": 0.005859375
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9501953125,
+            "spurious": 0.01953125
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9345703125,
+            "spurious": 0.0107421875
+          }
+        }
+      },
+      {
+        "seed": 16112,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9521484375,
+            "spurious": 0.009765625
+          },
+          "minimum": {
+            "top1": 0.998046875,
+            "correct": 0.939453125,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9482421875,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.013671875
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.951171875,
+            "spurious": 0.0068359375
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "top1": 0.99951171875,
+        "correct": 0.9427897135416666,
+        "spurious": 0.015950520833333332,
+        "advance": false
+      },
+      "minimum": {
+        "top1": 0.9986979166666666,
+        "correct": 0.9395345052083334,
+        "spurious": 0.0035807291666666665,
+        "advance": true
+      },
+      "soft_min": {
+        "top1": 0.99951171875,
+        "correct": 0.9440104166666666,
+        "spurious": 0.00390625,
+        "advance": true
+      },
+      "flux": {
+        "top1": 0.99951171875,
+        "correct": 0.9497884114583334,
+        "spurious": 0.019124348958333332,
+        "advance": false
+      },
+      "cyclic_flux": {
+        "top1": 0.99951171875,
+        "correct": 0.9423014322916666,
+        "spurious": 0.008951822916666666,
+        "advance": true
+      }
+    }
+  },
+  "32": {
+    "bytes": 131648,
+    "thresholds": {
+      "dot": 0.8400790510528982,
+      "minimum": 0.7584336842803407,
+      "soft_min": 0.6875299800197409,
+      "flux": 0.764607482189817,
+      "cyclic_flux": 0.7772912206909623
+    },
+    "rows": [
+      {
+        "seed": 16101,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.0009765625
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9326171875,
+            "spurious": 0.0009765625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9326171875,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.953125,
+            "spurious": 0.00390625
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9462890625,
+            "spurious": 0.0009765625
+          }
+        }
+      },
+      {
+        "seed": 16102,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.005859375
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.931640625,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.0
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9453125,
+            "spurious": 0.009765625
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9443359375,
+            "spurious": 0.001953125
+          }
+        }
+      },
+      {
+        "seed": 16103,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.94140625,
+            "spurious": 0.0029296875
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.94921875,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.94140625,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9423828125,
+            "spurious": 0.001953125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.939453125,
+            "spurious": 0.001953125
+          }
+        }
+      },
+      {
+        "seed": 16104,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9365234375,
+            "spurious": 0.0009765625
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9306640625,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9296875,
+            "spurious": 0.0
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.935546875,
+            "spurious": 0.00390625
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9375,
+            "spurious": 0.0
+          }
+        }
+      },
+      {
+        "seed": 16105,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.955078125,
+            "spurious": 0.0048828125
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.951171875,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.953125,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9580078125,
+            "spurious": 0.0048828125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.955078125,
+            "spurious": 0.0029296875
+          }
+        }
+      },
+      {
+        "seed": 16106,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.9375,
+            "spurious": 0.00390625
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.94140625,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.9384765625,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9501953125,
+            "spurious": 0.0029296875
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.939453125,
+            "spurious": 0.0029296875
+          }
+        }
+      },
+      {
+        "seed": 16107,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.958984375,
+            "spurious": 0.005859375
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9462890625,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.94921875,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9609375,
+            "spurious": 0.005859375
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9580078125,
+            "spurious": 0.001953125
+          }
+        }
+      },
+      {
+        "seed": 16108,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.943359375,
+            "spurious": 0.005859375
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9375,
+            "spurious": 0.0009765625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9404296875,
+            "spurious": 0.0
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9501953125,
+            "spurious": 0.0068359375
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.9384765625,
+            "spurious": 0.0029296875
+          }
+        }
+      },
+      {
+        "seed": 16109,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.95703125,
+            "spurious": 0.0048828125
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9482421875,
+            "spurious": 0.001953125
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9541015625,
+            "spurious": 0.001953125
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9609375,
+            "spurious": 0.0048828125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.95703125,
+            "spurious": 0.00390625
+          }
+        }
+      },
+      {
+        "seed": 16110,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.953125,
+            "spurious": 0.001953125
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.947265625,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.9501953125,
+            "spurious": 0.0
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9609375,
+            "spurious": 0.0068359375
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.953125,
+            "spurious": 0.001953125
+          }
+        }
+      },
+      {
+        "seed": 16111,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 0.9990234375,
+            "correct": 0.94140625,
+            "spurious": 0.00390625
+          },
+          "minimum": {
+            "top1": 0.9990234375,
+            "correct": 0.92578125,
+            "spurious": 0.0
+          },
+          "soft_min": {
+            "top1": 0.9990234375,
+            "correct": 0.927734375,
+            "spurious": 0.0
+          },
+          "flux": {
+            "top1": 0.9990234375,
+            "correct": 0.943359375,
+            "spurious": 0.0048828125
+          },
+          "cyclic_flux": {
+            "top1": 0.9990234375,
+            "correct": 0.9365234375,
+            "spurious": 0.001953125
+          }
+        }
+      },
+      {
+        "seed": 16112,
+        "shortlist": 1.0,
+        "rules": {
+          "dot": {
+            "top1": 1.0,
+            "correct": 0.9521484375,
+            "spurious": 0.0029296875
+          },
+          "minimum": {
+            "top1": 1.0,
+            "correct": 0.9345703125,
+            "spurious": 0.0009765625
+          },
+          "soft_min": {
+            "top1": 1.0,
+            "correct": 0.9345703125,
+            "spurious": 0.0009765625
+          },
+          "flux": {
+            "top1": 1.0,
+            "correct": 0.9404296875,
+            "spurious": 0.0048828125
+          },
+          "cyclic_flux": {
+            "top1": 1.0,
+            "correct": 0.951171875,
+            "spurious": 0.001953125
+          }
+        }
+      }
+    ],
+    "summary": {
+      "dot": {
+        "top1": 0.999755859375,
+        "correct": 0.9471028645833334,
+        "spurious": 0.0037434895833333335,
+        "advance": false
+      },
+      "minimum": {
+        "top1": 0.9996744791666666,
+        "correct": 0.939697265625,
+        "spurious": 0.0005696614583333334,
+        "advance": false
+      },
+      "soft_min": {
+        "top1": 0.999755859375,
+        "correct": 0.9413248697916666,
+        "spurious": 0.000732421875,
+        "advance": false
+      },
+      "flux": {
+        "top1": 0.999755859375,
+        "correct": 0.9501139322916666,
+        "spurious": 0.005126953125,
+        "advance": false
+      },
+      "cyclic_flux": {
+        "top1": 0.999755859375,
+        "correct": 0.9463704427083334,
+        "spurious": 0.0021158854166666665,
+        "advance": false
+      }
+    }
+  }
+}

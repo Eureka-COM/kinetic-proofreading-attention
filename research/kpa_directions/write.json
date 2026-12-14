@@ -1,0 +1,1718 @@
+{
+  "events": 2048,
+  "seeds": [
+    1289,
+    2243,
+    3671,
+    4799,
+    6029,
+    7753
+  ],
+  "sizes": {
+    "32": {
+      "limits": {
+        "dot": 0.839373717849578,
+        "minimum": 0.756089430603413,
+        "soft_min": 0.6865299867079034,
+        "flux": 0.7683246934921345,
+        "cyclic_flux": 0.7778646357658444
+      },
+      "clean": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.9521484375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 1.0
+              },
+              "minimum": {
+                "correct": 0.95703125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 1.0
+              },
+              "soft_min": {
+                "correct": 0.951171875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 1.0
+              },
+              "flux": {
+                "correct": 0.958984375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "cyclic_flux": {
+                "correct": 0.94921875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 1.0
+              }
+            },
+            "delta": {
+              "grouped": 0.125,
+              "independent": 0.96875
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.9599609375,
+                "spurious": 0.0087890625,
+                "misroute": 0.0,
+                "latest": 1.0
+              },
+              "minimum": {
+                "correct": 0.9521484375,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.96875
+              },
+              "soft_min": {
+                "correct": 0.9560546875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "flux": {
+                "correct": 0.955078125,
+                "spurious": 0.0078125,
+                "misroute": 0.0009765625,
+                "latest": 1.0
+              },
+              "cyclic_flux": {
+                "correct": 0.955078125,
+                "spurious": 0.0078125,
+                "misroute": 0.0,
+                "latest": 1.0
+              }
+            },
+            "delta": {
+              "grouped": 0.15625,
+              "independent": 0.96875
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.94921875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 1.0
+              },
+              "minimum": {
+                "correct": 0.935546875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.90625
+              },
+              "soft_min": {
+                "correct": 0.9404296875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "flux": {
+                "correct": 0.939453125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "cyclic_flux": {
+                "correct": 0.9462890625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 1.0
+              }
+            },
+            "delta": {
+              "grouped": 0.125,
+              "independent": 1.0
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.95703125,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.90625
+              },
+              "minimum": {
+                "correct": 0.9501953125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "soft_min": {
+                "correct": 0.9541015625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "flux": {
+                "correct": 0.9580078125,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "cyclic_flux": {
+                "correct": 0.9560546875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.90625
+              }
+            },
+            "delta": {
+              "grouped": 0.15625,
+              "independent": 1.0
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.951171875,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "minimum": {
+                "correct": 0.939453125,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.90625
+              },
+              "soft_min": {
+                "correct": 0.947265625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "flux": {
+                "correct": 0.9404296875,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "cyclic_flux": {
+                "correct": 0.9482421875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9375
+              }
+            },
+            "delta": {
+              "grouped": 0.125,
+              "independent": 0.96875
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.943359375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.90625
+              },
+              "minimum": {
+                "correct": 0.94140625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "soft_min": {
+                "correct": 0.9384765625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.90625
+              },
+              "flux": {
+                "correct": 0.9453125,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.90625
+              },
+              "cyclic_flux": {
+                "correct": 0.935546875,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.90625
+              }
+            },
+            "delta": {
+              "grouped": 0.125,
+              "independent": 1.0
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.9521484375,
+              "spurious": 0.0035807291666666665,
+              "misroute": 0.0,
+              "latest": 0.9583333333333334
+            },
+            "minimum": {
+              "correct": 0.9459635416666666,
+              "spurious": 0.0009765625,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.953125
+            },
+            "soft_min": {
+              "correct": 0.9479166666666666,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.0,
+              "latest": 0.9479166666666666
+            },
+            "flux": {
+              "correct": 0.9495442708333334,
+              "spurious": 0.00537109375,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.953125
+            },
+            "cyclic_flux": {
+              "correct": 0.9484049479166666,
+              "spurious": 0.0027669270833333335,
+              "misroute": 0.0,
+              "latest": 0.9583333333333334
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0,
+          "delta": {
+            "grouped": 0.13541666666666666,
+            "independent": 0.984375
+          }
+        }
+      },
+      "unreliable": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.7109375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "minimum": {
+                "correct": 0.71875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "soft_min": {
+                "correct": 0.7109375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "flux": {
+                "correct": 0.7177734375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "cyclic_flux": {
+                "correct": 0.708984375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.78125
+              }
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.716796875,
+                "spurious": 0.0087890625,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "minimum": {
+                "correct": 0.708984375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "soft_min": {
+                "correct": 0.7099609375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "flux": {
+                "correct": 0.71484375,
+                "spurious": 0.0078125,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "cyclic_flux": {
+                "correct": 0.7119140625,
+                "spurious": 0.0078125,
+                "misroute": 0.0,
+                "latest": 0.75
+              }
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.7138671875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "minimum": {
+                "correct": 0.705078125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.6875
+              },
+              "soft_min": {
+                "correct": 0.7080078125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "flux": {
+                "correct": 0.703125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "cyclic_flux": {
+                "correct": 0.7099609375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.78125
+              }
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.71875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.5
+              },
+              "minimum": {
+                "correct": 0.7138671875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.5625
+              },
+              "soft_min": {
+                "correct": 0.7158203125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.53125
+              },
+              "flux": {
+                "correct": 0.7177734375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.53125
+              },
+              "cyclic_flux": {
+                "correct": 0.716796875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.5
+              }
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.7138671875,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "minimum": {
+                "correct": 0.708984375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "soft_min": {
+                "correct": 0.7119140625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "flux": {
+                "correct": 0.70703125,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.78125
+              },
+              "cyclic_flux": {
+                "correct": 0.712890625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.78125
+              }
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 32,
+            "rules": {
+              "dot": {
+                "correct": 0.7177734375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "minimum": {
+                "correct": 0.7109375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.75
+              },
+              "soft_min": {
+                "correct": 0.7109375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "flux": {
+                "correct": 0.7138671875,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.71875
+              },
+              "cyclic_flux": {
+                "correct": 0.7109375,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.71875
+              }
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.71533203125,
+              "spurious": 0.0035807291666666665,
+              "misroute": 0.0,
+              "latest": 0.71875
+            },
+            "minimum": {
+              "correct": 0.7111002604166666,
+              "spurious": 0.0009765625,
+              "misroute": 0.0,
+              "latest": 0.7083333333333334
+            },
+            "soft_min": {
+              "correct": 0.7112630208333334,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.0,
+              "latest": 0.7083333333333334
+            },
+            "flux": {
+              "correct": 0.71240234375,
+              "spurious": 0.00537109375,
+              "misroute": 0.0,
+              "latest": 0.7135416666666666
+            },
+            "cyclic_flux": {
+              "correct": 0.7119140625,
+              "spurious": 0.0027669270833333335,
+              "misroute": 0.0,
+              "latest": 0.71875
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0
+        }
+      }
+    },
+    "128": {
+      "limits": {
+        "dot": 0.8383009553226648,
+        "minimum": 0.7423101319856104,
+        "soft_min": 0.6823182727807476,
+        "flux": 0.7646895251862333,
+        "cyclic_flux": 0.7723088068654301
+      },
+      "clean": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.9462890625,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.9453125
+              },
+              "minimum": {
+                "correct": 0.958984375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.984375
+              },
+              "soft_min": {
+                "correct": 0.9501953125,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.96875
+              },
+              "flux": {
+                "correct": 0.9462890625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0009765625,
+                "latest": 0.953125
+              },
+              "cyclic_flux": {
+                "correct": 0.94140625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.9453125
+              }
+            },
+            "delta": {
+              "grouped": 0.140625,
+              "independent": 0.4609375
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.94921875,
+                "spurious": 0.00390625,
+                "misroute": 0.0009765625,
+                "latest": 0.953125
+              },
+              "minimum": {
+                "correct": 0.962890625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9609375
+              },
+              "soft_min": {
+                "correct": 0.951171875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9609375
+              },
+              "flux": {
+                "correct": 0.9423828125,
+                "spurious": 0.0078125,
+                "misroute": 0.0,
+                "latest": 0.921875
+              },
+              "cyclic_flux": {
+                "correct": 0.9501953125,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.953125
+              }
+            },
+            "delta": {
+              "grouped": 0.1328125,
+              "independent": 0.4921875
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.955078125,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.9140625
+              },
+              "minimum": {
+                "correct": 0.9755859375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9765625
+              },
+              "soft_min": {
+                "correct": 0.96484375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9453125
+              },
+              "flux": {
+                "correct": 0.9521484375,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.9140625
+              },
+              "cyclic_flux": {
+                "correct": 0.9541015625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.90625
+              }
+            },
+            "delta": {
+              "grouped": 0.140625,
+              "independent": 0.4453125
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.9501953125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0009765625,
+                "latest": 0.953125
+              },
+              "minimum": {
+                "correct": 0.9677734375,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.9765625
+              },
+              "soft_min": {
+                "correct": 0.9521484375,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.96875
+              },
+              "flux": {
+                "correct": 0.947265625,
+                "spurious": 0.0048828125,
+                "misroute": 0.0009765625,
+                "latest": 0.953125
+              },
+              "cyclic_flux": {
+                "correct": 0.94921875,
+                "spurious": 0.00390625,
+                "misroute": 0.0009765625,
+                "latest": 0.9609375
+              }
+            },
+            "delta": {
+              "grouped": 0.1484375,
+              "independent": 0.484375
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.9658203125,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "minimum": {
+                "correct": 0.9599609375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.921875
+              },
+              "soft_min": {
+                "correct": 0.9580078125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "flux": {
+                "correct": 0.953125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.9453125
+              },
+              "cyclic_flux": {
+                "correct": 0.9638671875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9609375
+              }
+            },
+            "delta": {
+              "grouped": 0.1484375,
+              "independent": 0.453125
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.9697265625,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.984375
+              },
+              "minimum": {
+                "correct": 0.9775390625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.984375
+              },
+              "soft_min": {
+                "correct": 0.9638671875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.984375
+              },
+              "flux": {
+                "correct": 0.966796875,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.96875
+              },
+              "cyclic_flux": {
+                "correct": 0.9697265625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.984375
+              }
+            },
+            "delta": {
+              "grouped": 0.125,
+              "independent": 0.515625
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.9560546875,
+              "spurious": 0.0037434895833333335,
+              "misroute": 0.00048828125,
+              "latest": 0.953125
+            },
+            "minimum": {
+              "correct": 0.9671223958333334,
+              "spurious": 0.0008138020833333334,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.9674479166666666
+            },
+            "soft_min": {
+              "correct": 0.9567057291666666,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.9609375
+            },
+            "flux": {
+              "correct": 0.9513346354166666,
+              "spurious": 0.005696614583333333,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.9427083333333334
+            },
+            "cyclic_flux": {
+              "correct": 0.9547526041666666,
+              "spurious": 0.001953125,
+              "misroute": 0.00048828125,
+              "latest": 0.9518229166666666
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0,
+          "delta": {
+            "grouped": 0.13932291666666666,
+            "independent": 0.4752604166666667
+          }
+        }
+      },
+      "unreliable": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.708984375,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.671875
+              },
+              "minimum": {
+                "correct": 0.716796875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.703125
+              },
+              "soft_min": {
+                "correct": 0.7109375,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.6875
+              },
+              "flux": {
+                "correct": 0.708984375,
+                "spurious": 0.0029296875,
+                "misroute": 0.0009765625,
+                "latest": 0.671875
+              },
+              "cyclic_flux": {
+                "correct": 0.7021484375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.6640625
+              }
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.71484375,
+                "spurious": 0.00390625,
+                "misroute": 0.0009765625,
+                "latest": 0.7578125
+              },
+              "minimum": {
+                "correct": 0.724609375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7734375
+              },
+              "soft_min": {
+                "correct": 0.71875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7734375
+              },
+              "flux": {
+                "correct": 0.7080078125,
+                "spurious": 0.0078125,
+                "misroute": 0.0,
+                "latest": 0.734375
+              },
+              "cyclic_flux": {
+                "correct": 0.7158203125,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.7578125
+              }
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.7138671875,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.671875
+              },
+              "minimum": {
+                "correct": 0.728515625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7265625
+              },
+              "soft_min": {
+                "correct": 0.720703125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.6953125
+              },
+              "flux": {
+                "correct": 0.7119140625,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.6796875
+              },
+              "cyclic_flux": {
+                "correct": 0.7138671875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.6640625
+              }
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.708984375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0009765625,
+                "latest": 0.6953125
+              },
+              "minimum": {
+                "correct": 0.72265625,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.7109375
+              },
+              "soft_min": {
+                "correct": 0.7099609375,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.7109375
+              },
+              "flux": {
+                "correct": 0.70703125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0009765625,
+                "latest": 0.703125
+              },
+              "cyclic_flux": {
+                "correct": 0.7080078125,
+                "spurious": 0.00390625,
+                "misroute": 0.0009765625,
+                "latest": 0.703125
+              }
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.7236328125,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.703125
+              },
+              "minimum": {
+                "correct": 0.7158203125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.6484375
+              },
+              "soft_min": {
+                "correct": 0.71484375,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.671875
+              },
+              "flux": {
+                "correct": 0.7138671875,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.6875
+              },
+              "cyclic_flux": {
+                "correct": 0.720703125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.6953125
+              }
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 128,
+            "rules": {
+              "dot": {
+                "correct": 0.728515625,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.7109375
+              },
+              "minimum": {
+                "correct": 0.7314453125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7109375
+              },
+              "soft_min": {
+                "correct": 0.7216796875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7109375
+              },
+              "flux": {
+                "correct": 0.7265625,
+                "spurious": 0.0068359375,
+                "misroute": 0.0,
+                "latest": 0.703125
+              },
+              "cyclic_flux": {
+                "correct": 0.7275390625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.7109375
+              }
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.7164713541666666,
+              "spurious": 0.0037434895833333335,
+              "misroute": 0.00048828125,
+              "latest": 0.7018229166666666
+            },
+            "minimum": {
+              "correct": 0.7233072916666666,
+              "spurious": 0.0008138020833333334,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.7122395833333334
+            },
+            "soft_min": {
+              "correct": 0.7161458333333334,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.7083333333333334
+            },
+            "flux": {
+              "correct": 0.7127278645833334,
+              "spurious": 0.005696614583333333,
+              "misroute": 0.0003255208333333333,
+              "latest": 0.6966145833333334
+            },
+            "cyclic_flux": {
+              "correct": 0.7146809895833334,
+              "spurious": 0.001953125,
+              "misroute": 0.00048828125,
+              "latest": 0.69921875
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0
+        }
+      }
+    },
+    "512": {
+      "limits": {
+        "dot": 0.8416078313348989,
+        "minimum": 0.7581553577460911,
+        "soft_min": 0.6882125822181335,
+        "flux": 0.7723406644290112,
+        "cyclic_flux": 0.7808587985942229
+      },
+      "clean": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.9365234375,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.9463087248322147
+              },
+              "minimum": {
+                "correct": 0.927734375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9351230425055929
+              },
+              "soft_min": {
+                "correct": 0.9326171875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9463087248322147
+              },
+              "flux": {
+                "correct": 0.9404296875,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.9485458612975392
+              },
+              "cyclic_flux": {
+                "correct": 0.9375,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.9463087248322147
+              }
+            },
+            "delta": {
+              "grouped": 0.12304250559284116,
+              "independent": 0.14988814317673377
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 438,
+            "rules": {
+              "dot": {
+                "correct": 0.9501953125,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.9406392694063926
+              },
+              "minimum": {
+                "correct": 0.9326171875,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.9155251141552512
+              },
+              "soft_min": {
+                "correct": 0.9404296875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.9200913242009132
+              },
+              "flux": {
+                "correct": 0.9404296875,
+                "spurious": 0.0087890625,
+                "misroute": 0.0009765625,
+                "latest": 0.9200913242009132
+              },
+              "cyclic_flux": {
+                "correct": 0.94921875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.9406392694063926
+              }
+            },
+            "delta": {
+              "grouped": 0.11187214611872145,
+              "independent": 0.1461187214611872
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 448,
+            "rules": {
+              "dot": {
+                "correct": 0.94140625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9352678571428571
+              },
+              "minimum": {
+                "correct": 0.951171875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9553571428571429
+              },
+              "soft_min": {
+                "correct": 0.9423828125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9419642857142857
+              },
+              "flux": {
+                "correct": 0.9404296875,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.9375
+              },
+              "cyclic_flux": {
+                "correct": 0.943359375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9352678571428571
+              }
+            },
+            "delta": {
+              "grouped": 0.11160714285714286,
+              "independent": 0.14508928571428573
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.94140625,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.930648769574944
+              },
+              "minimum": {
+                "correct": 0.9453125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9351230425055929
+              },
+              "soft_min": {
+                "correct": 0.94140625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.9395973154362416
+              },
+              "flux": {
+                "correct": 0.94140625,
+                "spurious": 0.0107421875,
+                "misroute": 0.0,
+                "latest": 0.930648769574944
+              },
+              "cyclic_flux": {
+                "correct": 0.9443359375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9351230425055929
+              }
+            },
+            "delta": {
+              "grouped": 0.1185682326621924,
+              "independent": 0.16331096196868009
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 438,
+            "rules": {
+              "dot": {
+                "correct": 0.9501953125,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.9337899543378996
+              },
+              "minimum": {
+                "correct": 0.94140625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9337899543378996
+              },
+              "soft_min": {
+                "correct": 0.9404296875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.9337899543378996
+              },
+              "flux": {
+                "correct": 0.9423828125,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.9315068493150684
+              },
+              "cyclic_flux": {
+                "correct": 0.9501953125,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.9360730593607306
+              }
+            },
+            "delta": {
+              "grouped": 0.1095890410958904,
+              "independent": 0.15296803652968036
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.94921875,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.959731543624161
+              },
+              "minimum": {
+                "correct": 0.9482421875,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9530201342281879
+              },
+              "soft_min": {
+                "correct": 0.9453125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.9507829977628636
+              },
+              "flux": {
+                "correct": 0.9453125,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.9552572706935123
+              },
+              "cyclic_flux": {
+                "correct": 0.947265625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.959731543624161
+              }
+            },
+            "delta": {
+              "grouped": 0.10961968680089486,
+              "independent": 0.15659955257270694
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.94482421875,
+              "spurious": 0.00341796875,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.9410643531530782
+            },
+            "minimum": {
+              "correct": 0.9410807291666666,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.9379897384316112
+            },
+            "soft_min": {
+              "correct": 0.9404296875,
+              "spurious": 0.0008138020833333334,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.938755767047403
+            },
+            "flux": {
+              "correct": 0.9417317708333334,
+              "spurious": 0.006673177083333333,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.9372583458469962
+            },
+            "cyclic_flux": {
+              "correct": 0.9453125,
+              "spurious": 0.00244140625,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.9421905828119915
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0,
+          "delta": {
+            "grouped": 0.11404979252128053,
+            "independent": 0.152329116903879
+          }
+        }
+      },
+      "unreliable": {
+        "rows": [
+          {
+            "seed": 1289,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.7001953125,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.70917225950783
+              },
+              "minimum": {
+                "correct": 0.689453125,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.7002237136465325
+              },
+              "soft_min": {
+                "correct": 0.697265625,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.7114093959731543
+              },
+              "flux": {
+                "correct": 0.7041015625,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.7114093959731543
+              },
+              "cyclic_flux": {
+                "correct": 0.7021484375,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.7114093959731543
+              }
+            }
+          },
+          {
+            "seed": 2243,
+            "shortlist": 1.0,
+            "touched": 438,
+            "rules": {
+              "dot": {
+                "correct": 0.716796875,
+                "spurious": 0.001953125,
+                "misroute": 0.0009765625,
+                "latest": 0.7031963470319634
+              },
+              "minimum": {
+                "correct": 0.705078125,
+                "spurious": 0.0,
+                "misroute": 0.0009765625,
+                "latest": 0.684931506849315
+              },
+              "soft_min": {
+                "correct": 0.7109375,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.6917808219178082
+              },
+              "flux": {
+                "correct": 0.70703125,
+                "spurious": 0.0087890625,
+                "misroute": 0.0009765625,
+                "latest": 0.6872146118721462
+              },
+              "cyclic_flux": {
+                "correct": 0.716796875,
+                "spurious": 0.0009765625,
+                "misroute": 0.0009765625,
+                "latest": 0.7031963470319634
+              }
+            }
+          },
+          {
+            "seed": 3671,
+            "shortlist": 1.0,
+            "touched": 448,
+            "rules": {
+              "dot": {
+                "correct": 0.703125,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.6919642857142857
+              },
+              "minimum": {
+                "correct": 0.712890625,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7075892857142857
+              },
+              "soft_min": {
+                "correct": 0.7060546875,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7008928571428571
+              },
+              "flux": {
+                "correct": 0.703125,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.6941964285714286
+              },
+              "cyclic_flux": {
+                "correct": 0.7041015625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.6897321428571429
+              }
+            }
+          },
+          {
+            "seed": 4799,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.7060546875,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.7158836689038032
+              },
+              "minimum": {
+                "correct": 0.7080078125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7158836689038032
+              },
+              "soft_min": {
+                "correct": 0.7080078125,
+                "spurious": 0.0,
+                "misroute": 0.0,
+                "latest": 0.7248322147651006
+              },
+              "flux": {
+                "correct": 0.7021484375,
+                "spurious": 0.0107421875,
+                "misroute": 0.0,
+                "latest": 0.7158836689038032
+              },
+              "cyclic_flux": {
+                "correct": 0.708984375,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7203579418344519
+              }
+            }
+          },
+          {
+            "seed": 6029,
+            "shortlist": 1.0,
+            "touched": 438,
+            "rules": {
+              "dot": {
+                "correct": 0.7109375,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.7009132420091324
+              },
+              "minimum": {
+                "correct": 0.7080078125,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.7100456621004566
+              },
+              "soft_min": {
+                "correct": 0.70703125,
+                "spurious": 0.0009765625,
+                "misroute": 0.0,
+                "latest": 0.7077625570776256
+              },
+              "flux": {
+                "correct": 0.708984375,
+                "spurious": 0.0048828125,
+                "misroute": 0.0,
+                "latest": 0.7077625570776256
+              },
+              "cyclic_flux": {
+                "correct": 0.712890625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.7054794520547946
+              }
+            }
+          },
+          {
+            "seed": 7753,
+            "shortlist": 1.0,
+            "touched": 447,
+            "rules": {
+              "dot": {
+                "correct": 0.71484375,
+                "spurious": 0.00390625,
+                "misroute": 0.0,
+                "latest": 0.7293064876957495
+              },
+              "minimum": {
+                "correct": 0.7119140625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7225950782997763
+              },
+              "soft_min": {
+                "correct": 0.7119140625,
+                "spurious": 0.001953125,
+                "misroute": 0.0,
+                "latest": 0.7225950782997763
+              },
+              "flux": {
+                "correct": 0.7099609375,
+                "spurious": 0.005859375,
+                "misroute": 0.0,
+                "latest": 0.7225950782997763
+              },
+              "cyclic_flux": {
+                "correct": 0.712890625,
+                "spurious": 0.0029296875,
+                "misroute": 0.0,
+                "latest": 0.7293064876957495
+              }
+            }
+          }
+        ],
+        "summary": {
+          "rules": {
+            "dot": {
+              "correct": 0.7086588541666666,
+              "spurious": 0.00341796875,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.7084060484771274
+            },
+            "minimum": {
+              "correct": 0.7058919270833334,
+              "spurious": 0.0006510416666666666,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.7068781525856949
+            },
+            "soft_min": {
+              "correct": 0.7068684895833334,
+              "spurious": 0.0008138020833333334,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.7098788208627204
+            },
+            "flux": {
+              "correct": 0.7058919270833334,
+              "spurious": 0.006673177083333333,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.7065102901163224
+            },
+            "cyclic_flux": {
+              "correct": 0.7096354166666666,
+              "spurious": 0.00244140625,
+              "misroute": 0.00016276041666666666,
+              "latest": 0.7099136279078762
+            }
+          },
+          "meets_threshold": {
+            "flux": false,
+            "cyclic_flux": false
+          },
+          "shortlist": 1.0
+        }
+      }
+    }
+  },
+  "advance": {
+    "flux": false,
+    "cyclic_flux": false
+  }
+}

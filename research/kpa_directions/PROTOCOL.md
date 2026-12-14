@@ -1,0 +1,41 @@
+# Screening candidate writes before updating memory
+
+This is a synthetic mechanism check, separate from the earlier language-model trials. No GPU, fitted projections, text parsing or pretrained weights. Run before selecting any follow-up architecture. Keep the results even if all KPA variants fail.
+
+## Controlled routing
+
+Test 32, 128 and 512 registered addresses. Each is four fields of 16 components. All have norm 4 per field. In groups of eight, three fields are identical and one field varies. Rotate the varying field between groups. Use a disjoint calibration stream and six independent test streams. Each test stream consists of 2,048 attempted writes. Half target existing addresses. The others concern unregistered addresses with one replaced field. Random Gaussian noise of SD 0.55 per component is added before renormalizing. A second regime replaces one of the common fields on a quarter of *valid* writes without changing its intended address. This tests the cost of requiring every field to agree when one observation is unreliable. The incoming vectors alone cannot always resolve this ambiguity.
+
+All rules take the same four highest inner-product candidates. Compare total dot, minimum field agreement, a smooth minimum, the original untrained KPA flux and the geometric mean of flux over four cyclic field orders. The last rule is a new symmetric control. Threshold each rule separately at 95% correct admission on the calibration positives, or the maximum achievable if lower. Freeze thresholds on both test regimes. Use actual correct-write rate and spurious acceptance together. Compare exact registered slots updated sequentially, measuring the fraction of touched slots with the correct latest event ID. A deletion is just another revision in this test. An oracle with trusted addresses is the ceiling. Availability of trusted IDs would make fuzzy routing unnecessary.
+
+Advance a KPA-derived rule only if it halves erroneous admissions of unregistered writes relative to **each** simple rule at 128 and 512 addresses, retains correct writes within 2 percentage points of dot, and improves final latest-event accuracy by at least 5 points vs. the best simple rule. Require both regimes. Descriptive engineering cutoffs only.
+
+## State interference
+
+Separately give an ungated delta rule the true registered addresses and only valid writes. Test latest-value recall over a shared vocabulary of 256 random 64-dimensional unit vectors. Compare grouped keys and independent random keys of unit norm. The same update schedule is used for both. This tests interference in a single 64×64 recurrent matrix without any routing error. It is not a trained Gated DeltaNet, a Gated DeltaNet-2 implementation, or a test of deletion correctness in a language model. Stop pursuing this untrained state as a replacement for exact storage if it cannot retain at least 95% at 32 addresses.
+
+## Follow-up after observing the 32-key collision
+
+Test a different source of interference with fresh seeds 9001 through 9012. Use the same address generator, exact writes, a 64×64 delta state, 256 payloads and a new noisy observation of each touched address for queries. Compare raw keys, bipolar signs of the sum of field projections, bipolar signs multiplied across fields (MAP binding), and a soft Gaussian kernel approximation with 32 sine/cosine pairs. Use the same random projections. No learned weights. Set the Gaussian frequencies to SD 0.5 per raw coordinate, making the expected similarity of two fields differing by squared distance 32 equal to exp(−4). Evaluate exact reads and field noise SD 0.15 and 0.55. Include a fixed exact table with cosine nearest-neighbour lookup on the same keys as a non-recurrent reference. Keep both the grouped and uncorrelated controls.
+
+This follow-up isolates a mechanism, with access to perfect writes. A candidate must improve mean noisy (0.55) grouped recall by 10 points or more at both 32 and 128 addresses without losing more than two points on the uncorrelated case to justify a learned version. Compare against raw delta for this screen. Report all conditions. The dictionary upper bound with trusted IDs needs no similarity lookup.
+
+## Exact rank pruning, independent of write quality
+
+Use the original positive flux before any row normalization. Ask how much of a 2,048-key or 8,192-key lookup could be skipped with exact top-four ranking, using the first part of the flux as an upper bound. Test 48 independent random queries per size with standard normal keys and one matching key per query (query noise SD 0.55), initial kinetic parameters. Use matched scores to compute the ideal minimum number of refinements under these bounds. Also count the fraction of 32-key tiles that contain any survivor. A second bound uses three precomputed key norms. Compare to a dot-product Cauchy bound with the same side information. This measures conditional work on synthetic features, not output accuracy or wall time. Do not interpret a safe rank test as a safe full-attention approximation. Consider a tiled implementation only if both sizes can skip at least half of K coordinates after accounting for tile rounding and added norms.
+
+## An equal-budget table control after seeing binding results
+
+The floating-point dictionary had near-perfect recall, so count the bytes and actually pack the keys. Use 512 addresses and trusted updates to fixed slots, each with one byte of payload and one presence bit. Test 1-bit signs, 2-bit scalar bins (thresholds −1, 0, +1 with reconstruction levels −1.5, −0.5, 0.5, 1.5), and full FP32. Unit-normalize each reconstructed field to the original norm 4. Query in full precision. The reference uses all keys to shortlist four. Score the same methods and calibrate separately at the same 95% target on seed 16001. Use 12 fresh test seeds 16101…16112. For paired upper bounds use the same key addresses, payloads, valid queries, absent queries and noise for each bit width. Use noise SD 0.55. No tuning on these seeds.
+
+A practical lead for this lookup task means at most 16,384 persistent bytes, at least 95% top-one address recall before rejection, at least 90% accepted correct addresses, and at most 1% acceptance of absent queries. Measure address accuracy only on populated slots. The table holds only the latest one-byte payload per slot. The caller supplies the write index. No comparison to free-form parsing, a full KV cache or an optimized search index.
+
+## Hard-negative stress test
+
+After the 2-bit table passed on random substitutions, freeze its original thresholds. Fill all 512 slots by ID, then issue 2,048 *independent* queries per seed on a separate 12-seed set (22101–22112). Half ask about absent addresses. Force the one differing field to cosine 0, 0.5 or 0.8 relative to its original before observation noise. Hold the projected noise, positives and base addresses fixed across settings. Require the same 1% false acceptance limit before making any robustness claim. This deliberately harsh distribution shift is not a measured frequency in real text.
+
+## Repeated observations of the same address
+
+After the correlated-negative failure, test an alternative KPA-inspired mechanism. Require independent corroboration over time. Use fresh seeds 31001…31008 for calibration and 31101…31112 for testing. Keep all 512 addresses, differing-field cosine 0.8, noise SD 0.55 and both 2-bit and uncompressed keys. For 1, 4 and 16 observations, compare averaging raw inputs before renormalization with taking just one observation. Observation noise has pairwise correlation 0, 0.5 or 1. The underlying positive or negative key never changes. This is an optimistic test of repeated evidence, without drift or inference of which observations belong together.
+
+For each combination separately set the cutoff on the pooled calibration negatives for at most 0.8% acceptance (allow a margin to the 1% test goal). Keep the earlier top-four shortlist and scoring rules. Require at least 90% accepted-correct positives and at most 1% accepted negatives on the held-out seeds. Treat every extra observation as potentially costly. If averaging only works on independent noise, reject extrapolation to repeating the same prompt. No learned encoders or latency claims.
