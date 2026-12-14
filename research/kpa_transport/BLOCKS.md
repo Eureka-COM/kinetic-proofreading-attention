@@ -24,10 +24,10 @@
 
 `flash_kpa_heads(..., joint=True, read="adjacent", span=W)` で有効化する。トークンごとの固定幅のスライド窓と異なり、同じ区間内では読み始める位置が同じ。最初の区間の後は W+1〜2W 個を読む。順伝播は区間の先頭からWだけ前で開始し、逆伝播はそのキーの次の区間の末尾で停止する。明示的なT×Tマスクは作らない。Wは使用するQ/Kタイル幅の公倍数で、既定の全履歴版は変えない。GPUでの検査は長さ513、Wは32・64・128。上の小型モデルの幅とは異なる。
 
-再実行はリポジトリ直下で行う。既存の小型重みがない場合は、元の比較の学習を先に行う。
+リポジトリ直下で[元の比較のデータ準備](../kpa_followup/PROTOCOL.md)を行い、WikiText-103のParquetファイルを data_v3 に置く。学習済みの results_repro/mass がある場合は kpa_factorial を省く。
 
 ~~~sh
-cache=../novel-llm-lab/data_v3/_parquet_cache
+cache=data_v3
 python -m scripts.kpa_factorial "$cache" results_repro/mass --modes kpa dot_mass dot_mean dot_fixed
 python -m scripts.kpa_blocks "$cache"
 TRITON_INTERPRET=1 python -m unittest tests.test_kpa_blocks tests.test_adjacent
@@ -45,4 +45,4 @@ RTX 5090の単体測定で、射影後のQ/K/Vから注意出力を求め、入�
 | 8,192 | 2.105 | 20.187 | 0.725 | 0.807 | 1.255 |
 | 32,768 | 26.577 | 未測定 | 2.150 | 2.926 | 4.816 |
 
-長さ8,192、W=64では全履歴KPAの25.0倍、全履歴Softmaxの2.61倍の速度。長さ512では同じWで標準の約2.73倍の時間がかかった。出力と5勾配のFP32参照に対する相対L2誤差は、3通りのWを通じて最大0.185%未満。比較対象の参照は同じ局所マスクを使う。局所Softmaxとの比較、125Mでの再学習、遠方の照合が必須の課題は未実施。
+長さ8,192、W=64では全履歴KPAの25.0倍、全履歴Softmaxの2.61倍の速度。長さ512では同じWで標準の約2.73倍の時間がかかった。出力と5勾配のFP32参照に対する相対L2誤差は、3通りのWを通じて最大0.185%未満。比較対象の参照は同じ局所マスクを使う。その後の[125Mでの再学習と局所Softmax比較](../kpa_triad/README.md)および[初期値と学習率の追試](../kpa_bias/README.md)は別の実験である。
