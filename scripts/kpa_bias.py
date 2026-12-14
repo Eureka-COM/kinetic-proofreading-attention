@@ -24,6 +24,11 @@ def order(seed):
     return [MODES[(i+j) % 6] for j in (0, 1, 5, 2, 4, 3)]
 
 
+def lower_order(seed):
+    from itertools import permutations
+    return list(permutations(("kinetic", "calibrated", "zero_low")))[SEEDS.index(seed)]
+
+
 def additional_split(source, old):
     starts = [(4*i+1)*source.n_tokens//64-N//2 for i in range(SPANS)]
     spans = [(s, s+N+1) for s in starts]
@@ -109,11 +114,11 @@ def setup(train, seed, mode, lr, record):
     return model, opt, row
 
 
-def trial(train, holds, extra, seed, mode):
+def trial(train, holds, extra, seed, mode, *, lower=False):
     from run_bench_v3 import set_lr
     from scripts.kpa_budget import DEVICE, timed, update
     from scripts.kpa_context import long_eval
-    lr = .0006 if mode.endswith("_low") else LR
+    lr = .0006 if lower or mode.endswith("_low") else LR
 
     def step():
         return update(model, opt, lambda: train.sample_batch(2, DEVICE), 1)
@@ -161,8 +166,10 @@ def main():
     p.add_argument("--seed", type=int, choices=SEEDS, required=True)
     p.add_argument("--data", type=Path, default=Path("data_v3"))
     p.add_argument("--out", type=Path, default=Path("out"))
+    p.add_argument("--lower", action="store_true", help="replicate three arms at 0.0006")
     args = p.parse_args()
-    seed, stem = args.seed, f"bias{args.seed}"
+    seed = args.seed
+    stem = ("low" if args.lower else "bias")+str(seed)
     args.out.mkdir(exist_ok=True, parents=True)
     if (args.out/f"{stem}.json").exists():
         raise FileExistsError(stem)
@@ -187,8 +194,8 @@ def main():
                source_sha256=hashlib.sha256(Path("env.sha256").read_bytes()).hexdigest()
                if Path("env.sha256").exists() else None)
     state = dict(env=env, runs=[])
-    for mode in order(seed):
-        row = trial(train, holds, extra, seed, mode)
+    for mode in (lower_order(seed) if args.lower else order(seed)):
+        row = trial(train, holds, extra, seed, mode, lower=args.lower)
         state["runs"].append(row)
         write(args.out, stem, state)
         print("done", seed, mode, row["tok_s"], flush=True)

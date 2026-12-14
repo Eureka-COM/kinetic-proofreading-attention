@@ -137,6 +137,12 @@ At 512 tokens the one-SDPA surrogate reached 97.3% of standard SDPA training thr
 
 At length 8,192, a 125M-class model with six adjacent-block KPA layers, three FLA linear layers and three global gated SDPA layers trained 13.2% faster than global SDPA on six RTX 5090s (one device per seed). Mean held-out PPL after 180 seconds was 94.53 vs. 148.00. Against a faster direct local gated Softmax implementation at 10.49M tokens, local KPA trained 4.2% slower and reached 139.87 vs. 168.83 PPL in the five-seed replication. Matching the local gates’ initial per-head mean gains to KPA narrowed the gap at 40.96M tokens on three fresh seeds (56.83 vs. 56.96 PPL, one win for KPA). The calibrated gate trained 3.8% faster. These are newly trained architectures. The global layers retain quadratic cost, and these measurements exclude decoding.
 
+### Follow-up on local gate initialization and learning rate
+
+[Six paired seeds and an additional low-rate comparison (Japanese)](research/kpa_bias/README.md) · [Interactive results](research/kpa_bias/comparison.html) · [Protocol](research/kpa_bias/PROTOCOL.md)
+
+The effect of initializing local gate biases at −1.52 reversed with learning rate at 40.96M tokens. Relative to zero initialization this helped in all six seeds at peak LR 0.001 and hurt in all six at 0.0006. In the follow-up at 0.0006, local KPA led the zero-bias local gate at 10.49M tokens (139.60 vs. 162.81 held-out PPL), then trailed at 40.96M (59.61 vs. 53.77). KPA also processed 4.2% fewer tokens per second. All arms used six local layers, three FLA layers and three global gated layers. These comparisons hold training tokens fixed.
+
 ## Repository Structure
 
 ```text

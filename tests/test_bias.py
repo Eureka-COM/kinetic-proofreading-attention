@@ -21,6 +21,12 @@ class BiasTests(unittest.TestCase):
         self.assertEqual(len({p for r in rows for p in zip(r, r[1:])}), 30)
         self.assertNotEqual(study.order(8179)[0], "calibrated")
 
+    def test_low_order(self):
+        rows = [study.lower_order(s) for s in study.SEEDS]
+        self.assertEqual(len(set(rows)), 6)
+        for row in rows:
+            self.assertEqual(set(row), {"zero_low", "calibrated", "kinetic"})
+
     def test_new_hold(self):
         size = 4_000_000
         source = SimpleNamespace(tokens=np.arange(size, dtype=np.int32),
