@@ -149,6 +149,12 @@ The effect of initializing local gate biases at −1.52 reversed with learning r
 
 In synthetic CPU tests, neither original nor cyclically averaged KPA flux met the criteria for routing writes to similar keys. At 8,192 keys, exact top-four pruning still required an estimated 84.35% of key coordinates with 32-key tiles. Independent observations helped a simple field-wise check reject confusing lookups, but the benefit fell sharply with correlated errors. These are untrained mechanism tests. They do not measure language-model quality or GPU speed.
 
+### When can KPA separate keys with identical dot products?
+
+[Construction, proof and counterexamples (Japanese)](research/kpa_contrast/README.md) · [Interactive comparison](research/kpa_contrast/comparison.html) · [Protocol](research/kpa_contrast/PROTOCOL.md)
+
+On a constructed two-choice task with fixed representations, every single affine key score gives the intended candidate 50% average preference across four sign combinations. Initial KPA prefers it in all four. A simple minimum-similarity score also solves the task. Mixing the feature groups by an orthogonal rotation largely removes the noisy advantage. In a separate handwritten-digit check, KPA did not beat dot-product Softmax. The separation concerns scoring under a particular feature structure, not Softmax normalization in general.
+
 ## Repository Structure
 
 ```text

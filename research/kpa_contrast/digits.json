@@ -1,0 +1,138 @@
+{
+  "keys": 899,
+  "validation": 300,
+  "queries": 598,
+  "data_sha256": "87ff0c9e40dc7e2c0e34e7257799c2e3f3aec1a016363bb11cad869ec428a826",
+  "exponents": [
+    0.25,
+    0.5,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "results": {
+    "dot": {
+      "validation": [
+        260,
+        276,
+        283,
+        288,
+        286,
+        286,
+        286,
+        286
+      ],
+      "exponent": 2,
+      "nearest": 566,
+      "native": {
+        "correct": 556,
+        "wins": 0,
+        "losses": 0
+      },
+      "selected": {
+        "correct": 565,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "minimum": {
+      "validation": [
+        213,
+        218,
+        226,
+        236,
+        250,
+        267,
+        273,
+        276
+      ],
+      "exponent": 32,
+      "nearest": 556,
+      "native": {
+        "correct": 458,
+        "wins": 3,
+        "losses": 101
+      },
+      "selected": {
+        "correct": 554,
+        "wins": 9,
+        "losses": 20
+      }
+    },
+    "no_distance": {
+      "validation": [
+        230,
+        237,
+        251,
+        261,
+        270,
+        274,
+        273,
+        272
+      ],
+      "exponent": 8,
+      "nearest": 551,
+      "native": {
+        "correct": 475,
+        "wins": 0,
+        "losses": 81
+      },
+      "selected": {
+        "correct": 545,
+        "wins": 1,
+        "losses": 21
+      }
+    },
+    "kpa": {
+      "validation": [
+        255,
+        261,
+        274,
+        281,
+        283,
+        285,
+        285,
+        285
+      ],
+      "exponent": 8,
+      "nearest": 562,
+      "native": {
+        "correct": 538,
+        "wins": 2,
+        "losses": 20
+      },
+      "selected": {
+        "correct": 562,
+        "wins": 2,
+        "losses": 5
+      }
+    },
+    "cyclic": {
+      "validation": [
+        250,
+        259,
+        275,
+        281,
+        285,
+        285,
+        284,
+        284
+      ],
+      "exponent": 4,
+      "nearest": 566,
+      "native": {
+        "correct": 537,
+        "wins": 2,
+        "losses": 21
+      },
+      "selected": {
+        "correct": 563,
+        "wins": 2,
+        "losses": 4
+      }
+    }
+  }
+}

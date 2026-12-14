@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多段照合が効く条件</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;color:var(--foreground,CanvasText);font:13px/1.6 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;color:inherit;background:transparent;border:1px solid var(--border,#8895a64a);border-radius:6px;padding:5px 7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,#8495ac22);border-color:var(--chart-1,#117c84);font-weight:600}
+h3{font-size:14px;margin:15px 0 5px}
+.row{display:grid;grid-template-columns:140px 1fr 65px;align-items:center;gap:8px;height:36px}
+.track{height:12px;background:var(--muted,#8598ac1e);border-radius:2px}
+.fill{height:100%;border-radius:2px}
+output{text-align:right}
+p{font-size:12px;margin:9px 0 0;opacity:.86}
+@media(max-width:480px){.row{grid-template-columns:108px 1fr 58px;gap:4px;font-size:12px}}
+</style>
+<nav></nav><section aria-live="polite"><h3></h3><div id="rows"></div><p></p></section>
+<script>
+const modes=[["特徴が揃う", {"dot": 0.5146484375, "rbf": 0.5146484375, "affine": 0.4931640625, "minimum": 1.0, "kpa": 0.9986979166666666, "no_distance": 0.9964192708333334}], ["特徴を混ぜる", {"dot": 0.5146484375, "rbf": 0.5146484375, "affine": 0.5110677083333334, "minimum": 0.5169270833333334, "kpa": 0.5403645833333334, "no_distance": 0.5289713541666666}], ["不一致が小さい", {"dot": 0.5250651041666666, "rbf": 0.5250651041666666, "affine": 0.4957682291666667, "minimum": 0.9990234375, "kpa": 0.826171875, "no_distance": 0.7301432291666666}], ["一様な差", {"dot": 0.884765625, "rbf": 0.884765625, "affine": 0.4850260416666667, "minimum": 0.8997395833333334, "kpa": 0.876953125, "no_distance": 0.7034505208333334}], ["手書き数字", {"dot": 0.9297658862876255, "minimum": 0.7658862876254181, "no_distance": 0.794314381270903, "kpa": 0.8996655518394648, "cyclic": 0.8979933110367893}], ["数字・調整後", {"dot": 0.9448160535117057, "minimum": 0.9264214046822743, "no_distance": 0.9113712374581939, "kpa": 0.939799331103679, "cyclic": 0.9414715719063546}]];
+const notes=[
+"2項目の一致度が 0.25 と 0.25 の候補を、0.90 と −0.40 の候補と比較。残り2項目は同じにし、各キーにノイズを加えた。",
+"同じ入力を直交回転し、項目の境界を混ぜた。全体の内積と距離は保たれる。",
+"比較相手の一致度を 0.55 と −0.05 に変更。合計は同じでも、KPAの差は縮まる。",
+"比較相手の一致度が 0.15 と 0.15 の場合。一方の特徴がもう一方を補う構造はない。",
+"手書き数字を4区画に分け、899件のラベルを重み付きで集計。初期設定のまま598件を10分類した。",
+"方式ごとに別の300件で重みの集中度を8候補から選び、同じ598件を10分類した。"
+];
+const labels={dot:"内積Softmax",kpa:"KPA",no_distance:"KPA・距離項なし",minimum:"最小一致Softmax"};
+function draw(i){
+ document.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ document.querySelector("h3").textContent=i<4?"指定した候補の重みが大きかった割合":"手書き数字の正答率";
+ document.querySelector("#rows").innerHTML=Object.entries(labels).map(([m,label],j)=>{
+  let p=100*modes[i][1][m];
+  return '<div class="row"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+p+'%;background:var(--chart-'+(j+1)+',#117c84)"></div></div><output>'+p.toFixed(2)+'%</output></div>';
+ }).join("");
+ document.querySelector("p").textContent=notes[i]+(i<4?" 12 seed × 256組、同点は0.5件。":"");
+}
+modes.forEach(([name],i)=>{let b=document.createElement("button");b.textContent=name;b.onclick=()=>draw(i);document.querySelector("nav").append(b)});draw(0)
+</script></html>
