@@ -1,0 +1,1274 @@
+{
+  "quadrants": {
+    "grid": [
+      {
+        "config": [
+          "dot",
+          -2.0,
+          0.25
+        ],
+        "correct": 472
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          0.5
+        ],
+        "correct": 480
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          1.0
+        ],
+        "correct": 495
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          2.0
+        ],
+        "correct": 503
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          4.0
+        ],
+        "correct": 505
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          8.0
+        ],
+        "correct": 504
+      },
+      {
+        "config": [
+          "kpa",
+          -2.0,
+          1.0
+        ],
+        "correct": 481
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.2,
+          1.0
+        ],
+        "correct": 480
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          0.25
+        ],
+        "correct": 447
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          0.5
+        ],
+        "correct": 477
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          1.0
+        ],
+        "correct": 492
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          2.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          4.0
+        ],
+        "correct": 505
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          8.0
+        ],
+        "correct": 505
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.35,
+          1.0
+        ],
+        "correct": 480
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          0.25
+        ],
+        "correct": 443
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          0.5
+        ],
+        "correct": 472
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          1.0
+        ],
+        "correct": 489
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          2.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          4.0
+        ],
+        "correct": 504
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          8.0
+        ],
+        "correct": 505
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.5,
+          1.0
+        ],
+        "correct": 481
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          0.25
+        ],
+        "correct": 442
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          0.5
+        ],
+        "correct": 468
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          1.0
+        ],
+        "correct": 489
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          2.0
+        ],
+        "correct": 497
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          4.0
+        ],
+        "correct": 499
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          8.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.6,
+          1.0
+        ],
+        "correct": 484
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          0.25
+        ],
+        "correct": 439
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          0.5
+        ],
+        "correct": 474
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          1.0
+        ],
+        "correct": 492
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          2.0
+        ],
+        "correct": 499
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          4.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          8.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.7,
+          1.0
+        ],
+        "correct": 478
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          0.25
+        ],
+        "correct": 444
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          0.5
+        ],
+        "correct": 473
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          1.0
+        ],
+        "correct": 487
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          2.0
+        ],
+        "correct": 495
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          4.0
+        ],
+        "correct": 496
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          8.0
+        ],
+        "correct": 498
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.8,
+          1.0
+        ],
+        "correct": 464
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          0.25
+        ],
+        "correct": 435
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          0.5
+        ],
+        "correct": 459
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          1.0
+        ],
+        "correct": 473
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          2.0
+        ],
+        "correct": 480
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          4.0
+        ],
+        "correct": 484
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          8.0
+        ],
+        "correct": 484
+      }
+    ],
+    "selected": {
+      "dot": [
+        "dot",
+        -2.0,
+        4.0
+      ],
+      "kpa": [
+        "kpa",
+        -2.0,
+        1.0
+      ],
+      "screen_kpa": [
+        "screen_kpa",
+        0.6,
+        1.0
+      ],
+      "screen_dot": [
+        "screen_dot",
+        0.35,
+        8.0
+      ],
+      "same_mask_dot": [
+        "screen_dot",
+        0.6,
+        8.0
+      ],
+      "native_dot": [
+        "dot",
+        -2.0,
+        1.0
+      ]
+    },
+    "new": {
+      "dot": {
+        "correct": 1241,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "screen_dot": {
+          "wins": 4,
+          "losses": 3
+        },
+        "same_mask_dot": {
+          "wins": 12,
+          "losses": 3
+        }
+      },
+      "kpa": {
+        "correct": 1176,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 2,
+          "losses": 67
+        },
+        "screen_dot": {
+          "wins": 3,
+          "losses": 67
+        },
+        "same_mask_dot": {
+          "wins": 8,
+          "losses": 64
+        }
+      },
+      "screen_kpa": {
+        "correct": 1175,
+        "empty": 0,
+        "fraction": 0.10602623342240697,
+        "dot": {
+          "wins": 4,
+          "losses": 70
+        },
+        "screen_dot": {
+          "wins": 7,
+          "losses": 72
+        },
+        "same_mask_dot": {
+          "wins": 8,
+          "losses": 65
+        }
+      },
+      "screen_dot": {
+        "correct": 1240,
+        "empty": 0,
+        "fraction": 0.23625196394992082,
+        "dot": {
+          "wins": 3,
+          "losses": 4
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 9,
+          "losses": 1
+        }
+      },
+      "same_mask_dot": {
+        "correct": 1232,
+        "empty": 0,
+        "fraction": 0.10602623342240697,
+        "dot": {
+          "wins": 3,
+          "losses": 12
+        },
+        "screen_dot": {
+          "wins": 1,
+          "losses": 9
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "native_dot": {
+        "correct": 1206,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 3,
+          "losses": 38
+        },
+        "screen_dot": {
+          "wins": 5,
+          "losses": 39
+        },
+        "same_mask_dot": {
+          "wins": 11,
+          "losses": 37
+        }
+      }
+    },
+    "official": {
+      "dot": {
+        "correct": 1738,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "screen_dot": {
+          "wins": 13,
+          "losses": 6
+        },
+        "same_mask_dot": {
+          "wins": 27,
+          "losses": 8
+        }
+      },
+      "kpa": {
+        "correct": 1638,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 5,
+          "losses": 105
+        },
+        "screen_dot": {
+          "wins": 12,
+          "losses": 105
+        },
+        "same_mask_dot": {
+          "wins": 17,
+          "losses": 98
+        }
+      },
+      "screen_kpa": {
+        "correct": 1621,
+        "empty": 0,
+        "fraction": 0.10596654145798554,
+        "dot": {
+          "wins": 8,
+          "losses": 125
+        },
+        "screen_dot": {
+          "wins": 16,
+          "losses": 126
+        },
+        "same_mask_dot": {
+          "wins": 17,
+          "losses": 115
+        }
+      },
+      "screen_dot": {
+        "correct": 1731,
+        "empty": 0,
+        "fraction": 0.23737778024137451,
+        "dot": {
+          "wins": 6,
+          "losses": 13
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 17,
+          "losses": 5
+        }
+      },
+      "same_mask_dot": {
+        "correct": 1719,
+        "empty": 0,
+        "fraction": 0.10596654145798554,
+        "dot": {
+          "wins": 8,
+          "losses": 27
+        },
+        "screen_dot": {
+          "wins": 5,
+          "losses": 17
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "native_dot": {
+        "correct": 1697,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 10,
+          "losses": 51
+        },
+        "screen_dot": {
+          "wins": 21,
+          "losses": 55
+        },
+        "same_mask_dot": {
+          "wins": 30,
+          "losses": 52
+        }
+      }
+    }
+  },
+  "haar": {
+    "grid": [
+      {
+        "config": [
+          "dot",
+          -2.0,
+          0.25
+        ],
+        "correct": 465
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          0.5
+        ],
+        "correct": 479
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          1.0
+        ],
+        "correct": 493
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          2.0
+        ],
+        "correct": 499
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          4.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "dot",
+          -2.0,
+          8.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "kpa",
+          -2.0,
+          1.0
+        ],
+        "correct": 482
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.2,
+          1.0
+        ],
+        "correct": 481
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          0.25
+        ],
+        "correct": 460
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          0.5
+        ],
+        "correct": 482
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          1.0
+        ],
+        "correct": 492
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          2.0
+        ],
+        "correct": 499
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          4.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.2,
+          8.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.35,
+          1.0
+        ],
+        "correct": 482
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          0.25
+        ],
+        "correct": 465
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          0.5
+        ],
+        "correct": 478
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          1.0
+        ],
+        "correct": 494
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          2.0
+        ],
+        "correct": 499
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          4.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.35,
+          8.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.5,
+          1.0
+        ],
+        "correct": 487
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          0.25
+        ],
+        "correct": 470
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          0.5
+        ],
+        "correct": 481
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          1.0
+        ],
+        "correct": 495
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          2.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          4.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.5,
+          8.0
+        ],
+        "correct": 500
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.6,
+          1.0
+        ],
+        "correct": 493
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          0.25
+        ],
+        "correct": 475
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          0.5
+        ],
+        "correct": 486
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          1.0
+        ],
+        "correct": 498
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          2.0
+        ],
+        "correct": 502
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          4.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.6,
+          8.0
+        ],
+        "correct": 501
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.7,
+          1.0
+        ],
+        "correct": 489
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          0.25
+        ],
+        "correct": 478
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          0.5
+        ],
+        "correct": 489
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          1.0
+        ],
+        "correct": 492
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          2.0
+        ],
+        "correct": 498
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          4.0
+        ],
+        "correct": 494
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.7,
+          8.0
+        ],
+        "correct": 493
+      },
+      {
+        "config": [
+          "screen_kpa",
+          0.8,
+          1.0
+        ],
+        "correct": 477
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          0.25
+        ],
+        "correct": 469
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          0.5
+        ],
+        "correct": 475
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          1.0
+        ],
+        "correct": 479
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          2.0
+        ],
+        "correct": 479
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          4.0
+        ],
+        "correct": 478
+      },
+      {
+        "config": [
+          "screen_dot",
+          0.8,
+          8.0
+        ],
+        "correct": 478
+      }
+    ],
+    "selected": {
+      "dot": [
+        "dot",
+        -2.0,
+        4.0
+      ],
+      "kpa": [
+        "kpa",
+        -2.0,
+        1.0
+      ],
+      "screen_kpa": [
+        "screen_kpa",
+        0.6,
+        1.0
+      ],
+      "screen_dot": [
+        "screen_dot",
+        0.6,
+        2.0
+      ],
+      "same_mask_dot": [
+        "screen_dot",
+        0.6,
+        2.0
+      ],
+      "native_dot": [
+        "dot",
+        -2.0,
+        1.0
+      ]
+    },
+    "new": {
+      "dot": {
+        "correct": 1237,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "screen_dot": {
+          "wins": 7,
+          "losses": 6
+        },
+        "same_mask_dot": {
+          "wins": 7,
+          "losses": 6
+        }
+      },
+      "kpa": {
+        "correct": 1162,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 3,
+          "losses": 78
+        },
+        "screen_dot": {
+          "wins": 2,
+          "losses": 76
+        },
+        "same_mask_dot": {
+          "wins": 2,
+          "losses": 76
+        }
+      },
+      "screen_kpa": {
+        "correct": 1205,
+        "empty": 0,
+        "fraction": 0.06642287398555027,
+        "dot": {
+          "wins": 9,
+          "losses": 41
+        },
+        "screen_dot": {
+          "wins": 5,
+          "losses": 36
+        },
+        "same_mask_dot": {
+          "wins": 5,
+          "losses": 36
+        }
+      },
+      "screen_dot": {
+        "correct": 1236,
+        "empty": 0,
+        "fraction": 0.06642287398555027,
+        "dot": {
+          "wins": 6,
+          "losses": 7
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "same_mask_dot": {
+        "correct": 1236,
+        "empty": 0,
+        "fraction": 0.06642287398555027,
+        "dot": {
+          "wins": 6,
+          "losses": 7
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "native_dot": {
+        "correct": 1192,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 5,
+          "losses": 50
+        },
+        "screen_dot": {
+          "wins": 4,
+          "losses": 48
+        },
+        "same_mask_dot": {
+          "wins": 4,
+          "losses": 48
+        }
+      }
+    },
+    "official": {
+      "dot": {
+        "correct": 1744,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "screen_dot": {
+          "wins": 14,
+          "losses": 15
+        },
+        "same_mask_dot": {
+          "wins": 14,
+          "losses": 15
+        }
+      },
+      "kpa": {
+        "correct": 1650,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 9,
+          "losses": 103
+        },
+        "screen_dot": {
+          "wins": 8,
+          "losses": 103
+        },
+        "same_mask_dot": {
+          "wins": 8,
+          "losses": 103
+        }
+      },
+      "screen_kpa": {
+        "correct": 1699,
+        "empty": 0,
+        "fraction": 0.06479196012451308,
+        "dot": {
+          "wins": 22,
+          "losses": 67
+        },
+        "screen_dot": {
+          "wins": 10,
+          "losses": 56
+        },
+        "same_mask_dot": {
+          "wins": 10,
+          "losses": 56
+        }
+      },
+      "screen_dot": {
+        "correct": 1745,
+        "empty": 0,
+        "fraction": 0.06479196012451308,
+        "dot": {
+          "wins": 15,
+          "losses": 14
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "same_mask_dot": {
+        "correct": 1745,
+        "empty": 0,
+        "fraction": 0.06479196012451308,
+        "dot": {
+          "wins": 15,
+          "losses": 14
+        },
+        "screen_dot": {
+          "wins": 0,
+          "losses": 0
+        },
+        "same_mask_dot": {
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "native_dot": {
+        "correct": 1696,
+        "empty": 0,
+        "fraction": 1.0,
+        "dot": {
+          "wins": 10,
+          "losses": 58
+        },
+        "screen_dot": {
+          "wins": 11,
+          "losses": 60
+        },
+        "same_mask_dot": {
+          "wins": 11,
+          "losses": 60
+        }
+      }
+    }
+  }
+}

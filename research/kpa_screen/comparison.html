@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2,048件の注意計算での速度と正答率</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0 auto;color:var(--foreground,CanvasText);font:13px/1.55 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+button{border:1px solid var(--border,#90909055);background:transparent;color:inherit;border-radius:6px;font:inherit;font-size:12px;padding:5px 7px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--chart-1,#117c84);font-weight:600;background:var(--secondary,#8495ac22)}
+.row,.labels{display:grid;grid-template-columns:154px 1fr 1fr;align-items:center;gap:16px}
+.row{min-height:43px;border-bottom:1px solid var(--border,#90909033)}
+.labels{font-size:12px;font-weight:600;margin-top:14px}
+.cell{display:grid;grid-template-columns:1fr 61px;gap:6px;text-align:right;align-items:center}
+.track{background:var(--muted,#90909020);height:9px;border-radius:2px}
+.bar{height:100%;border-radius:2px}
+p{font-size:12px;opacity:.88;margin:9px 0 0}
+@media(max-width:550px){.row,.labels{grid-template-columns:112px 1fr 1fr;gap:7px;font-size:11px}.cell{display:flex;flex-direction:column-reverse;align-items:stretch;gap:3px}.track{height:5px}button{font-size:11px}}
+</style>
+<nav></nav>
+<div class="labels"><span>方式</span><span>正答率 ↑</span><span>時間 ↓ (µs)</span></div>
+<section aria-live="polite"><div id="rows"></div><p id="msg"></p></section>
+<script>
+const data=[["合成・不一致あり", 9216, [["内積Softmax", 4602, 23.594876302083332, 1.0], ["元のKPA", 4592, 53.077354166666666, 1.0], ["除外＋KPA", 9056, 5.705045572916667, 0.0018556382921006945], ["除外＋KPA・べき乗", 9203, 5.753951822916667, 0.0018556382921006945], ["除外＋Softmax", 4602, 5.701765625, 0.0018556382921006945], ["除外＋最小一致", 9216, 5.667858072916667, 0.0018556382921006945]]], ["合成・一様な差", 9216, [["内積Softmax", 9214, 23.85534765625, 1.0], ["元のKPA", 4977, 53.22334505208334, 1.0], ["除外＋KPA", 9196, 5.68619140625, 0.0018545786539713542], ["除外＋KPA・べき乗", 9214, 5.570045572916667, 0.0018545786539713542], ["除外＋Softmax", 9214, 5.639576822916667, 0.0018545786539713542], ["除外＋最小一致", 9213, 5.660618489583333, 0.0018545786539713542]]], ["数字・4分割", 1263, [["内積Softmax", 1241, 24.418977038796516, 1.0], ["元のKPA", 1176, 53.03662628661916, 1.0], ["除外＋KPA", 1175, 14.648890736342041, 0.10602623342240697], ["除外＋KPA・べき乗", 1234, 34.33997545526525, 0.3329822966152019], ["除外＋Softmax", 1240, 18.113304829770385, 0.23625196394992082], ["除外＋最小一致", 1232, 11.39404196357878, 0.10602623342240697]]], ["数字・Haar", 1263, [["内積Softmax", 1237, 24.50445684877276, 1.0], ["元のKPA", 1162, 53.683218527315915, 1.0], ["除外＋KPA", 1205, 11.464953285827395, 0.06642287398555027], ["除外＋KPA・べき乗", 1235, 11.647947743467935, 0.06642287398555027], ["除外＋Softmax", 1236, 9.395197941409343, 0.06642287398555027], ["除外＋最小一致", 1233, 9.467788598574822, 0.06642287398555027]]], ["公式・4分割", 1797, [["内積Softmax", 1738, 24.444870895937676, 1.0], ["元のKPA", 1638, 54.319079020589875, 1.0], ["除外＋KPA", 1621, 14.501129660545354, 0.10596654145798554], ["除外＋KPA・べき乗", 1728, 34.78216082359488, 0.3350989713759043], ["除外＋Softmax", 1731, 18.13732999443517, 0.23737778024137451], ["除外＋最小一致", 1714, 11.54359877573734, 0.10596654145798554]]], ["公式・Haar", 1797, [["内積Softmax", 1744, 24.678840289371177, 1.0], ["元のKPA", 1650, 53.58901168614357, 1.0], ["除外＋KPA", 1699, 11.228248747913188, 0.06479196012451308], ["除外＋KPA・べき乗", 1742, 11.428984418475236, 0.06479196012451308], ["除外＋Softmax", 1745, 9.355756816917085, 0.06479196012451308], ["除外＋最小一致", 1728, 9.277537006121312, 0.06479196012451308]]]];
+const cell=(fraction,label,color)=>'<div class="cell"><div class="track"><div class="bar" style="width:'+fraction*100+'%;background:'+color+'"></div></div><span>'+label+'</span></div>';
+function show(i){
+ document.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ const [name,n,rows]=data[i];
+ document.getElementById("rows").innerHTML=rows.map(([m,h,t])=>'<div class="row"><span>'+m+'</span>'+cell(h/n,(100*h/n).toFixed(2)+'%','var(--chart-1,#117c84)')+cell(t/60,t.toFixed(2),'var(--chart-2,#ce8731)')+'</div>').join("");
+ const note=i===0?"一部の強い一致が別の不一致を埋め合わせる合成例。問い合わせにノイズを追加。":i===1?"比較相手が3項目とも少しずつ劣る対照。":"UCI手書き数字の10分類。4分割は左上、Haarは画像全体の粗い特徴で最初に候補を絞る。";
+ document.getElementById("msg").textContent=note+" 正答率は"+n.toLocaleString("ja-JP")+"件。除外＋KPA・べき乗で残る候補は平均"+(100*rows[3][3]).toFixed(2)+"%。時間はCPU 1スレッドで1問い合わせあたり、11回の中央値。"+(i<2?"合成の時間は最初の1 seedのみ。":"");
+}
+data.forEach(([name],i)=>{let b=document.createElement("button");b.textContent=name;b.onclick=()=>show(i);document.querySelector("nav").append(b)});show(0);
+</script></html>

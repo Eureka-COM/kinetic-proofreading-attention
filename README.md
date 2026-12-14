@@ -155,6 +155,12 @@ In synthetic CPU tests, neither original nor cyclically averaged KPA flux met th
 
 On a constructed two-choice task with fixed representations, every single affine key score gives the intended candidate 50% average preference across four sign combinations. Initial KPA prefers it in all four. A simple minimum-similarity score also solves the task. Mixing the feature groups by an orthogonal rotation largely removes the noisy advantage. In a separate handwritten-digit check, KPA did not beat dot-product Softmax. The separation concerns scoring under a particular feature structure, not Softmax normalization in general.
 
+### Can single-query attention win on latency and accuracy together?
+
+[CPU measurements and limits (Japanese)](research/kpa_screen/README.md) · [Interactive results](research/kpa_screen/comparison.html) · [Protocol](research/kpa_screen/PROTOCOL.md)
+
+A modified KPA with a binding threshold and sharpened relative weights beat dense dot-product Softmax on both metrics in a constructed multi-attribute task. The same screen made dot-product Softmax equally fast, and a minimum-similarity control solved the task. On handwritten digits the joint target was not met. These are isolated, single-thread CPU reads over a resident bank of 2,048 keys.
+
 ## Repository Structure
 
 ```text
