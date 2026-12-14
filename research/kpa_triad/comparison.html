@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPA 125M · 学習量と時間を揃えた比較</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--line:var(--border,#8096a844);
+--soft:var(--muted,#8198a71f);--main:var(--chart-1,#148e87);--ref:var(--chart-2,#b07c30)}
+body{margin:0 auto;max-width:840px;font:13px/1.5 var(--font-sans,system-ui);color:var(--ink);font-variant-numeric:tabular-nums}
+nav,header{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+header{margin:14px 0 5px;justify-content:space-between;font-weight:650}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+option{background:var(--card,Canvas);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--secondary,#8198a72b);border-color:var(--main);font-weight:650}
+select{font-size:12px;font-weight:400}
+.row{display:grid;grid-template-columns:125px 1fr 57px 74px 60px;align-items:center;gap:10px;
+text-align:right;min-height:41px;border-bottom:1px solid var(--line)}
+.row span:first-child{text-align:left}.head{font-size:12px;opacity:.78;min-height:33px}
+.bar{height:11px;background:var(--soft);border-radius:2px;position:relative}
+.bar i{display:block;height:11px;border-radius:2px;background:var(--main)}
+.bar em{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed var(--ink);opacity:.75}
+.other i{background:var(--ref);opacity:.65}
+.kpa{font-weight:700}.guide{text-align:center}
+p{font-size:12px;line-height:1.7;margin:11px 0 0;opacity:.85}
+@media(max-width:525px){.guide{visibility:hidden;font-size:0}body{font-size:12px}.row{grid-template-columns:94px 1fr 46px 51px 43px;gap:5px}.head{font-size:10px}
+button{font-size:11px;padding:5px 6px}nav{gap:4px}header{font-size:12px}}
+</style>
+<nav aria-label="比較を選択"><button>同じ180秒</button><button>同じ学習量</button><button>配分の検証</button>
+<button>倍率調整・短期</button><button>倍率調整・長期</button></nav>
+<header><span id="budget"></span><select aria-label="学習の初期値"></select></header>
+<section aria-live="polite" id="chart"></section><p id="note"></p>
+<script>
+const data=[{"seeds": [1301, 3511, 5557, 7523, 9601, 11551], "rows": {"base": [[149.72604290468914, 152.70170128411638, 145.34612488627852, 146.12736787437265, 150.17505072077063, 143.91957214316457], [93866.04890626091, 87859.32969228413, 92922.45907407993, 92647.40017201671, 87542.17585795576, 92320.86698745226]], "gate": [[133.35556404520986, 139.39423010857905, 133.88643988698297, 134.31273065677777, 137.39703044509858, 132.65597879602075], [92154.59931672261, 86388.73296020184, 91116.55945733625, 90969.70955257188, 86030.18814646915, 90713.45647772079]], "hybrid": [[121.13932611088751, 120.9256007872705, 119.28791947703589, 117.22861627224626, 121.5683792402843, 116.35541112858691], [107820.04613900986, 101654.88611383515, 106913.05563708731, 106744.72754988937, 100948.34981161282, 106211.77815868732]], "local": [[119.5530542854156, 124.03053484715761, 119.70816461421867, 119.43702053320214, 124.42964168601529, 119.76584347108245], [108065.69389533455, 101952.75695176597, 106991.6857131295, 107277.56698122197, 101367.48236883424, 106508.45773824026]], "gated": [[114.51204000019422, 117.11900131412008, 115.90875514732959, 113.91539595702967, 115.29232312801942, 116.05385009578865], [107071.84890834356, 101029.6568579955, 106031.72733226584, 106140.7841102439, 100564.20428166167, 105699.9113774199]], "kinetic": [[93.00316364522081, 98.06264843460285, 93.41368303000779, 93.9018475483272, 96.07175003372028, 92.75453587261553], [106272.38280434675, 99468.7476568119, 105207.55287181168, 104974.19835920517, 98682.93180988487, 104765.96879240443]]}}, {"seeds": [1301, 3511, 5557, 7523, 9601, 11551], "rows": {"base": [[208.97112884685478, 208.8590962468505, 199.67602232963856, 206.54834811251774, 204.5490556952309, 196.21730622515994], [93866.04890626091, 87859.32969228413, 92922.45907407993, 92647.40017201671, 87542.17585795576, 92320.86698745226]], "gate": [[180.17555903402533, 184.70228681780824, 179.2059529054125, 182.39116941808126, 182.59568588831073, 175.33293857455445], [92154.59931672261, 86388.73296020184, 91116.55945733625, 90969.70955257188, 86030.18814646915, 90713.45647772079]], "hybrid": [[181.64177652939492, 178.41061168673033, 183.38253884833892, 184.4600800434977, 181.68194505430935, 174.83681877014328], [107820.04613900986, 101654.88611383515, 106913.05563708731, 106744.72754988937, 100948.34981161282, 106211.77815868732]], "local": [[175.37990160570084, 180.3570943167004, 180.7841288951534, 183.64028714521893, 182.1521261169131, 174.8098889959319], [108065.69389533455, 101952.75695176597, 106991.6857131295, 107277.56698122197, 101367.48236883424, 106508.45773824026]], "gated": [[167.3680938009809, 167.56880419439912, 171.99512869643243, 171.99728603463916, 167.19546173556952, 168.01154216300648], [107071.84890834356, 101029.6568579955, 106031.72733226584, 106140.7841102439, 100564.20428166167, 105699.9113774199]], "kinetic": [[137.63425677264112, 141.79580876255343, 138.78233380589916, 141.8081947682515, 140.0669486408341, 134.98774006706472], [106272.38280434675, 99468.7476568119, 105207.55287181168, 104974.19835920517, 98682.93180988487, 104765.96879240443]]}}, {"seeds": [1301, 3511, 5557, 7523, 9601], "rows": {"gate": [[182.21487290728942, 184.02684219428298, 180.91059209445694, 182.7336364196142, 183.24996896804527], [85842.28080621744, 92411.09017944144, 91965.89337968484, 90884.79182641555, 92489.00435232183]], "hybrid": [[184.50855557263654, 176.5382963788342, 179.93616886521005, 186.06090776774926, 179.9144035260994], [100761.03518014838, 108270.92731561557, 107918.32959852852, 106746.37828996422, 108183.37704228844]], "kinetic": [[137.5240093501733, 141.34524833162666, 138.15759457344726, 141.60022324311248, 140.72166731733398], [97951.34810368482, 106682.19143456435, 106490.88172267577, 104854.68874525871, 106653.57443482701]], "gated": [[167.7672889768068, 165.7977058069786, 169.69803994258004, 172.64853865048096, 168.21606011611786], [102782.71316090375, 110868.36049804972, 110388.72585612295, 110747.72389031526, 110771.66028204022]], "mass": [[145.2779725209233, 149.3506354944956, 149.16480443732937, 148.70393096531166, 148.77884661708222], [95992.65706501587, 104365.01910890896, 103973.29458518192, 102859.7523233841, 104370.49639417943]]}}, {"seeds": [1987, 4271, 8179], "rows": {"kinetic": [[140.0090164498853, 136.68177590324908, 137.8295913090963], [106333.24491128336, 106489.58963086682, 105854.25428871748]], "gated": [[168.42067084751545, 166.98773771205242, 164.57682160242496], [110348.12804522493, 110646.73674472849, 110022.65924577793]], "calibrated": [[142.64512650103345, 142.11584367583632, 155.04303044973818], [110350.49563775759, 110609.95710954869, 109949.79551490067]]}}, {"seeds": [1987, 4271, 8179], "rows": {"kinetic": [[57.25599188061657, 57.77260878034748, 55.450749161195795], [106333.24491128336, 106489.58963086682, 105854.25428871748]], "gated": [[63.024162376110006, 67.8345748559064, 64.44550285794624], [110348.12804522493, 110646.73674472849, 110022.65924577793]], "calibrated": [[56.853502837567746, 55.20316784016623, 58.83585269613988], [110350.49563775759, 110609.95710954869, 109949.79551490067]]}}], labels={base:"標準Softmax",gate:"全域ゲート",hybrid:"線形9＋全域3",
+local:"局所Softmax",gated:"局所ゲート",kinetic:"局所KPA",mass:"行和＋Softmax",calibrated:"倍率調整ゲート"};
+const names=["180秒","1,049万トークン","1,049万トークン","1,049万トークン","4,096万トークン"];
+const buttons=Array.from(document.querySelectorAll("button")),menu=document.querySelector("select");
+let view=0;
+function draw(){
+ const group=data[view],idx=Number(menu.value),rows=group.rows;
+ const avg=a=>idx<0?a.reduce((x,y)=>x+y,0)/a.length:a[idx];
+ const reference=view<2?"base":"gated",ref=rows[reference],line=avg(ref[0]);
+ const scale=Math.max(...Object.values(rows).map(x=>avg(x[0])))*1.03;
+ document.getElementById("budget").textContent="系列長 8,192  ·  "+names[view]+"  ·  保留PPL";
+ let s='<div class="row head"><span>学習方式</span><span>短いほど良い</span><span>PPL ↓</span><span>千tok/s ↑</span><span>速度比</span></div>';
+ for(const [key,[ppl,rate]] of Object.entries(rows).sort((a,b)=>avg(a[1][0])-avg(b[1][0]))){
+   let x=avg(ppl),ratio=avg(rate.map((v,i)=>v/ref[1][i]));
+   s+='<div class="row '+(key==="kinetic"?"kpa":"other")+'"><span>'+labels[key]+'</span>'+
+    '<div class="bar"><i style="width:'+100*x/scale+'%"></i><em style="left:'+100*line/scale+'%"></em></div>'+
+    '<span>'+x.toFixed(2)+'</span><span>'+(avg(rate)/1000).toFixed(1)+'</span><span>'+ratio.toFixed(2)+'×</span></div>';
+ }
+ if(view>=3){
+   s+='<div class="head row"><span>各seedのPPL</span><span class="guide">← KPA優位　｜　倍率調整優位 →</span><span>局所KPA</span><span>倍率調整</span><span>差</span></div>';
+   const spread=Math.max(...rows.kinetic[0].map((v,i)=>Math.abs(v-rows.calibrated[0][i])),.01);
+   group.seeds.forEach((n,i)=>{
+     const x=rows.kinetic[0][i],y=rows.calibrated[0][i],gap=x-y;
+     s+='<div class="row"><span>seed '+n+'</span><div class="bar '+(gap>0?'other':'')+'"><em style="left:50%"></em>'+
+        '<i style="position:absolute;left:'+(50+Math.min(0,gap)*48/spread)+'%;width:'+Math.abs(gap)*48/spread+'%"></i></div><span>'+x.toFixed(2)+'</span><span>'+y.toFixed(2)+'</span><span>'+(gap>0?"+":"")+gap.toFixed(2)+'</span></div>';
+   });
+ }
+ document.getElementById("chart").innerHTML=s;
+ document.getElementById("note").textContent="破線と速度比の基準は"+labels[reference]+"。速度比は同じGPUで比べてから平均。"+
+  (view<2?"局所KPAは12層のうち6層。局所Softmaxと局所ゲートは重複するブロックを計算。":
+   view===2?"行和＋SoftmaxはKPAの出力倍率を残し、値の配分を局所Softmaxに変えて再学習。局所ゲートは重複計算を省いた版。":
+   "別の3 seedで測定。局所ゲートは重複計算を省いた版。倍率調整は局所6層、72ヘッドの初期平均をKPAに合わせた。")+
+  ([1,3].includes(view)?" 短期分岐の速度欄には同じ試行の本線速度を表示。":"");
+}
+function change(i){
+ const prev=menu.options[menu.selectedIndex]?.text;
+ view=i;buttons.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ const seeds=data[i].seeds;
+ menu.replaceChildren(new Option(seeds.length+" seed 平均","-1"));
+ seeds.forEach((v,k)=>menu.add(new Option("seed "+v,k)));
+ menu.selectedIndex=Math.max(0,Array.from(menu.options).findIndex(o=>o.text===prev));draw();
+}
+buttons.forEach((b,i)=>b.onclick=()=>change(i));menu.onchange=draw;change(4);
+</script></html>

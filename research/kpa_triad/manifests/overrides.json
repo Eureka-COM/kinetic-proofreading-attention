@@ -1,0 +1,292 @@
+{
+ "cdb8f55d0b5b82f91ce2bfe900f6c9e7185bf7adf1004c0d5c62029b14a5bcae": [
+  [
+   4,
+   5,
+   "from lab.kpa_transport import pack\n"
+  ],
+  [
+   14,
+   15,
+   "def recurrent(q, k, v, logits, state=None):\n"
+  ],
+  [
+   16,
+   18,
+   ""
+  ],
+  [
+   26,
+   28,
+   "    return read_sums(torch.cat(outputs, 2), logits), state\n"
+  ]
+ ],
+ "f8941ca1830ea0a63c4695a4d764fbdb472cd66c71ae76ad8e80ecbc7686730b": [
+  [
+   3,
+   4,
+   "and two scalar moments per head. The last two output coordinates are reserved.\n"
+  ],
+  [
+   59,
+   63,
+   "            if not self.fused:\n                raise ValueError(\"linear modes use the optional FLA backend\")\n            from lab.kpa_linear import linear_fla\n            y, _ = linear_fla(q, k, v, self.gate_proj(x), prior=self.mode == 'linear_prior')\n            return self.proj(y.reshape(b, t, width))\n"
+  ]
+ ],
+ "6037ead5310c35a273843dac4ef57ed37dd26c25af08efb8e17bbd6cda1a5ba1": [
+  [
+   54,
+   56,
+   ""
+  ],
+  [
+   70,
+   72,
+   "            values = torch.ones_like(v) if self.intervention else v\n"
+  ],
+  [
+   81,
+   90,
+   "            if self.intervention:\n                y = y[..., :1]*local_sdpa(q, k, v)\n"
+  ]
+ ],
+ "c1edcc751a95f6f496618de44609fb7e5e10515e04b70b95c170d36eb8667acc": [
+  [
+   77,
+   78,
+   ""
+  ],
+  [
+   89,
+   93,
+   "    stem = f\"balanced{seed}\"\n"
+  ],
+  [
+   98,
+   99,
+   "    for tag in order(seed):\n"
+  ],
+  [
+   106,
+   107,
+   "        timed(lambda: update(model, opt, lambda: train.sample_batch(8, DEVICE), 4), 4)\n"
+  ],
+  [
+   111,
+   112,
+   "        row.update(train_seconds(model, opt, train, lr, SECONDS))\n"
+  ]
+ ],
+ "3e2b88074032466234e1f138fb9c0ec6f35fc8d904a3a885c72ba7fcaf40d75b": [
+  [
+   121,
+   122,
+   "def train_seconds(model, opt, ds, lr, seconds):\n"
+  ],
+  [
+   123,
+   126,
+   ""
+  ],
+  [
+   136,
+   137,
+   "        loss = update(model, opt, lambda: ds.sample_batch(8, DEVICE), 4)\n"
+  ]
+ ],
+ "71d6b298da527643755013bd0ab455f9e0851d7ca8c4eaba196ad72f1c78adc4": [
+  [
+   114,
+   115,
+   "def train_run(model, opt, train, val, hold, row, save):\n"
+  ],
+  [
+   132,
+   133,
+   "            set_lr(optimizer, LR*multiplier(step, end))\n"
+  ]
+ ],
+ "50ab8258e05e9082636665e614cd511ca336ffdebe0add520e3f393e02315f3a": [
+  [
+   52,
+   54,
+   "def swap_history(x, keep=1024):\n    if x.size(0) != 2 or not 0 < keep < x.size(1):\n"
+  ],
+  [
+   55,
+   56,
+   "    return torch.cat((x.flip(0)[:, :-keep], x[:, -keep:]), dim=1)\n"
+  ],
+  [
+   63,
+   67,
+   "    for ds in holds:\n"
+  ],
+  [
+   69,
+   73,
+   "        for x, y in ds.iter_eval_batches(2, torch.device(\"cuda\")):\n            for j, inputs in enumerate((x, swap_history(x))):\n"
+  ],
+  [
+   141,
+   142,
+   "    row.update(steps=steps, sec=elapsed, tokens=steps*16384, tok_s=steps*16384/elapsed,\n"
+  ]
+ ],
+ "72af58dad0e624eebb7642195f37e52279d3af91810e5632b31899f36b7ab829": [
+  [
+   99,
+   100,
+   "def pilot(model, opt, train, lr):\n"
+  ],
+  [
+   105,
+   107,
+   "    for step in range(1, STEPS+1):\n        set_lr(opt, lr*schedule(step/STEPS))\n"
+  ],
+  [
+   111,
+   112,
+   "    return dict(steps=STEPS, tokens=STEPS*TOKENS, sec=perf_counter()-start)\n"
+  ]
+ ],
+ "3d49ece5c2305a0cd7a69d1dd2109c3d9e68c3df8e02d756e5be68f1b063220d": [
+  [
+   16,
+   17,
+   "def order(seed):\n"
+  ],
+  [
+   18,
+   20,
+   ""
+  ],
+  [
+   32,
+   33,
+   "def validate(d, seed, kernel):\n"
+  ],
+  [
+   37,
+   38,
+   ""
+  ],
+  [
+   39,
+   40,
+   "    check([r[\"tag\"] for r in rows] == order(seed), \"incomplete or reordered trial\")\n"
+  ],
+  [
+   66,
+   67,
+   "def summarize(records, precision):\n"
+  ],
+  [
+   70,
+   71,
+   "    groups = [validate(d, s, kernel) for d,s in zip(records, SEEDS)]\n"
+  ],
+  [
+   73,
+   74,
+   "    for tag in RATES:\n"
+  ],
+  [
+   83,
+   87,
+   "    for a, b in ((LOW, BASE), (LOW, HIGH), (LOW, GATE), (HIGH, BASE), (HIGH, GATE)):\n"
+  ],
+  [
+   104,
+   106,
+   "def load(root):\n    return [json.loads((root/f\"balanced{s}.json\").read_text()) for s in SEEDS]\n"
+  ],
+  [
+   112,
+   113,
+   ""
+  ],
+  [
+   114,
+   116,
+   "    result = summarize(load(args.root), json.loads(args.screen.read_text()))\n"
+  ]
+ ],
+ "6af20dcb3daf23a343ecdc4a4ef449b6529575fb24400da1e459c6020b330400": [
+  [
+   1,
+   10,
+   "from scripts.summarize_kpa_transport import SEEDS\n"
+  ],
+  [
+   18,
+   108,
+   ""
+  ]
+ ],
+ "94daa753c361cbaa0ce23437b6bac8a242694cf010924b6bec39d5784afa250c": [
+  [
+   77,
+   78,
+   "    return dict(seeds=SEEDS, methods=methods, transport_minus=pairs, criteria=criteria,\n"
+  ]
+ ],
+ "82f7624dd7b14dd93ef47c96a1f653b4746afdcf04d2aff65e2073e4bf63af07": [
+  [
+   1,
+   11,
+   ""
+  ],
+  [
+   20,
+   139,
+   ""
+  ]
+ ],
+ "ea21daa4b8efd3e5467fd6743ebf3c64fa507f4487de3d34f512d7563467cf3c": [
+  [
+   107,
+   108,
+   "        check(\"test\" not in r and r[\"budget\"] == 1500 and 1500 <= r[\"sec\"] < 1502\n              and math.isclose(r[\"tok_s\"]*r[\"sec\"], r[\"tokens\"]), \"wrong time or tokens\")\n        hist = r[\"history\"]\n        check([t[0] for t in hist] == list(range(200, r[\"steps\"], 200))+[r[\"steps\"]]\n              and abs(hist[-1][1]-r[\"sec\"]) <= .000051\n              and all(0 < t[2] < 100 for t in hist)\n              and all(a[1] < b[1] for a, b in zip(hist, hist[1:])), \"invalid timing history\")\n        score(r[\"hold\"], 262144)\n        validate_context(r)\n"
+  ],
+  [
+   109,
+   122,
+   ""
+  ]
+ ],
+ "9e1d20d3052e6b050dc8357f06c62d1d7b22305f014fc9b01e60a369f93d7838": [
+  [
+   55,
+   56,
+   ""
+  ],
+  [
+   70,
+   72,
+   "            values = torch.ones_like(v) if self.intervention else v\n"
+  ],
+  [
+   81,
+   87,
+   "            if self.intervention:\n                y = y[..., :1]*local_sdpa(q, k, v)\n"
+  ]
+ ],
+ "78fbcfd9ccd7efd0f41492c45278283801acb08bf100ed02ac2f4cb4e3d5a0a6": [
+  [
+   0,
+   6,
+   "\"\"\"Disjoint donor replication at fixed tokens.\"\"\"\nfrom scripts.summarize_kpa_triad import SEEDS as MAIN\n"
+  ],
+  [
+   7,
+   13,
+   "SEEDS = MAIN[:5]\n"
+  ],
+  [
+   19,
+   91,
+   ""
+  ]
+ ]
+}

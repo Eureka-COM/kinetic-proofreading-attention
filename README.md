@@ -131,6 +131,12 @@ The timed replication rotated the order on four RTX 5090s and evaluated 16 distr
 
 At 512 tokens the one-SDPA surrogate reached 97.3% of standard SDPA training throughput. Its held-out perplexity at 10.49M training tokens was 118.22, compared with 102.45 for the full KPA rule and 131.90 for headwise gated SDPA. Fixing the source terms in the denominator improved the surrogate to 113.68. The study also tests a recurrent FLA implementation at length 8192. These alternatives change the attention rule. The optional adjacent-block kernel keeps the original pair formula but limits the history seen by each query. All are experimental, and the default model is unchanged.
 
+### Local proofreading with three global layers
+
+[Two budgets, retrained controls and longer runs (Japanese)](research/kpa_triad/README.md) · [Interactive comparison](research/kpa_triad/comparison.html) · [Protocol](research/kpa_triad/PROTOCOL.md)
+
+At length 8,192, a 125M-class model with six adjacent-block KPA layers, three FLA linear layers and three global gated SDPA layers trained 13.2% faster than global SDPA on six RTX 5090s (one device per seed). Mean held-out PPL after 180 seconds was 94.53 vs. 148.00. Against a faster direct local gated Softmax implementation at 10.49M tokens, local KPA trained 4.2% slower and reached 139.87 vs. 168.83 PPL in the five-seed replication. Matching the local gates’ initial per-head mean gains to KPA narrowed the gap at 40.96M tokens on three fresh seeds (56.83 vs. 56.96 PPL, one win for KPA). The calibrated gate trained 3.8% faster. These are newly trained architectures. The global layers retain quadratic cost, and these measurements exclude decoding.
+
 ## Repository Structure
 
 ```text
