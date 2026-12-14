@@ -128,6 +128,16 @@
    "        for x, y in ds.iter_eval_batches(2, torch.device(\"cuda\")):\n            for j, inputs in enumerate((x, swap_history(x))):\n"
   ],
   [
+   82,
+   83,
+   "def cooled(model, opt, ds, holds):\n"
+  ],
+  [
+   92,
+   93,
+   "        set_lr(adam, LR*decay(i/COOL))\n"
+  ],
+  [
    141,
    142,
    "    row.update(steps=steps, sec=elapsed, tokens=steps*16384, tok_s=steps*16384/elapsed,\n"
@@ -287,6 +297,18 @@
    19,
    91,
    ""
+  ]
+ ],
+ "53b7d09c987ba98d3c40b0e82e37afdd7722c620e3240253b4a94b4d5750b8ef": [
+  [
+   82,
+   83,
+   "def cooled(model, opt, ds, holds):\n"
+  ],
+  [
+   92,
+   93,
+   "        set_lr(adam, LR*decay(i/COOL))\n"
   ]
  ]
 }

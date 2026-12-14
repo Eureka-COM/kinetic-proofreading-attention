@@ -80,7 +80,7 @@ def distant(model, holds):
     return rows
 
 
-def cooled(model, opt, ds, holds):
+def cooled(model, opt, ds, holds, *, peak_lr=LR):
     from scripts.kpa_budget import DEVICE, update
     from scripts.kpa_context import long_eval
     from run_bench_v3 import set_lr
@@ -90,7 +90,7 @@ def cooled(model, opt, ds, holds):
     source = copy.copy(ds)
     source.rng = copy.deepcopy(ds.rng)
     for i in range(1, COOL+1):
-        set_lr(adam, LR*decay(i/COOL))
+        set_lr(adam, peak_lr*decay(i/COOL))
         update(branch, adam, lambda: source.sample_batch(2, DEVICE), 1)
     return dict(steps=BRANCH+COOL, rng=fingerprint(source),
                 holds=[long_eval(branch, d) for d in holds])
