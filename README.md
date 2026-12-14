@@ -1,19 +1,14 @@
 # Kinetic Proofreading Attention (KPA)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25110004.svg)](https://doi.org/10.5281/zenodo.25110004)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177887.svg)](https://doi.org/10.5281/zenodo.25177887)
 
-**Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax**
+**Kinetic Proofreading Attention: Multi-Stage Discrimination, Abstention, and the Cost of Attention**
 
 - **Author:** Eureka-COM (Independent Researcher) — [GitHub](https://github.com/Eureka-COM) | [X (`@eureka_com7`)](https://x.com/eureka_com7)
-- **Zenodo Preprint (DOI):** [`10.5281/zenodo.25110004`](https://doi.org/10.5281/zenodo.25110004) ([Zenodo Record](https://zenodo.org/records/25110004))
-- **Paper (PDF):** [`paper/paper_kpa_arxiv.pdf`](./paper/paper_kpa_arxiv.pdf)
-- **Paper (LaTeX / Markdown / Japanese Summary):** [`paper/paper_kpa_arxiv.tex`](./paper/paper_kpa_arxiv.tex) | [`paper/paper_kpa_arxiv.md`](./paper/paper_kpa_arxiv.md) | [`paper/paper_kpa_ja.md`](./paper/paper_kpa_ja.md)
+- **Version 2.0.0 (December 14, 2026)** · [Zenodo preprint and supplements](https://zenodo.org/records/25177887) · [PDF](paper/paper_kpa_revision.pdf) · [LaTeX](paper/paper_kpa_revision.tex) · [Changes and evidence (Japanese)](paper/revision_ja.md)
+- **Version 1.0.0 (December 12, 2026)** · [Original Zenodo record](https://doi.org/10.5281/zenodo.25110004) · [PDF](paper/paper_kpa_arxiv.pdf) · [LaTeX](paper/paper_kpa_arxiv.tex) · [Markdown](paper/paper_kpa_arxiv.md) · [Japanese summary](paper/paper_kpa_ja.md)
 
----
-
-**Unpublished revision draft (December 14, 2026)** · [Full PDF](paper/paper_kpa_revision.pdf) · [LaTeX](paper/paper_kpa_revision.tex) · [Changes and evidence (Japanese)](paper/revision_ja.md)
-
-The draft adds longer training comparisons, a fixed-key separation proof and CPU screening experiments. The original paper linked above is unchanged.
+The revision adds longer training comparisons, a fixed-key separation proof and CPU screening experiments. In the planned 1,500-second trial KPA lost to both standard Softmax and the headwise gate on every seed. In the faster replication the gate again won every pair. The initial joint accuracy and latency gain on digits missed the target in all 20 further partitions.
 
 ## Overview
 
@@ -229,15 +224,16 @@ Training and benchmark commands default to `results_repro/`. Figure generation r
 
 ```bibtex
 @misc{eurekacom2026kpa,
-  title        = {Kinetic Proofreading Attention: Unifying Abstention and Multi-Stage Geometric Discrimination Beyond Softmax},
+  title        = {Kinetic Proofreading Attention: Multi-Stage Discrimination, Abstention, and the Cost of Attention},
+  version      = {2.0.0},
   author       = {Eureka-COM},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25110004},
-  url          = {https://doi.org/10.5281/zenodo.25110004}
+  doi          = {10.5281/zenodo.25177887},
+  url          = {https://doi.org/10.5281/zenodo.25177887}
 }
 ```
 
 ## License
 
-MIT License. See [`LICENSE`](./LICENSE).
+The Zenodo preprint is CC BY 4.0. Repository code uses the MIT License. See [`LICENSE`](./LICENSE).

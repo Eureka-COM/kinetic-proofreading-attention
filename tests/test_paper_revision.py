@@ -81,3 +81,68 @@ class RevisionTests(unittest.TestCase):
             diff = r["correct"]["screen_power"]-r["correct"]["dot"]
             ratio = stats.median(r["wall_us"]["screen_power"])/stats.median(r["wall_us"]["dot"])
             self.assertFalse(diff >= 6 and ratio <= .80)
+
+    def test_planned_trial_and_replication(self):
+        # Compare the manuscript directly with the per-seed logs, including
+        # the earlier, slower implementation and the primary gated control.
+        original = [{r["idea"]: r for r in read(f"kpa_tuned/wall{s}")["runs"]}
+                    for s in (859, 3371, 7187)]
+        for method in ("KPA-MATCHED", "BASELINE", "ABL-104-GATE", "GATE-CAL", "KPA-FULL-ROPE"):
+            rows = [d[method] for d in original]
+            self.assertIn(f"{stats.mean(r['hold']['ppl'] for r in rows):.3f}", TEX)
+            if method in ("KPA-MATCHED", "BASELINE", "ABL-104-GATE"):
+                self.assertIn(f"{stats.mean(r['tokens'] for r in rows)/1e6:.2f}M", TEX)
+            if method in ("BASELINE", "ABL-104-GATE"):
+                delta = [d["KPA-MATCHED"]["hold"]["loss"]-d[method]["hold"]["loss"]
+                         for d in original]
+                self.assertGreater(min(delta), 0)
+                self.assertIn(f"{stats.mean(delta):+.4f}", TEX)
+        for tag in ("KPA-1.0", "KPA-1.5"):
+            pairs = []
+            for seed in (2713, 5087, 7351, 9341):
+                runs = {r["tag"]: r for r in read(f"kpa_balanced/balanced{seed}")["runs"]}
+                left, right = runs[tag]["holds"], runs["ABL-104-GATE"]["holds"]
+                pairs.append([a["loss"]-b["loss"] for a, b in zip(left, right, strict=True)])
+            self.assertTrue(all(len(row) == 16 and stats.mean(row) > 0 for row in pairs))
+            self.assertTrue(all(stats.mean(span) > 0 for span in zip(*pairs, strict=True)))
+            self.assertIn(f"{stats.mean(map(stats.mean, pairs)):+.4f}", TEX)
+
+    def test_separate_cooling_and_calibration(self):
+        common = []
+        for seed in (317, 1543, 4517):
+            for stem in ("rates", "long"):
+                runs = {r["idea"]: r["endpoints"] for r in read(f"kpa_long/{stem}{seed}")["runs"]}
+                delta = [a["hold"]["loss"]-b["hold"]["loss"] for a, b in
+                         zip(runs["KPA-MATCHED"], runs["ABL-104-GATE"], strict=True)]
+                if stem == "rates":
+                    self.assertEqual([v < 0 for v in delta], [True, False, False])
+                else:
+                    common.append(delta[-1])
+        self.assertLess(stats.mean(common), 0)
+        endpoints = [[], []]
+        for seed in (1987, 4271, 8179, 3059, 6217, 10513):
+            r = next(r for r in read(f"kpa_bias/low{seed}")["runs"] if r["mode"] == "calibrated")
+            for values, stage in zip(endpoints, (r["equal"], r), strict=True):
+                values.append(math.exp(stats.mean(span["loss"] for span in stage["holds"])))
+        self.assertIn(" and ".join(f"{stats.mean(values):.2f}" for values in endpoints), TEX)
+
+    def test_row_mass_range(self):
+        def stage(c):
+            on = math.log1p(math.exp(4*c)) + .0001
+            total = on + math.log1p(math.exp(-1)) + .001 + 2*math.log(2)*(1-c)
+            return on/total, total
+
+        def flux_load(cosines):
+            flux, load = math.log1p(math.exp(1)), 0
+            for c in cosines:
+                eta, total = stage(c)
+                flux *= eta
+                load += flux/total
+            return flux, load
+
+        a, la = flux_load([.25]*3)
+        masses = []
+        for x, y in ((.9, -.4), (-.4, .9)):
+            b, lb = flux_load([x, y, .25])
+            masses.append((a+b)/(1+la+lb))
+        self.assertIn(f"from {min(masses):.3f} to {max(masses):.3f}, averaging {stats.mean(masses):.3f}", TEX)
