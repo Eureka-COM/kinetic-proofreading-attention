@@ -192,7 +192,10 @@ if HAS_TRITON:
         max_k = tl.minimum((pid_q + 1) * BLOCK_Q, T)
         # Skip only whole tiles preceding the earliest visible key. Maintain
         # the original tile boundaries and reduction order inside the window.
-        if READ == "local":
+        if READ == "adjacent":
+            # Aligned query tiles share the current block and its predecessor.
+            start_k = tl.maximum(0, (pid_q * BLOCK_Q // SPAN - 1) * SPAN)
+        elif READ == "local":
             first = tl.maximum(0, pid_q * BLOCK_Q + 1 - SPAN)
             start_k = (first // BLOCK_K) * BLOCK_K
         else:
@@ -745,6 +748,7 @@ class _FlashKPAFunction(torch.autograd.Function):
         )
         ctx.save_for_backward(q0c, k0c, q1c, k1c, q2c, k2c, q3c, k3c, vc, g0_bh, g1_bh, out, efree)
         ctx.meta = (B, H, T, Ds, Dh, dot_prec, variant, tiles, launch, direct)
+        ctx.block_span = span if read == "adjacent" else 0
         return out.view(B, H, T, Dh)
 
     @staticmethod
@@ -852,8 +856,13 @@ def flash_kpa_heads(q, k, v, gamma0, gamma1, dot_prec="tf32", *, variant="reuse"
 
     The score, distance and reduction math is the same as in flash_kpa_triton.
     Return FP32 outputs. Gradients use their respective inputs' storage dtypes.
+    With joint=True, read="adjacent" restricts training to the current
+    causal block of size span and the previous whole block.
     """
-    _check_options(variant, tiles, launch, dot_prec, read, span)
+    adjacent = read == "adjacent"
+    _check_options(variant, tiles, launch, dot_prec, "plain" if adjacent else read, span)
+    if adjacent and (not joint or any(span % n for n in (*tiles[:2], *tiles[-2:]))):
+        raise ValueError("adjacent requires joint backward and tile-aligned blocks")
     b, h, t, width = q.shape
     if (width != 64 or k.shape != q.shape or v.shape != q.shape or min(b, h, t) <= 0
             or gamma0.shape != (1, h, 3, 1, 1) or gamma1.shape != gamma0.shape):

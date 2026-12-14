@@ -125,6 +125,12 @@ At 160M tokens, reducing the SDPA peak rate from 0.001 to 0.0006 improved its me
 
 The timed replication rotated the order on four RTX 5090s and evaluated 16 distributed spans. At 1,500 seconds with peak LR 0.001 for both, combined KPA trailed SDPA by 0.0068 nat/token on average with four microbatches of eight sequences. The sign varied across seeds. With one microbatch of 32 sequences, combined KPA reached 93.95k tokens/s and SDPA reached 112.65k. SDPA led on all four seeds by 0.0237 nat/token on average. Each update used 16,384 tokens. The earlier throughput interpolation is sensitive to the points used and cannot establish parity. The lower SDPA rate was tested at equal tokens only.
 
+### Alternatives to evaluating every proofreading stage on every pair
+
+[Five-seed results and comparisons](research/kpa_transport/README.md) · [Equations and OSS sources](research/kpa_transport/DESIGN.md) · [Local Flash-KPA training kernel](research/kpa_transport/BLOCKS.md)
+
+At 512 tokens the one-SDPA surrogate reached 97.3% of standard SDPA training throughput. Its held-out perplexity at 10.49M training tokens was 118.22, compared with 102.45 for the full KPA rule and 131.90 for headwise gated SDPA. Fixing the source terms in the denominator improved the surrogate to 113.68. The study also tests a recurrent FLA implementation at length 8192. These alternatives change the attention rule. The optional adjacent-block kernel keeps the original pair formula but limits the history seen by each query. All are experimental, and the default model is unchanged.
+
 ## Repository Structure
 
 ```text

@@ -42,6 +42,7 @@ if HAS_TRITON:
         DOT_PREC: tl.constexpr,
         USE_BF16: tl.constexpr,
         PER_KEY: tl.constexpr,
+        BLOCK_SPAN: tl.constexpr,
     ):
         pid_k = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -86,7 +87,12 @@ if HAS_TRITON:
         dg1_3_acc = tl.zeros((BLOCK_K,), tl.float32) if PER_KEY else 0.0
 
         q_start0 = (pid_k * BLOCK_K // BLOCK_Q) * BLOCK_Q
-        for q_start in range(q_start0, T, BLOCK_Q):
+        # Each key contributes to its own block and the next one only.
+        if BLOCK_SPAN:
+            q_stop = tl.minimum(T, (pid_k * BLOCK_K // BLOCK_SPAN + 2) * BLOCK_SPAN)
+        else:
+            q_stop = T
+        for q_start in range(q_start0, q_stop, BLOCK_Q):
             offs_q = q_start + tl.arange(0, BLOCK_Q)
             q_mask = offs_q < T
             cmask = (offs_q[:, None] >= offs_k[None, :]) & q_mask[:, None] & k_mask[None, :]
@@ -263,6 +269,7 @@ class _FlashKPAJointFunction(_FlashKPAFunction):
             BLOCK_Q=block_q, BLOCK_K=block_k,
             DOT_PREC="tf32" if dot_prec == "bf16" else dot_prec,
             USE_BF16=dot_prec == "bf16", PER_KEY=variant == "reduce",
+            BLOCK_SPAN=ctx.block_span,
             num_warps=launch[-2], num_stages=launch[-1],
         )
 

@@ -1,0 +1,355 @@
+{
+  "sha256": "f2784d2a2989805909ee76ccae43661b87690f5737b6888047d4702d595b8d2c",
+  "offset": 16384,
+  "predictions": 8192,
+  "lr": 0.006,
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "rows": [
+    {
+      "t": 64,
+      "width": 8,
+      "seed": 42,
+      "params": 110924,
+      "exact": 3.5521284670418938,
+      "variants": [
+        {
+          "width": 8,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6126596098265558,
+          "logical_fraction": 0.24615384615384617
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.550853989607675,
+          "logical_fraction": 0.35384615384615387
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.5548452339819105,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.562729821606379,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.5522763291259727,
+          "logical_fraction": 0.6461538461538462
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.5557545922483476,
+          "logical_fraction": 0.6461538461538462
+        }
+      ]
+    },
+    {
+      "t": 64,
+      "width": 8,
+      "seed": 137,
+      "params": 110924,
+      "exact": 3.627148589218132,
+      "variants": [
+        {
+          "width": 8,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6363702129660704,
+          "logical_fraction": 0.24615384615384617
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.6279121491923005,
+          "logical_fraction": 0.35384615384615387
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.626480780584832,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6299365999712694,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.625856741536176,
+          "logical_fraction": 0.6461538461538462
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6285443144212093,
+          "logical_fraction": 0.6461538461538462
+        }
+      ]
+    },
+    {
+      "t": 64,
+      "width": 8,
+      "seed": 2026,
+      "params": 110924,
+      "exact": 3.5311755197176384,
+      "variants": [
+        {
+          "width": 8,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.5977203798550206,
+          "logical_fraction": 0.24615384615384617
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.5315542685105012,
+          "logical_fraction": 0.35384615384615387
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.530107120494816,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.5401291085042073,
+          "logical_fraction": 0.46153846153846156
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.530074013834525,
+          "logical_fraction": 0.6461538461538462
+        },
+        {
+          "width": 8,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.5362836194265777,
+          "logical_fraction": 0.6461538461538462
+        }
+      ]
+    },
+    {
+      "t": 256,
+      "width": 16,
+      "seed": 42,
+      "params": 110924,
+      "exact": 3.7077756897778,
+      "variants": [
+        {
+          "width": 16,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6453898430905705,
+          "logical_fraction": 0.1245136186770428
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.538084019807135,
+          "logical_fraction": 0.1828793774319066
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.61383395036231,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6674565930574756,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6132677834756697,
+          "logical_fraction": 0.35019455252918286
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6895565356759974,
+          "logical_fraction": 0.35019455252918286
+        }
+      ]
+    },
+    {
+      "t": 256,
+      "width": 16,
+      "seed": 137,
+      "params": 110924,
+      "exact": 3.6433728305612516,
+      "variants": [
+        {
+          "width": 16,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6400425585099443,
+          "logical_fraction": 0.1245136186770428
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.6238443725384304,
+          "logical_fraction": 0.1828793774319066
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.63141281305495,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6440320400620085,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.6317633136974083,
+          "logical_fraction": 0.35019455252918286
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6458160160994084,
+          "logical_fraction": 0.35019455252918286
+        }
+      ]
+    },
+    {
+      "t": 256,
+      "width": 16,
+      "seed": 2026,
+      "params": 110924,
+      "exact": 3.612284386678036,
+      "variants": [
+        {
+          "width": 16,
+          "keep": 0,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.621958754754371,
+          "logical_fraction": 0.1245136186770428
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": false,
+          "bpb": 3.518577747546275,
+          "logical_fraction": 0.1828793774319066
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.5853902556840627,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 1,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.600291692468071,
+          "logical_fraction": 0.24124513618677043
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "recent",
+          "compress": true,
+          "bpb": 3.5855859719407444,
+          "logical_fraction": 0.35019455252918286
+        },
+        {
+          "width": 16,
+          "keep": 2,
+          "route": "flux",
+          "compress": true,
+          "bpb": 3.6030972454515955,
+          "logical_fraction": 0.35019455252918286
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPA 125M • 学習速度と保留PPL</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui);font-variant-numeric:tabular-nums;
+--line:var(--border,#8995a655);--f:var(--foreground,CanvasText);--weak:var(--muted-foreground,#858a91);
+--bar:var(--chart-1,#138a89);--other:var(--chart-2,#b67b19)}
+body{margin:0 auto;max-width:860px;color:var(--f);font-size:13px}
+nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--secondary,#7e8a9c25);border-color:var(--weak);font-weight:650}
+select{margin-left:auto}option{background:var(--card,Canvas);color:var(--f)}
+.row{display:grid;grid-template-columns:108px minmax(70px,1fr) 68px 67px;align-items:center;gap:10px;
+border-bottom:1px solid var(--line);height:44px;text-align:right}
+.row>*:first-child{text-align:left}.head{font-size:12px;height:32px;color:var(--weak)}
+.track{margin-right:60px;position:relative;height:13px;border-radius:2px;background:var(--muted,#8592a51a)}
+.track i{position:absolute;height:100%;top:0;left:0;border-radius:2px;background:var(--bar)}
+.track em{position:absolute;top:-5px;height:23px;border-left:1px dashed var(--f);opacity:.7}
+.track b{position:absolute;top:-4px;right:-60px;font-size:12px;font-weight:600;line-height:21px;
+color:var(--f);background:var(--background,Canvas);padding:0 4px;border-radius:3px}
+p{margin:10px 0 0;line-height:1.65;color:var(--weak);font-size:12px}
+strong{color:var(--bar);font-weight:700}
+@media(max-width:520px){body{font-size:12px}.row{grid-template-columns:83px minmax(68px,1fr) 48px 47px;gap:4px}
+button,select{padding:5px;font-size:11px}.head{font-size:10px}.track{margin-right:47px}.track b{font-size:10px;right:-49px}nav{gap:3px}}
+</style>
+<nav><button data-v="long">学習 8,192</button><button data-v="short">学習 512</button><button data-v="core">線形演算</button><button data-v="local">局所演算</button>
+<select id="seed" aria-label="初期値"><option value="-1">5本平均</option></select></nav>
+<section id="rows" aria-live="polite"></section><p id="note"></p>
+<script>
+const D={"seeds": [2713, 5087, 7351, 9341, 11213], "short": {"base": [[1.0, 1.0, 1.0, 1.0, 1.0], [155.99746387912464, 155.97267575614927, 154.82506716179697, 152.99626372016849, 151.98850029833298], [121205.43998928856, 119647.98887856829, 114381.62610104553, 113471.72013172305, 114405.00477936705]], "gate": [[0.9737624284441025, 0.9786844673050972, 0.9766889494332629, 0.9775561157596775, 0.9786564455230998], [131.71112640400736, 128.4131823118781, 132.75218066489717, 129.611654659205, 136.98771794053067], [118025.30358460556, 117097.6282597478, 111715.27023109845, 110924.97398053638, 111963.1953274286]], "transport": [[0.9674921305469948, 0.9727042582133775, 0.9755140210775671, 0.9732110252611871, 0.9738051028105257], [123.075291112057, 114.51583625899809, 120.49102511381166, 113.79808054505602, 119.23289233787933], [117265.30936912271, 116382.1082688502, 111580.88001522173, 110431.92908754467, 111408.17744121021]], "fixed": [[0.9674999753596247, 0.9726020088335071, 0.9720031233298679, 0.9781938116827809, 0.9738495411403737], [116.15416466777192, 112.32672741266087, 113.211050059484, 112.39653394576527, 114.31261038342909], [117266.26020308916, 116369.87433618463, 111179.2978217654, 110997.33443385191, 111413.26140854886]], "kpa": [[0.8055771734665423, 0.818286240742136, 0.7930567472177192, 0.7900452060215466, 0.8015453707311527], [102.8448295581617, 101.2078770703069, 102.4850061308332, 102.3786033211943, 103.31246348864538], [97640.33575533969, 97906.30303180053, 90711.12033716854, 89647.78850908641, 91700.80196937706]]}, "long": {"base": [[1.0, 1.0, 1.0, 1.0, 1.0], [328.07404600837987, 325.9059265960633, 326.0789650710399, 335.02986605147663, 324.50944829252654], [92508.51939516654, 93466.4443117161, 93946.7804974312, 92778.64456807691, 93653.33925048857]], "gate": [[0.9820314909421258, 0.9831380343249214, 0.9829563026471765, 0.9819158077978304, 0.9826838007622545], [299.14985428394675, 288.912576168513, 282.2486363919504, 296.3271813585494, 300.2621139253782], [90846.27922648397, 91890.4163359603, 92345.58000336084, 91100.81772745102, 92031.61936874693]], "linear": [[1.221133282532977, 1.218249357539551, 1.2189334775339433, 1.2283259254659578, 1.2210613837000173], [386.249340961268, 377.90104690241725, 392.85692542440006, 379.17679403652056, 383.4244745921405], [112965.2319512853, 113865.43573425437, 114514.87585485185, 113962.41445256023, 114356.4760133287]], "linear_prior": [[1.2210994616634328, 1.216204406448679, 1.2187842190207903, 1.2418608082789009, 1.221283697179213], [416.13564267323864, 420.79942169336834, 405.75925678268896, 411.5156463202328, 412.3392439862534], [112962.10323271909, 113674.30142699918, 114500.85349807929, 115218.16253433285, 114377.29641301578]], "hybrid": [[1.151901773021428, 1.1485879968907269, 1.1506108486452813, 1.1599701645267013, 1.1546356790177226], [312.9044070333735, 298.25965459653935, 313.50058852815266, 313.25354888139185, 305.3478834668499], [106560.7275108795, 107354.43604849267, 108096.18483564128, 107620.45960419653, 108135.486957765]]}, "core": [[512, 0.2183937467634678, 0.42140066701297957], [2048, 0.5955981614533812, 0.46574274892918766], [8192, 2.0555495769561576, 0.5624129165274401], [16384, 7.105572469299659, 0.9545839857310057], [32768, 26.19591125403531, 2.1951205271761864]], "local": [[512, 0.2551508732722141, 0.6974675015953835], [2048, 0.6168972504383419, 0.7285788742592558], [8192, 2.1049874994787388, 0.8070077528827824], [32768, 26.577153497783, 2.9262127573019825]]};
+const labels={base:'Softmax',gate:'通常ゲート',transport:'新方式',kpa:'元KPA',fixed:'一部固定※',
+linear:'線形版',linear_prior:'線形・単純',hybrid:'混合 9＋3'};
+const seed=document.querySelector('#seed'),rows=document.querySelector('#rows'),note=document.querySelector('#note');
+D.seeds.forEach((v,i)=>seed.add(new Option('seed '+v,i)));
+let view='long';
+function show(v){
+ view=v;
+ const core=v==='core'||v==='local',n=+seed.value;
+ seed.disabled=core;
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ const avg=a=>n<0?a.reduce((a,b)=>a+b)/a.length:a[n];
+ const items=core?D[v].map(([t,x,y])=>[t.toLocaleString(),x/y,x,y]):
+ Object.entries(D[v]).map(([m,[s,p,t]])=>[labels[m],avg(s),avg(t)/1000,avg(p)]);
+ const end=Math.max(1.25,...items.map(r=>r[1]))*1.04;
+ const best=Math.min(...items.map(r=>r[3]));
+ const name=v==='core'?'線形':'局所';
+ const head=core?['系列長',name+'の速度比','標準 ms',name+' ms']:['方式','標準との速度比','千tok/s','保留PPL'];
+ rows.innerHTML='<div class="head row">'+head.map(h=>'<span>'+h+'</span>').join('')+'</div>';
+ for(const [label,r,x,y] of items){
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML='<span>'+label+'</span><div class="track"><i style="width:'+100*r/end+'%;background:var('+
+ (r<1?'--other':'--bar')+')"></i><em style="left:'+100/end+'%"></em><b>'+r.toFixed(3)+'×</b></div><span>'+
+ x.toFixed(core?3:1)+'</span><span>'+(y===best&&!core?'<strong>'+y.toFixed(2)+'</strong>':y.toFixed(core?3:2))+'</span>';
+ rows.append(row);
+ }
+ note.textContent=core?'RTX 5090 1台。注意の順逆伝播のみ。破線は標準Softmaxと同速。'+
+ (v==='core'?' 線形版は全履歴を固定サイズの状態に集約。':' 局所KPAは幅64の現在区間と直前区間だけを読む。'):
+ '125M・WikiText-103。破線は標準Softmaxと同速。PPLは低いほど良好。'+
+ (n<0?'速度比は同一GPU内で比を取ってから平均。':'')+
+ (v==='short'?' 各1,049万トークン。※分母のうちキー側の通過率を固定。':' 各629万トークン。混合は線形9層と通常ゲート3層。線形・単純は通過量だけで正規化。');
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+seed.onchange=()=>show(view);show(view);
+</script></html>
