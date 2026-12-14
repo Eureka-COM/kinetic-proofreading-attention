@@ -11,6 +11,10 @@
 
 ---
 
+**Unpublished revision draft (December 14, 2026)** · [Full PDF](paper/paper_kpa_revision.pdf) · [LaTeX](paper/paper_kpa_revision.tex) · [Changes and evidence (Japanese)](paper/revision_ja.md)
+
+The draft adds longer training comparisons, a fixed-key separation proof and CPU screening experiments. The original paper linked above is unchanged.
+
 ## Overview
 
 **Kinetic Proofreading Attention (KPA)** replaces exponential Softmax attention weighting with a matched-projection, non-negative rational flux kernel derived from Hopfield–Ninio biochemical kinetic proofreading and Michaelis–Menten enzyme saturation. Partitioning each head's $d_h$ query/key dimensions into an initial binding subspace and $M=3$ sequential proofreading checkpoints ($d_s = d_h / (M+1)$) keeps $W_Q, W_K, W_V, W_O$ identical in size to standard multi-head attention (`+288` scalar rates at 33.5M; `+864` / `+0.0007%` at 125M). Each checkpoint has bounded survival probability $\eta_{ij}^{(m)} \in (0,1)$ and Michaelis–Menten enzyme availability $E_{\text{free}, i} \in (0, 1]$, unifying abstention in the zero-output limit and multi-stage $L_2$ geometric mismatch suppression in one closed-form operator (note: the resulting flux $\phi_{ij} \ge 0$ is bounded by $k_{+,ij}^{(M)} + k_{\text{off},ij}^{(M)}$, not globally by $1$).
